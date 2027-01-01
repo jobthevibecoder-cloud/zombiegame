@@ -24,6 +24,8 @@ def wait_for_state(page, expression: str, *, timeout: int):
         try:
             snapshot = page.evaluate("window.sirenZeroQASnapshot || 'no snapshot'")
             print(f"QA timeout snapshot: {snapshot}", file=sys.stderr, flush=True)
+            canvas = page.evaluate("Array.from(document.querySelectorAll('canvas')).map(c => ({width:c.width,height:c.height,rect:c.getBoundingClientRect().toJSON()}))")
+            print(f"QA timeout canvases: {canvas}", file=sys.stderr, flush=True)
         except Exception as snapshot_error:
             print(f"QA snapshot unavailable: {snapshot_error}", file=sys.stderr, flush=True)
         raise
@@ -184,6 +186,9 @@ def main() -> int:
                     "mission_id": saved_mission_id,
                 }
                 page.screenshot(path=str(EVIDENCE_DIR / f"{prefix}_desktop_restored_after_reload.png"), full_page=True)
+
+            # Release the desktop WebGL context before starting the mobile run.
+            page.context.close()
 
             # A second context checks responsive canvas startup at a touch-device viewport.
             mobile_context = browser.new_context(

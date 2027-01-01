@@ -158,3 +158,5 @@ The player-group fix passed 29 Python tests, eight static checks and headless st
 Chromium diagnostics isolated the timeout to save existence after page reload. The save existed before reload. Added a Web filesystem sync request after the final save rename. Browser persistence remains unverified until the next run.
 
 The explicit filesystem sync did not fix the Chromium reload failure. Added a Web-only browser-storage copy after successful saves, with fallback loading and clearing on new game. Native saves retain the existing file flow. Browser verification is pending.
+
+The Web storage fallback passed desktop Chromium save/reload and Continue. Mobile startup timed out with the desktop WebGL context still open. The runner now closes the desktop context before mobile QA and reports canvas dimensions on timeout. Mobile verification remains pending.
