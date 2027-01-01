@@ -329,7 +329,6 @@ func _build_touch_controls() -> void:
 	stick_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	stick_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	touch_stick.add_child(stick_label)
-	touch_stick.gui_input.connect(_on_touch_stick_input)
 	hud_root.add_child(touch_stick)
 
 	touch_action_box = VBoxContainer.new()
@@ -400,18 +399,12 @@ func _build_touch_controls() -> void:
 	touch_journal_button.add_theme_font_size_override("font_size", 12)
 	hud_root.add_child(touch_journal_button)
 
-func _on_touch_stick_input(event: InputEvent) -> void:
-	var center := touch_stick.size * 0.5
-	var radius := minf(touch_stick.size.x, touch_stick.size.y) * 0.38
-	if event is InputEventScreenTouch:
-		if event.pressed and _move_touch_index == -1:
-			_move_touch_index = event.index
-			_update_touch_move(touch_stick.get_global_transform_with_canvas().affine_inverse() * event.position, center, radius)
-		elif not event.pressed and event.index == _move_touch_index:
-			_move_touch_index = -1
-			touch_move_changed.emit(Vector2.ZERO)
-	elif event is InputEventScreenDrag and event.index == _move_touch_index:
-		_update_touch_move(touch_stick.get_global_transform_with_canvas().affine_inverse() * event.position, center, radius)
+func get_qa_touch_layout() -> Dictionary:
+	if not _touch_controls_enabled or not touch_stick:
+		return {"enabled": false}
+	var viewport_size := get_viewport().get_visible_rect().size
+	var center := touch_stick.get_global_transform_with_canvas() * (touch_stick.size * 0.5)
+	return {"enabled": true, "stick_center": [center.x / viewport_size.x, center.y / viewport_size.y]}
 
 func _update_touch_move(position: Vector2, center: Vector2, radius: float) -> void:
 	var direction := (position - center) / maxf(radius, 1.0)
@@ -422,12 +415,26 @@ func _input(event: InputEvent) -> void:
 		return
 	var viewport_size: Vector2 = get_viewport().get_visible_rect().size
 	if event is InputEventScreenTouch:
-		if event.pressed and event.position.x > viewport_size.x * 0.48 and event.position.y < viewport_size.y - 230.0:
-			_look_touch_indices[event.index] = true
-		elif not event.pressed:
+		if not event.pressed:
+			if event.index == _move_touch_index:
+				_move_touch_index = -1
+				touch_move_changed.emit(Vector2.ZERO)
 			_look_touch_indices.erase(event.index)
-	elif event is InputEventScreenDrag and _look_touch_indices.has(event.index):
-		touch_look_changed.emit(event.relative)
+			return
+		if touch_stick and _move_touch_index == -1:
+			var local_position: Vector2 = touch_stick.get_global_transform_with_canvas().affine_inverse() * event.position
+			if Rect2(Vector2.ZERO, touch_stick.size).has_point(local_position):
+				_move_touch_index = event.index
+				_update_touch_move(local_position, touch_stick.size * 0.5, minf(touch_stick.size.x, touch_stick.size.y) * 0.38)
+				return
+		if event.position.x > viewport_size.x * 0.48 and event.position.y < viewport_size.y - 230.0:
+			_look_touch_indices[event.index] = true
+	elif event is InputEventScreenDrag:
+		if event.index == _move_touch_index and touch_stick:
+			var local_position: Vector2 = touch_stick.get_global_transform_with_canvas().affine_inverse() * event.position
+			_update_touch_move(local_position, touch_stick.size * 0.5, minf(touch_stick.size.x, touch_stick.size.y) * 0.38)
+		elif _look_touch_indices.has(event.index):
+			touch_look_changed.emit(event.relative)
 
 func _apply_responsive_layout() -> void:
 	if not is_inside_tree() or not root_ui:

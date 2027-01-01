@@ -196,6 +196,7 @@ def main() -> int:
                 device_scale_factor=1,
                 is_mobile=True,
                 has_touch=True,
+                user_agent="Mozilla/5.0 (Linux; Android 13; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Mobile Safari/537.36",
             )
             mobile_page = mobile_context.new_page()
             mobile_page.on("pageerror", lambda exc: errors.append(f"mobile pageerror: {exc}"))
@@ -215,10 +216,19 @@ def main() -> int:
                     timeout=args.timeout * 1000,
                 )
                 mobile_before = mobile_page.evaluate("JSON.parse(window.sirenZeroQASnapshot)")
+                layout = mobile_before.get("touch_layout", {})
+                if not layout.get("enabled"):
+                    raise AssertionError(f"Touch controls were not enabled: {mobile_before}")
+                mobile_box = mobile_page.locator("canvas").first.bounding_box()
+                if not mobile_box:
+                    raise AssertionError("Mobile canvas has no bounds.")
+                center = layout["stick_center"]
+                stick_x = mobile_box["x"] + center[0] * mobile_box["width"]
+                stick_y = mobile_box["y"] + center[1] * mobile_box["height"]
                 mobile_cdp = mobile_context.new_cdp_session(mobile_page)
                 # The virtual joystick is anchored at the bottom-left in a 390x844 viewport.
-                mobile_cdp.send("Input.dispatchTouchEvent", {"type": "touchStart", "touchPoints": [{"x": 75, "y": 760, "id": 7}]})
-                mobile_cdp.send("Input.dispatchTouchEvent", {"type": "touchMove", "touchPoints": [{"x": 75, "y": 730, "id": 7}]})
+                mobile_cdp.send("Input.dispatchTouchEvent", {"type": "touchStart", "touchPoints": [{"x": stick_x, "y": stick_y, "id": 7}]})
+                mobile_cdp.send("Input.dispatchTouchEvent", {"type": "touchMove", "touchPoints": [{"x": stick_x, "y": stick_y - mobile_box["height"] * 0.035, "id": 7}]})
                 mobile_page.wait_for_timeout(900)
                 mobile_cdp.send("Input.dispatchTouchEvent", {"type": "touchEnd", "touchPoints": []})
                 mobile_page.wait_for_timeout(450)
@@ -233,8 +243,8 @@ def main() -> int:
 
                 # Right-half drag looks around; this is separate from the action-button strip.
                 yaw_before = float(mobile_after_move.get("camera", {}).get("yaw", 0.0))
-                mobile_cdp.send("Input.dispatchTouchEvent", {"type": "touchStart", "touchPoints": [{"x": 290, "y": 480, "id": 8}]})
-                mobile_cdp.send("Input.dispatchTouchEvent", {"type": "touchMove", "touchPoints": [{"x": 335, "y": 480, "id": 8}]})
+                mobile_cdp.send("Input.dispatchTouchEvent", {"type": "touchStart", "touchPoints": [{"x": mobile_box["x"] + mobile_box["width"] * 0.70, "y": mobile_box["y"] + mobile_box["height"] * 0.45, "id": 8}]})
+                mobile_cdp.send("Input.dispatchTouchEvent", {"type": "touchMove", "touchPoints": [{"x": mobile_box["x"] + mobile_box["width"] * 0.80, "y": mobile_box["y"] + mobile_box["height"] * 0.45, "id": 8}]})
                 mobile_page.wait_for_timeout(250)
                 mobile_cdp.send("Input.dispatchTouchEvent", {"type": "touchEnd", "touchPoints": []})
                 mobile_page.wait_for_timeout(250)

@@ -220,6 +220,11 @@ func get_snapshot() -> Dictionary:
 			"thirst": float(player.get("thirst")),
 			"active": bool(player.get("is_active"))
 		}
+	var touch_layout: Dictionary = {"enabled": false}
+	if game:
+		var hud: Variant = game.get("hud")
+		if hud and hud.has_method("get_qa_touch_layout"):
+			touch_layout = hud.get_qa_touch_layout()
 	var objective := MissionManager.current_objective()
 	return {
 		"timestamp_unix": Time.get_unix_time_from_system(),
@@ -229,6 +234,7 @@ func get_snapshot() -> Dictionary:
 		"game_active": bool(game.get("game_active")) if game else false,
 		"paused": get_tree().paused,
 		"player": player_state,
+		"touch_layout": touch_layout,
 		"camera": camera_state,
 		"mission": {
 			"id": MissionManager.current_id(),

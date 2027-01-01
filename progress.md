@@ -160,3 +160,5 @@ Chromium diagnostics isolated the timeout to save existence after page reload. T
 The explicit filesystem sync did not fix the Chromium reload failure. Added a Web-only browser-storage copy after successful saves, with fallback loading and clearing on new game. Native saves retain the existing file flow. Browser verification is pending.
 
 The Web storage fallback passed desktop Chromium save/reload and Continue. Mobile startup timed out with the desktop WebGL context still open. The runner now closes the desktop context before mobile QA and reports canvas dimensions on timeout. Mobile verification remains pending.
+
+The mobile Chromium run reached gameplay but joystick input did not move the player. Touch routing now uses viewport-to-control coordinates, and the browser test uses the reported joystick center with an Android user agent. Godot 4.8 import/startup and 29 Python tests passed after correcting GDScript type annotations. Browser rerun is pending.
