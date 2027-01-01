@@ -1,5 +1,7 @@
 extends CharacterBody3D
 
+const HUMAN_VISUAL := preload("res://scripts/human_visual.gd")
+
 signal stats_changed(health: float, stamina: float, hunger: float, thirst: float)
 signal died
 
@@ -29,58 +31,10 @@ func _ready() -> void:
 	set_physics_process(false)
 
 func _build_character() -> void:
-	_visual_root = Node3D.new()
+	_visual_root = HUMAN_VISUAL.new()
 	_visual_root.name = "CharacterVisual"
 	add_child(_visual_root)
-	var jacket := _mat(Color(0.18, 0.29, 0.30))
-	var trousers := _mat(Color(0.16, 0.19, 0.18))
-	var skin := _mat(Color(0.40, 0.29, 0.22))
-	var bag := _mat(Color(0.39, 0.30, 0.20))
-	_add_capsule("Jacket", 0.36, 0.92, Vector3(0, 1.0, 0), jacket)
-	_add_sphere("Head", 0.23, Vector3(0, 1.67, 0), skin)
-	_add_box("Backpack", Vector3(0.48, 0.55, 0.22), Vector3(0, 1.06, 0.29), bag)
-	for side in [-1.0, 1.0]:
-		_add_capsule("Arm", 0.12, 0.68, Vector3(side * 0.43, 1.0, 0), jacket, Vector3(0, 0, side * -0.18))
-		_add_capsule("Leg", 0.15, 0.76, Vector3(side * 0.18, 0.42, 0), trousers)
-
-func _mat(color: Color) -> StandardMaterial3D:
-	var mat := StandardMaterial3D.new()
-	mat.albedo_color = color
-	mat.roughness = 0.94
-	return mat
-
-func _add_capsule(label: String, radius: float, height: float, pos: Vector3, mat: Material, rot: Vector3 = Vector3.ZERO) -> void:
-	var node := MeshInstance3D.new()
-	node.name = label
-	var mesh := CapsuleMesh.new()
-	mesh.radius = radius
-	mesh.height = height
-	node.mesh = mesh
-	node.position = pos
-	node.rotation = rot
-	node.material_override = mat
-	_visual_root.add_child(node)
-
-func _add_sphere(label: String, radius: float, pos: Vector3, mat: Material) -> void:
-	var node := MeshInstance3D.new()
-	node.name = label
-	var mesh := SphereMesh.new()
-	mesh.radius = radius
-	mesh.height = radius * 2.0
-	node.mesh = mesh
-	node.position = pos
-	node.material_override = mat
-	_visual_root.add_child(node)
-
-func _add_box(label: String, size: Vector3, pos: Vector3, mat: Material) -> void:
-	var node := MeshInstance3D.new()
-	node.name = label
-	var mesh := BoxMesh.new()
-	mesh.size = size
-	node.mesh = mesh
-	node.position = pos
-	node.material_override = mat
-	_visual_root.add_child(node)
+	_visual_root.call("configure", Color("354e50"), Color("73513d"), Color("665039"))
 
 func activate(saved_position: Variant = null) -> void:
 	is_active = true
@@ -150,6 +104,7 @@ func _physics_process(delta: float) -> void:
 		velocity.z = move_toward(velocity.z, 0.0, 16.0 * delta)
 	velocity.y -= 24.0 * delta
 	move_and_slide()
+	_visual_root.call("animate", direction.length(), delta)
 	if is_sprinting:
 		stamina = maxf(0.0, stamina - 20.0 * delta)
 	else:

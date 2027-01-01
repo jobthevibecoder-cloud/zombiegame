@@ -1,7 +1,10 @@
 extends Node3D
 
+const HUMAN_VISUAL := preload("res://scripts/human_visual.gd")
+
 var quality_level: String = "balanced"
 var mats: Dictionary = {}
+var _visual_batches: Dictionary = {}
 
 func build() -> void:
 	_create_material_library()
@@ -12,6 +15,7 @@ func build() -> void:
 	_build_landmarks()
 	_build_interactions()
 	_build_supplies()
+	_flush_visual_batches()
 
 func _create_material_library() -> void:
 	mats = {
@@ -38,6 +42,20 @@ func _create_material_library() -> void:
 		"red": _mat(Color("8d493d")),
 		"water": _mat(Color("426e77"), 0.3, 0.12)
 	}
+
+	# World-space mapping keeps the surface scale consistent across façades.
+	for key in ["concrete", "sidewalk", "wall_warm", "wall_cool", "wall_pale", "wall_dark"]:
+		_apply_surface_maps(mats[key], preload("res://assets/materials/concrete_color.png"), preload("res://assets/materials/concrete_normal.png"), 0.32)
+	_apply_surface_maps(mats.road, preload("res://assets/materials/asphalt_color.png"), preload("res://assets/materials/asphalt_normal.png"), 0.65)
+
+func _apply_surface_maps(material: StandardMaterial3D, color_map: Texture2D, normal_map: Texture2D, scale: float) -> void:
+	material.albedo_texture = color_map
+	material.normal_texture = normal_map
+	material.normal_enabled = true
+	material.normal_scale = 0.45
+	material.uv1_triplanar = true
+	material.uv1_world_triplanar = true
+	material.uv1_scale = Vector3.ONE * scale
 
 func _mat(color: Color, roughness: float = 0.92, metallic: float = 0.0, emissive: bool = false) -> StandardMaterial3D:
 	var material := StandardMaterial3D.new()
@@ -359,9 +377,15 @@ func _add_static_box(label: String, size: Vector3, pos: Vector3, material: Mater
 	parent.add_child(body)
 	return body
 
-func _add_visual_box(label: String, size: Vector3, pos: Vector3, material: Material, parent: Node = null) -> MeshInstance3D:
-	if parent == null:
-		parent = self
+func _add_visual_box(label: String, size: Vector3, pos: Vector3, material: Material, parent: Node = null) -> void:
+	if parent == null or parent == self:
+		# Keep batches local to a street sector for useful frustum culling.
+		var key := "%d:%d:%d" % [material.get_instance_id(), floori(pos.x / 24.0), floori(pos.z / 24.0)]
+		if not _visual_batches.has(key):
+			_visual_batches[key] = {"material": material, "transforms": []}
+		var batch: Dictionary = _visual_batches[key]
+		batch.transforms.append(Transform3D(Basis.from_scale(size), pos))
+		return
 	var mesh_node := MeshInstance3D.new()
 	mesh_node.name = label
 	var mesh := BoxMesh.new()
@@ -370,50 +394,36 @@ func _add_visual_box(label: String, size: Vector3, pos: Vector3, material: Mater
 	mesh_node.position = pos
 	mesh_node.material_override = material
 	parent.add_child(mesh_node)
-	return mesh_node
+
+func _flush_visual_batches() -> void:
+	var box := BoxMesh.new()
+	for key in _visual_batches:
+		var batch: Dictionary = _visual_batches[key]
+		var transforms: Array = batch.transforms
+		var instances := MultiMesh.new()
+		instances.transform_format = MultiMesh.TRANSFORM_3D
+		instances.mesh = box
+		instances.instance_count = transforms.size()
+		for index in range(transforms.size()):
+			instances.set_instance_transform(index, transforms[index])
+		var node := MultiMeshInstance3D.new()
+		node.multimesh = instances
+		node.material_override = batch.material
+		add_child(node)
+	_visual_batches.clear()
 
 func _add_survivor(label: String, pos: Vector3, outfit: Material, skin_color: Color) -> void:
-	var root := Node3D.new()
-	root.name = label
-	root.position = pos
-	add_child(root)
-	var skin := _mat(skin_color)
-	var torso := MeshInstance3D.new()
-	var torso_mesh := CapsuleMesh.new()
-	torso_mesh.radius = 0.30
-	torso_mesh.height = 0.98
-	torso.mesh = torso_mesh
-	torso.position.y = 1.0
-	torso.material_override = outfit
-	root.add_child(torso)
-	var head := MeshInstance3D.new()
-	var head_mesh := SphereMesh.new()
-	head_mesh.radius = 0.22
-	head_mesh.height = 0.44
-	head.mesh = head_mesh
-	head.position.y = 1.68
-	head.material_override = skin
-	root.add_child(head)
-	for side in [-1.0, 1.0]:
-		var arm := MeshInstance3D.new()
-		var arm_mesh := CapsuleMesh.new()
-		arm_mesh.radius = 0.10
-		arm_mesh.height = 0.68
-		arm.mesh = arm_mesh
-		arm.position = Vector3(side * 0.40, 1.0, 0)
-		arm.rotation.z = side * -0.12
-		arm.material_override = outfit
-		root.add_child(arm)
-	var legs := MeshInstance3D.new()
-	var legs_mesh := BoxMesh.new()
-	legs_mesh.size = Vector3(0.46, 0.65, 0.30)
-	legs.mesh = legs_mesh
-	legs.position.y = 0.37
-	legs.material_override = mats.wall_dark
-	root.add_child(legs)
+	var figure := HUMAN_VISUAL.new()
+	figure.name = label
+	figure.position = pos
+	figure.configure(outfit.get("albedo_color"), skin_color, Color("665039"))
+	add_child(figure)
 
 func set_quality(level: String) -> void:
 	quality_level = level if level in ["low", "balanced", "high"] else "balanced"
+	for key in ["concrete", "sidewalk", "wall_warm", "wall_cool", "wall_pale", "wall_dark", "road"]:
+		var surface: StandardMaterial3D = mats[key]
+		surface.normal_enabled = quality_level != "low"
 	var sun := get_node_or_null("WarmCoastalSun") as DirectionalLight3D
 	if sun:
 		sun.shadow_enabled = quality_level != "low"
