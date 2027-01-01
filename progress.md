@@ -33,11 +33,15 @@ Integrated the CC0 Long Life Food glTF set into the searchable food aisle and ad
 
 ## M2 — Browser measurement
 
-Added optional desktop and emulated-mobile animation callback cadence sampling to gameplay QA reports. These samples describe browser callback timing on the test runner and do not establish GPU time or real-device performance. Python compilation, eight static checks and 29 unit tests passed locally. Browser verification of the sampler is pending.
+Added optional desktop and emulated-mobile animation callback cadence sampling to gameplay QA reports. These samples describe browser callback timing on the test runner and do not establish GPU time or real-device performance. Python compilation, eight static checks and 29 unit tests passed locally. The [timing workflow](https://github.com/jobthevibecoder-cloud/zombiegame/actions/runs/53190010771) passed and deployed. Its software-rendered desktop sample contained only four callbacks with a 466.6 ms median, so the result is a warning and needs real-device confirmation.
 
 ## M2 — Movement audio
 
 Added two CC0 concrete footstep effects, alternating with slight pitch variation during grounded movement. A headless cadence test passed along with art, market and jump/home checks. Actual audio mix and browser playback still need review.
+
+## M2 — Web rendering trial
+
+Reduced Low-profile Web 3D scale to 0.60 while retaining full-resolution UI. Added draw-call, primitive and video-memory counters to debug browser QA. Local Godot scene checks and 29 Python tests passed. Web verification of this trial is pending.
 
 ## Next slice
 Review the hero street and supermarket in the deployed build. Source a suitable licensed rigged character and trial lighting on a representative scene before expanding the art pass.

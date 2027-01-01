@@ -275,7 +275,10 @@ func get_snapshot() -> Dictionary:
 			"frame_time_ms": Performance.get_monitor(Performance.TIME_PROCESS) * 1000.0,
 			"physics_frame_time_ms": Performance.get_monitor(Performance.TIME_PHYSICS_PROCESS) * 1000.0,
 			"static_memory_bytes": Performance.get_monitor(Performance.MEMORY_STATIC),
-			"node_count": Performance.get_monitor(Performance.OBJECT_NODE_COUNT)
+			"node_count": Performance.get_monitor(Performance.OBJECT_NODE_COUNT),
+			"draw_calls": Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME),
+			"primitives": Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME),
+			"video_memory_bytes": Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED)
 		}
 	}
 

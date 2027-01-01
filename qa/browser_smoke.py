@@ -162,6 +162,7 @@ def main() -> int:
                 )
                 after = page.evaluate("JSON.parse(window.sirenZeroQASnapshot)")
                 before_position = before["player"]["position"]
+                gameplay_result["desktop_render_metrics"] = after.get("performance", {})
                 after_position = after["player"]["position"]
                 movement_delta = sum(abs(float(a) - float(b)) for a, b in zip(before_position, after_position))
                 if movement_delta <= 0.2:
@@ -340,6 +341,7 @@ def main() -> int:
                 mobile_page.evaluate("window.sirenZeroQASnapshotRequest();")
                 mobile_page.wait_for_timeout(150)
                 mobile_after_look = mobile_page.evaluate("JSON.parse(window.sirenZeroQASnapshot)")
+                gameplay_result["mobile_render_metrics"] = mobile_after_look.get("performance", {})
                 yaw_after = float(mobile_after_look.get("camera", {}).get("yaw", 0.0))
                 camera_delta = abs(yaw_after - yaw_before)
                 if camera_delta <= 0.0005:

@@ -351,7 +351,9 @@ func save_game() -> void:
 func apply_quality(level: String) -> void:
 	quality_level = level
 	Engine.max_fps = 30 if level == "low" else (45 if level == "balanced" else 60)
-	var render_scale := 0.72 if level == "low" else (0.86 if level == "balanced" else 1.0)
+	# Keep the HUD at native resolution while reducing Web 3D fill cost.
+	var low_scale := 0.60 if OS.has_feature("web") else 0.72
+	var render_scale := low_scale if level == "low" else (0.86 if level == "balanced" else 1.0)
 	get_viewport().scaling_3d_scale = render_scale
 	if world and world.has_method("set_quality"):
 		world.set_quality(level)
