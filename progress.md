@@ -1,71 +1,131 @@
-# SIREN ZERO — Progress
+# SIREN ZERO — Project Progress
 
-**Current version:** 0.5.3-visual-direction + hero-street asset work in progress
-**Last updated:** 2027-01-01
-**Repository:** https://github.com/jobthevibecoder-cloud/zombiegame
-**Engine target:** Godot 4.8 stable, GDScript, Compatibility renderer
-**Primary platform:** Single-threaded HTML5 Web export for itch.io
+**Last updated:** 2027-01-01  
+**Repository:** https://github.com/jobthevibecoder-cloud/zombiegame  
+**Engine:** Godot 4.8  
+**Primary release target:** Browser (single-threaded Web export), intended for itch.io  
+**Current phase:** Web-first vertical slice and visual upgrade
 
-## Current milestone
+## Vision
 
-Establish the dedicated GitHub repository as the canonical source, then complete the first realistic neon-retro Kijani Ward hero street as a playable web vertical slice.
+Create an original 3D zombie-survival game set in Mawimbi. The game should feel grounded and immersive, with realistic coastal-city environments, believable human proportions, detailed PBR materials, cinematic lighting and atmospheric depth. Use selective neon cyan, teal, magenta, red and amber accents with restrained 1980s/1990s radio and CRT nostalgia. Avoid low-poly/cartoon final art and avoid making the whole city generic cyberpunk.
 
-## Product direction
+The game must prioritize performance for low-end PCs and mobile devices without losing its visual identity. The user's role is visual review and feedback; development, code, technical QA and performance work are handled by the development process.
 
-SIREN ZERO is an original zombie-survival game set in Mawimbi. Preserve the working third-person exploration, survivor encounters, branching event choices, pause/save loop and survival systems from the first playable prototype.
+## Current playable foundation
 
-The approved visual direction is grounded realistic 3D coastal-city environments, believable human proportions, weathered PBR materials, cinematic motivated lighting and atmospheric depth, with selective cyan/teal/magenta/red/amber neon and restrained 1980s/1990s radio/CRT-inspired design. Do not use low-poly/cartoon art as the final direction and do not turn the whole city into generic cyberpunk.
+- Godot 4.8 project using the Compatibility renderer.
+- Kijani Ward starter environment and third-person player movement.
+- Player camera, basic melee/combat prototype and infected prototype.
+- Interactable props and survivor encounters.
+- Mission HUD, pause menu, settings and save flow.
+- Branching radio/event encounter with player choices.
+- World, character, mission and dynamic-event data.
+- Responsive HUD and mobile touch controls: virtual joystick, touch camera, sprint, attack and interaction.
+- Low, Balanced and High graphics profiles; browser build defaults to Low.
+- Web export configuration and Autopilot QA bridge/scenario definitions.
+- First three of eight main mission flows implemented; remaining mission flows are planned, not complete.
 
-The initial release target is a browser game for low-end PCs and mobile devices. Use the Compatibility renderer, single-threaded Web export, responsive touch controls, scalable rendering cost, streamed districts and baked lighting where appropriate. The user's role is visual review; development and technical QA own code, automated tests, browser input scenarios, save/load, console errors and performance measurements.
+## Approved visual direction
 
-## Existing project state (from the inspected local source)
+**Realistic 3D + neon-retro nostalgia.**
 
-- Godot 4.8 project with Compatibility renderer and GDScript.
-- Kijani Ward starter district, player controller, infected prototype, interactables, HUD and pause/save flow.
-- First three of eight main mission flows implemented.
-- Narrative/world/character/mission data and dynamic event director.
-- Responsive HUD and mobile virtual joystick/touch camera/action controls.
-- Low/Balanced/High graphics profiles and browser-first Low default.
-- Web export preset, release and debug QA export presets, itch.io packaging workflow.
-- Autopilot debug bridge, scenario definitions and Playwright browser smoke scripts.
-- progress.md, AUTOPILOT_PLAN.md, QA_REPORT documentation, changelog, visual direction and performance docs.
-- User supplied gameplay clip reviewed: third-person street traversal, mission card, branching radio event, survivor/prop approaches and pause/save menu observed.
+- Realistic coastal architecture, street layouts and environmental storytelling.
+- Detailed concrete, asphalt, rust, glass, fabric, vegetation and weathering.
+- Natural character proportions, detailed clothing and convincing animation.
+- Cinematic motivated lighting, atmospheric haze and believable day/night mood.
+- Neon signage and practical light sources used selectively, not everywhere.
+- Nostalgic radio/CRT-inspired interface details while preserving readability.
+- Maintain the movement, exploration and encounter feel of the first playable prototype.
+
+## Current development milestone
+
+Build one complete **Kijani Ward hero street** before expanding the wider district. It should demonstrate the final visual target and the core gameplay loop together: traversal, interaction, survivor encounter, infected threat, combat, mission progression, save/load and performance settings.
+
+After the hero street is visually and technically validated, expand into connected blocks and then additional districts. Do not expand the map before the quality bar is established.
+
+## User testing responsibilities
+
+The user reviews visual quality only. When a genuine review build is ready, provide a browser link and ask for feedback on a clearly identified scene:
+
+- Realism and material quality.
+- Lighting, atmosphere and time-of-day mood.
+- Neon colour balance and nostalgic styling.
+- Character proportions, clothing and animation.
+- Environmental composition and density.
+- Camera feel and visual readability.
+- HUD appearance and legibility.
+
+Do not ask the user to debug code or run technical test procedures unless absolutely necessary.
+
+## Technical QA responsibilities
+
+- Godot 4.8 project import and GDScript parse validation.
+- Web export and browser startup.
+- Desktop keyboard/mouse and mobile touch input.
+- Mission/event state transitions.
+- Save and reload, including browser persistence.
+- Browser console and runtime error checks.
+- Performance profiling on representative low-end hardware.
+- Memory, draw-call, texture and asset-size budgets.
+- Regression tests after each significant change.
+- Capture screenshots, logs and test reports as evidence.
+
+## Performance strategy
+
+- Godot Compatibility renderer and single-threaded Web export.
+- Baked lighting where appropriate; selective dynamic lights and shadows.
+- LODs, occlusion/culling and sensible view distances.
+- Texture compression and resolution budgets.
+- Stream or activate world sectors based on player proximity.
+- Limit active AI simulation at distance.
+- Responsive controls and scalable rendering resolution.
+- Preserve art direction through composition, materials and lighting efficiency rather than expensive effects.
+
+## Verified and unverified status
+
+### User-observed
 - User reported that the first playable web test allowed movement and that the scenes looked good.
-- User found and reported a Godot 4.8 HUD parse error; the get_viewport_rect() calls were corrected to get_viewport().get_visible_rect().size.
+- User supplied a gameplay recording showing third-person street traversal, mission HUD, a branching radio encounter, approaches to survivors/props and pause/save UI.
+- User reported a Godot 4.8 HUD parse error involving get_viewport_rect(); a hotfix was provided using get_viewport().get_visible_rect().size.
 
-## Latest visual work
+### Previously reported source-level checks
+- 8 static validation groups.
+- 28 Python tests and 84 subtests on the 0.5.3 baseline.
+- These counts do not prove that the current hero-street changes pass or that the game runs in Godot.
 
-The approved realistic/neon-retro visual direction is documented in docs/VISUAL_ART_DIRECTION.md. Hero-street work has started locally: shared PBR environment material maps and initial hero assets have been generated/added, and the source currently contains uncommitted changes in autoload/world_state.gd, scripts/hud.gd, scripts/main.gd, scripts/player_controller.gd, scripts/world_generator.gd, docs/ASSET_REGISTER.md, docs/BUILD_ROADMAP.md, docs/AUTOPILOT_TEST_REPORT.md, CHANGELOG.md, tests and validation tools. These changes must be reviewed and tested before being treated as a completed milestone.
+### Not yet verified
+- Latest full-project Godot 4.8 import and parser pass.
+- Latest Web export.
+- Automated Chromium gameplay tests against the exported build.
+- Mobile browser/device compatibility.
+- Save/reload in the exported browser build.
+- Performance and memory measurements on low-end PC and mobile devices.
+- itch.io upload and public release.
 
-## Verification status
+Never report these as passed until the relevant test has actually run and evidence has been retained.
 
-**Previously reported source checks:** 8 static validation groups, 28 Python tests and 84 pytest subtests; three workflow YAML files parsed. These counts describe the 0.5.3 baseline, not necessarily the current uncommitted hero-street changes.
+## GitHub status
 
-**Not yet verified:** Godot headless import/parser on the latest source; Web export; actual Chromium gameplay and Playwright input scenarios; mobile browser/device; save/reload in the exported build; real low-end device frame-time and memory; itch.io upload. Do not claim these passed until executed and evidence is saved.
-
-## Repository status and immediate blocker
-
-The GitHub repository jobthevibecoder-cloud/zombiegame exists, is public, and has admin/push permission for the connected GitHub integration. It is currently empty: repository size is 0, no branches exist, and progress.md was not present at inspection. This progress file is being created as the repository's initial commit. The rest of the project source still needs to be transferred and committed; do not claim the project has been cloned or fully pushed yet.
-
-## Autopilot operating rules
-
-Follow the supplied godot-autopilot-skill.md:
-1. Inspect the project and read progress/design/mission/test docs before changing code.
-2. Define player-facing acceptance criteria.
-3. Make small, reviewable changes and preserve Git history.
-4. Run static/unit/integration tests, then launch and exercise the actual build where tools permit.
-5. Capture logs, screenshots, gameplay evidence and performance data.
-6. Distinguish verified, partially verified, not tested and subjective visual assessment.
-7. Never claim gameplay, platform support, visual review or performance results without evidence.
-8. Ask the user only for visual/taste decisions and give specific review instructions when a real exported build is ready.
+The repository is https://github.com/jobthevibecoder-cloud/zombiegame. The initial progress document was pushed to the main branch in commit 02aeef5. The full game source has **not yet been confirmed as pushed**. Do not claim the repository is fully populated or that a clone/build has succeeded until verified.
 
 ## Next actions
 
-1. Seed the empty GitHub repository with this progress file (initial commit).
-2. Transfer the full current Godot project and preserve its commit history where possible.
-3. Review and validate the uncommitted hero-street asset changes.
-4. Run Godot 4.8 import/parser and fix errors.
-5. Run cloud Web release and debug QA exports.
-6. Run Playwright desktop movement, interaction, pause and save/reload scenarios; inspect screenshots and browser console.
-7. Provide the user a real browser review build and ask for feedback on one defined scene: realism, material quality, neon balance, lighting, character appearance, composition and UI readability.
-8. Iterate the hero street before expanding the district.
+1. Inspect the existing repository and preserve its history.
+2. Transfer the complete current Godot project into the repository.
+3. Read and follow the supplied Godot Autopilot skill and keep this file updated at each milestone.
+4. Review and test hero-street asset and gameplay changes.
+5. Run Godot 4.8 headless import/parser validation.
+6. Export the single-threaded Web build and run browser QA.
+7. Fix runtime defects and repeat regression tests.
+8. Provide a real browser review build for visual feedback.
+9. Iterate Kijani Ward hero street until it meets the approved visual target.
+10. Expand the district only after the hero street meets the quality and performance gates.
+
+## Working rules
+
+- Work in small, traceable milestones.
+- Do not replace the user's preferred realistic neon-retro direction with low-poly art.
+- Do not claim tests, exports, desktop control, repository pushes or visual results that have not actually occurred.
+- Keep progress.md accurate: distinguish implemented, tested, partially tested and planned work.
+- Preserve existing working gameplay while upgrading visuals and performance.
