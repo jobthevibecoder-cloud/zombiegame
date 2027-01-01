@@ -201,4 +201,4 @@ Implemented a fixed street-view menu camera, dusk sky and fog colors, cyan and m
 
 Prevented repeated game-over signals and overlays. Restart now runs after the button callback, releases the old district and restores the last save without overwriting it on death. Without a save, it starts a new game. Older zero-health saves recover at the starting point.
 
-Godot 4.8 import and the isolated restart checkpoint test passed locally, along with eight static checks and 29 Python tests. Added a browser test that clicks the actual restart button. Web deployment verification is pending.
+Godot 4.8 import and the isolated restart checkpoint test passed locally, along with eight static checks and 29 Python tests. The browser test clicked the actual restart button and verified checkpoint restoration. The [Web workflow](https://github.com/jobthevibecoder-cloud/zombiegame/actions/runs/53176477405) passed and deployed to GitHub Pages.
