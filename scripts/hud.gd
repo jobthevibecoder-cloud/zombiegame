@@ -2,6 +2,7 @@ extends CanvasLayer
 
 const WARD_MAP := preload("res://scripts/ward_map.gd")
 
+signal restart_requested
 signal menu_start
 signal menu_continue
 signal menu_quit
@@ -20,6 +21,7 @@ signal touch_journal_requested
 signal touch_supply_requested(item_id: String)
 
 var root_ui: Control
+var game_over_overlay: ColorRect
 var menu_overlay: ColorRect
 var hud_root: Control
 var objective_title: Label
@@ -587,6 +589,7 @@ func _apply_responsive_layout() -> void:
 		settings_panel.offset_right = minf(205.0, width * 0.5 - 12.0)
 
 func show_menu(has_save: bool) -> void:
+	_clear_game_over()
 	menu_continue_button.disabled = not has_save
 	menu_overlay.visible = true
 	hud_root.visible = false
@@ -605,6 +608,7 @@ func show_menu(has_save: bool) -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 
 func show_game() -> void:
+	_clear_game_over()
 	menu_overlay.visible = false
 	hud_root.visible = true
 	if touch_stick:
@@ -733,7 +737,9 @@ func _ask_main_menu() -> void:
 	])
 
 func show_game_over() -> void:
+	_clear_game_over()
 	var overlay := ColorRect.new()
+	game_over_overlay = overlay
 	overlay.color = Color(0.02, 0.025, 0.03, 0.94)
 	overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	overlay.mouse_filter = Control.MOUSE_FILTER_STOP
@@ -749,8 +755,16 @@ func show_game_over() -> void:
 	box.alignment = BoxContainer.ALIGNMENT_CENTER
 	panel.add_child(box)
 	box.add_child(_label("THE SIGNAL WENT QUIET", 25, ACCENT))
-	box.add_child(_label("Mawimbi continues without you.\nRestart the district to try again.", 14, TEXT_MUTED))
-	box.add_child(_button("RESTART", func():
-		overlay.queue_free()
-		menu_start.emit()
-	))
+	box.add_child(_label("Return to your last save, or start again if none exists.", 14, TEXT_MUTED))
+	var restart := _button("RESTART", func():
+		_clear_game_over()
+		restart_requested.emit()
+	)
+	restart.name = "RestartButton"
+	box.add_child(restart)
+
+func _clear_game_over() -> void:
+	if is_instance_valid(game_over_overlay):
+		game_over_overlay.hide()
+		game_over_overlay.queue_free()
+	game_over_overlay = null

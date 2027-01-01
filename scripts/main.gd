@@ -6,6 +6,7 @@ const INFECTED_SCRIPT := preload("res://scripts/infected.gd")
 const HUD_SCRIPT := preload("res://scripts/hud.gd")
 const QA_BRIDGE_SCRIPT := preload("res://qa/autopilot_bridge.gd")
 
+var _restarting := false
 var menu_camera: Camera3D
 var world: Node3D
 var player: CharacterBody3D
@@ -64,6 +65,7 @@ func _build_hud() -> void:
 	hud = HUD_SCRIPT.new()
 	add_child(hud)
 	hud.menu_start.connect(start_new_game)
+	hud.restart_requested.connect(_restart_from_game_over, CONNECT_DEFERRED)
 	hud.menu_continue.connect(continue_game)
 	hud.menu_quit.connect(get_tree().quit)
 	hud.pause_resume.connect(resume_game)
@@ -144,7 +146,13 @@ func start_new_game() -> void:
 	show_notification("LAST BROADCAST  /  Emergency operation in the district. Signal lost.")
 
 func continue_game() -> void:
-	WorldState.load_game()
+	if not WorldState.load_game():
+		start_new_game()
+		return
+	# Older versions could save the player at zero health on death.
+	if float(WorldState.player_state.get("health", 100.0)) <= 0.0:
+		WorldState.player_state["health"] = 100.0
+		WorldState.player_state["position"] = [0.0, 0.12, 23.0]
 	game_active = true
 	paused = false
 	get_tree().paused = false
@@ -382,10 +390,36 @@ func _on_player_stats_changed(health: float, stamina: float, hunger: float, thir
 		hud.update_status(health, stamina, hunger, thirst, WorldState.inventory)
 
 func _on_player_died() -> void:
+	if not game_active:
+		return
 	game_active = false
 	get_tree().paused = false
 	if player:
 		player.deactivate()
-	save_game()
 	if hud and hud.has_method("show_game_over"):
 		hud.show_game_over()
+
+func _restart_from_game_over() -> void:
+	if _restarting or game_active:
+		return
+	_restarting = true
+	# Release the old scene before constructing another district.
+	if is_instance_valid(player):
+		player.deactivate()
+		player.remove_from_group("player")
+		player.queue_free()
+	if is_instance_valid(world):
+		world.queue_free()
+	for infected in get_tree().get_nodes_in_group("infected"):
+		infected.queue_free()
+	player = null
+	world = null
+	await get_tree().process_frame
+	if WorldState.has_save() and WorldState.load_game():
+		_build_world()
+		_build_player()
+		_spawn_infected()
+		continue_game()
+	else:
+		start_new_game()
+	_restarting = false

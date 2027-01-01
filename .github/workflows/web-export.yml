@@ -106,6 +106,12 @@ jobs:
           mkdir -p "$RUNNER_TEMP/opening-test"
           "$GODOT_EXE" --headless --path . res://tests/opening_flow_test.tscn -- --qa-dir="$RUNNER_TEMP/opening-test"
 
+      - name: Test restart progression
+        shell: bash
+        run: |
+          mkdir -p "$RUNNER_TEMP/restart-test"
+          "$GODOT_EXE" --headless --path . res://tests/restart_flow_test.tscn -- --qa-dir="$RUNNER_TEMP/restart-test"
+
       - name: Export release Web build and debug QA Web build
         run: |
           mkdir -p build/web build/web-qa

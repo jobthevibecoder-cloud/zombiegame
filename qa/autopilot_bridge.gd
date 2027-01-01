@@ -126,6 +126,11 @@ func _execute_command(command: Dictionary) -> void:
 	var game := get_tree().get_first_node_in_group("game_root")
 	var result := "ignored"
 	match action:
+		"simulate_game_over":
+			var player := get_tree().get_first_node_in_group("player")
+			if player and player.has_method("take_damage"):
+				player.take_damage(10000.0)
+				result = "game_over_requested"
 		"start_new_game", "reset_new_game":
 			if game and game.has_method("start_new_game"):
 				game.start_new_game()
@@ -225,8 +230,17 @@ func get_snapshot() -> Dictionary:
 		var hud: Variant = game.get("hud")
 		if hud and hud.has_method("get_qa_touch_layout"):
 			touch_layout = hud.get_qa_touch_layout()
+	var restart_rect: Array = []
+	if game:
+		var hud: Variant = game.get("hud")
+		var button: Button = hud.find_child("RestartButton", true, false) as Button if hud else null
+		if button and button.is_visible_in_tree():
+			var rect := button.get_global_rect()
+			var viewport_size := get_viewport().get_visible_rect().size
+			restart_rect = [rect.position.x / viewport_size.x, rect.position.y / viewport_size.y, rect.size.x / viewport_size.x, rect.size.y / viewport_size.y]
 	var objective := MissionManager.current_objective()
 	return {
+		"restart_rect": restart_rect,
 		"timestamp_unix": Time.get_unix_time_from_system(),
 		"elapsed_seconds": float(Time.get_ticks_msec() - _started_at_msec) / 1000.0,
 		"engine": Engine.get_version_info(),

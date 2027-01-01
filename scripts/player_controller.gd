@@ -123,8 +123,8 @@ func _physics_process(delta: float) -> void:
 		_last_stats_emit = Time.get_ticks_msec() / 1000.0
 		stats_changed.emit(health, stamina, hunger, thirst)
 	if health <= 0.0:
-		died.emit()
 		deactivate()
+		died.emit()
 
 func set_touch_move(value: Vector2) -> void:
 	_touch_move = value.limit_length(1.0)
@@ -184,9 +184,12 @@ func _attack() -> void:
 				game.show_notification("You struck the infected.")
 
 func take_damage(amount: float) -> void:
+	if not is_active or health <= 0.0:
+		return
 	health = maxf(0.0, health - amount)
 	stats_changed.emit(health, stamina, hunger, thirst)
 	if health <= 0.0:
+		deactivate()
 		died.emit()
 
 func use_supply(item_id: String) -> bool:

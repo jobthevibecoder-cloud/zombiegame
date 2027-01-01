@@ -196,3 +196,9 @@ Godot 4.8 headless import, startup and the opening progression test passed local
 Next milestones are a readable live 3D title view, a dusk street treatment, verified browser export and automatic GitHub Pages deployment. Follow-up work includes authored building assets, richer interiors and measured device performance.
 
 Implemented a fixed street-view menu camera, dusk sky and fog colors, cyan and magenta practical lighting, and lightweight textured reflection patches. The Web renderer remains Compatibility. The Pages job deploys the release only after Web QA succeeds. Godot 4.8 headless import, startup and opening progression passed after the final adjustments. Eight static checks and 29 Python tests passed. The [Web workflow](https://github.com/jobthevibecoder-cloud/zombiegame/actions/runs/53174210255) passed export, desktop and emulated mobile gameplay, and release startup. GitHub Pages initially blocked site creation. After selecting GitHub Actions as the Pages source, the deployment rerun succeeded. The [live game](https://jobthevibecoder-cloud.github.io/zombiegame/) loaded its 3D title menu in the in-app browser.
+
+### Restart fix — 2027-01-01
+
+Prevented repeated game-over signals and overlays. Restart now runs after the button callback, releases the old district and restores the last save without overwriting it on death. Without a save, it starts a new game. Older zero-health saves recover at the starting point.
+
+Godot 4.8 import and the isolated restart checkpoint test passed locally, along with eight static checks and 29 Python tests. Added a browser test that clicks the actual restart button. Web deployment verification is pending.
