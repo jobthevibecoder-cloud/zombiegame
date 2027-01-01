@@ -132,6 +132,12 @@ jobs:
       - name: Browser startup test on release Web build
         run: python qa/browser_smoke.py --web-dir build/web --evidence-prefix web_release --timeout 60
 
+      - name: Upload Pages site
+        if: github.ref == 'refs/heads/main' && success()
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: build/web
+
       - name: Upload Web build and QA evidence
         if: always()
         uses: actions/upload-artifact@v4
@@ -151,3 +157,23 @@ jobs:
             build/web-qa/**
           if-no-files-found: warn
           retention-days: 30
+
+  deploy-pages:
+    if: github.ref == 'refs/heads/main'
+    needs: web-export
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v5
+        with:
+          enablement: true
+      - name: Deploy playable Web build
+        id: deployment
+        uses: actions/deploy-pages@v4

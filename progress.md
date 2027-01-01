@@ -190,3 +190,9 @@ The interview established Job, a university student, as the new protagonist. The
 Implemented Job’s optional home and supermarket routes, the handwritten shelter note, and a first shelter clue. Roofline Radio serves as the prototype shelter and points toward Old Port. Added a player-centered street map and a schematic country atlas. The atlas uses existing district names and provisional geography. Regional travel and branching household outcomes remain planned.
 
 Godot 4.8 headless import, startup and the opening progression test passed locally, along with eight static checks and 29 Python tests. The [Web workflow](https://github.com/jobthevibecoder-cloud/zombiegame/actions/runs/53172090798) passed Godot import, opening progression, release and QA exports, desktop and emulated mobile browser gameplay, and release startup. The [validation workflow](https://github.com/jobthevibecoder-cloud/zombiegame/actions/runs/53172090684) also passed. Visual quality and low-end device performance still require review.
+
+### Cinematic street and Web deployment — 2027-01-01
+
+Next milestones are a readable live 3D title view, a dusk street treatment, verified browser export and automatic GitHub Pages deployment. Follow-up work includes authored building assets, richer interiors and measured device performance.
+
+Implemented a fixed street-view menu camera, dusk sky and fog colors, cyan and magenta practical lighting, and lightweight textured reflection patches. The Web renderer remains Compatibility. The Pages job deploys the release only after Web QA succeeds. Godot 4.8 headless import, startup and opening progression passed after the final adjustments. Eight static checks and 29 Python tests passed. Browser validation and deployment are pending.

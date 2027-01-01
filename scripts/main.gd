@@ -6,6 +6,7 @@ const INFECTED_SCRIPT := preload("res://scripts/infected.gd")
 const HUD_SCRIPT := preload("res://scripts/hud.gd")
 const QA_BRIDGE_SCRIPT := preload("res://qa/autopilot_bridge.gd")
 
+var menu_camera: Camera3D
 var world: Node3D
 var player: CharacterBody3D
 var hud: CanvasLayer
@@ -108,6 +109,14 @@ func _spawn_infected() -> void:
 		add_child(infected)
 
 func show_menu() -> void:
+	if not menu_camera:
+		menu_camera = Camera3D.new()
+		menu_camera.name = "MenuCamera"
+		add_child(menu_camera)
+		menu_camera.position = Vector3(2.4, 2.7, 34.0)
+		menu_camera.look_at(Vector3(-1.5, 2.1, -18.0))
+		menu_camera.fov = 68.0
+	menu_camera.make_current()
 	game_active = false
 	paused = false
 	get_tree().paused = false

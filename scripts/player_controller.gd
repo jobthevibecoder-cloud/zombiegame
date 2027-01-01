@@ -37,6 +37,7 @@ func _build_character() -> void:
 	_visual_root.call("configure", Color("354e50"), Color("73513d"), Color("665039"))
 
 func activate(saved_position: Variant = null) -> void:
+	camera.make_current()
 	is_active = true
 	set_physics_process(true)
 	if saved_position is Array and saved_position.size() == 3:

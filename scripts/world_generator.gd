@@ -11,6 +11,7 @@ func build() -> void:
 	_build_environment()
 	_build_ground_and_roads()
 	_build_hero_street_details()
+	_build_wet_street()
 	_build_district_blocks()
 	_build_street_life()
 	_build_landmarks()
@@ -22,7 +23,7 @@ func build() -> void:
 func _create_material_library() -> void:
 	mats = {
 		"ground": _mat(Color("7d887b")),
-		"road": _mat(Color("343c3d")),
+		"road": _mat(Color("343c3d"), 0.34, 0.12),
 		"sidewalk": _mat(Color("b4a995")),
 		"concrete": _mat(Color("8b8e83")),
 		"wall_warm": _mat(Color("c4a37f")),
@@ -75,28 +76,28 @@ func _build_environment() -> void:
 	environment.background_mode = Environment.BG_SKY
 	var sky := Sky.new()
 	var sky_mat := ProceduralSkyMaterial.new()
-	sky_mat.sky_top_color = Color("253b47")
-	sky_mat.sky_horizon_color = Color("d3a779")
+	sky_mat.sky_top_color = Color("202d49")
+	sky_mat.sky_horizon_color = Color("b87979")
 	sky_mat.ground_bottom_color = Color("25352e")
-	sky_mat.ground_horizon_color = Color("8c8470")
+	sky_mat.ground_horizon_color = Color("6c6472")
 	sky_mat.sun_angle_max = 18.0
 	sky.sky_material = sky_mat
 	environment.sky = sky
 	environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	environment.ambient_light_color = Color("a6b0a3")
-	environment.ambient_light_energy = 0.62
+	environment.ambient_light_color = Color("a1aec7")
+	environment.ambient_light_energy = 0.52
 	environment.tonemap_mode = Environment.TONE_MAPPER_FILMIC
 	environment.tonemap_exposure = 1.05
 	environment.fog_enabled = true
-	environment.fog_light_color = Color("a9a18a")
+	environment.fog_light_color = Color("69758e")
 	environment.fog_density = 0.008
 	world_env.environment = environment
 	add_child(world_env)
 	var sun := DirectionalLight3D.new()
 	sun.name = "WarmCoastalSun"
 	sun.rotation_degrees = Vector3(-38, -28, 0)
-	sun.light_color = Color("f3cf9e")
-	sun.light_energy = 1.08
+	sun.light_color = Color("edba98")
+	sun.light_energy = 0.88
 	sun.shadow_enabled = true
 	sun.directional_shadow_max_distance = 42.0
 	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
@@ -125,6 +126,27 @@ func _build_ground_and_roads() -> void:
 	# Low raised strips subtly divide paths, not block the player.
 	for z in [-43.0, -10.0, 20.0, 45.0]:
 		_add_static_box("Curb", Vector3(24, 0.18, 0.25), Vector3(-18, 0.06, z), mats.sidewalk)
+
+func _build_wet_street() -> void:
+	# Soft, static reflections remain visible in the Web renderer.
+	var shader: Shader = preload("res://scripts/wet_reflection.gdshader")
+	var colors := [Color("51ddd7"), Color("e66ca9")]
+	for i in range(4):
+		var side := -1.0 if i % 2 == 0 else 1.0
+		var z := [-15.0, -13.0, 14.0, 16.0][i] as float
+		var material := ShaderMaterial.new()
+		material.shader = shader
+		material.set_shader_parameter("tint", colors[i % 2])
+		material.set_shader_parameter("asphalt", preload("res://assets/materials/asphalt_color.png"))
+		var plane := PlaneMesh.new()
+		plane.size = Vector2(2.8, 8.0)
+		var reflection := MeshInstance3D.new()
+		reflection.mesh = plane
+		reflection.material_override = material
+		reflection.position = Vector3(side * 3.7, 0.065, z + 1.5)
+		reflection.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		reflection.add_to_group("wet_reflection")
+		add_child(reflection)
 
 func _build_hero_street_details() -> void:
 	# Thin joints and drainage grates sit just above the existing street surfaces.
@@ -261,7 +283,7 @@ func _add_hero_frontage(pos: Vector3, size: Vector3, index: int) -> void:
 	for rail_index in range(7):
 		var rail_z := pos.z + (float(rail_index) / 6.0 - 0.5) * size.z * 0.70
 		_add_visual_box("BalconyPost", Vector3(0.055, 0.86, 0.055), Vector3(face_x + side * 0.79, 4.23, rail_z), mats.metal)
-	if index % 2 == 0:
+	if index == 2 or index == 3:
 		var light := OmniLight3D.new()
 		light.name = "ShopPractical"
 		light.position = Vector3(face_x + side * 0.62, 2.65, pos.z)
@@ -506,6 +528,9 @@ func set_quality(level: String) -> void:
 	var world_environment := get_node_or_null("WorldEnvironment") as WorldEnvironment
 	if world_environment and world_environment.environment:
 		world_environment.environment.fog_density = 0.012 if quality_level == "low" else (0.008 if quality_level == "balanced" else 0.006)
+	for reflection in get_tree().get_nodes_in_group("wet_reflection"):
+		if is_ancestor_of(reflection):
+			reflection.visible = true
 	for light in get_tree().get_nodes_in_group("hero_practical"):
 		if is_ancestor_of(light):
 			light.visible = quality_level != "low"

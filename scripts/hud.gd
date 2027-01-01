@@ -230,9 +230,22 @@ func _build_hud() -> void:
 
 func _build_menu() -> void:
 	menu_overlay = ColorRect.new()
-	menu_overlay.color = Color(0.025, 0.045, 0.05, 0.94)
+	menu_overlay.color = Color(0, 0, 0, 0)
 	menu_overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	root_ui.add_child(menu_overlay)
+	var shade := TextureRect.new()
+	var gradient := Gradient.new()
+	gradient.colors = PackedColorArray([Color(0.015, 0.025, 0.045, 0.96), Color(0.015, 0.025, 0.045, 0.72), Color(0.015, 0.025, 0.045, 0.02)])
+	gradient.offsets = PackedFloat32Array([0.0, 0.36, 1.0])
+	var shade_texture := GradientTexture2D.new()
+	shade_texture.gradient = gradient
+	shade_texture.fill_from = Vector2(0, 0.5)
+	shade_texture.fill_to = Vector2(1, 0.5)
+	shade.texture = shade_texture
+	shade.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	menu_overlay.add_child(shade)
 	menu_composition = BoxContainer.new()
 	menu_composition.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	menu_composition.add_theme_constant_override("separation", 46)
@@ -245,15 +258,16 @@ func _build_menu() -> void:
 	left.add_theme_constant_override("separation", 16)
 	menu_composition.add_child(left)
 	left.add_child(_label("S I R E N   Z E R O", 15, ACCENT))
-	menu_title_label = _label("THE CITY\nIS LISTENING", 52, TEXT_MAIN)
+	menu_title_label = _label("SIREN\nZERO", 52, TEXT_MAIN)
 	menu_title_label.add_theme_font_size_override("font_size", 52)
 	left.add_child(menu_title_label)
 	var subtitle := _label("MAWIMBI  /  DAY THREE\nA living-world survival story", 17, TEXT_MUTED)
 	left.add_child(subtitle)
 	menu_right_panel = PanelContainer.new()
-	menu_right_panel.custom_minimum_size = Vector2(330, 400)
+	menu_right_panel.custom_minimum_size = Vector2(330, 300)
 	_style_panel(menu_right_panel, Color(0.07, 0.105, 0.11, 0.96))
-	menu_composition.add_child(menu_right_panel)
+	menu_right_panel.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	left.add_child(menu_right_panel)
 	var menu_box := VBoxContainer.new()
 	menu_box.alignment = BoxContainer.ALIGNMENT_CENTER
 	menu_box.add_theme_constant_override("separation", 12)
@@ -540,7 +554,7 @@ func _apply_responsive_layout() -> void:
 		prompt_label.offset_top = -82
 		prompt_label.offset_bottom = -52
 		crosshair_label.visible = true
-		menu_composition.vertical = false
+		menu_composition.vertical = true
 		menu_composition.offset_left = 70
 		menu_composition.offset_right = -70
 		menu_composition.offset_top = 0
