@@ -148,3 +148,7 @@ The GitHub main branch contained only this progress document when inspected. Rec
 - Web release export was attempted and failed because the matching Godot 4.8 single-threaded Web export templates were absent. Browser gameplay, persistence and mobile tests remain unrun.
 - The frontage has not received visual review or performance measurements. It is an incremental procedural pass. Realistic PBR materials, detailed character art, and the complete hero-street quality gate remain unfinished.
 - No representative low-end or mobile hardware benchmark has been performed in this session.
+
+### Browser QA follow-up — 2027-01-01
+
+GitHub Actions Web export produced a release package and QA build. The Chromium gameplay run failed at fresh start because the departing player remained in the player group until deferred deletion. Removed that player from the group before queueing deletion and added a source regression test. Browser rerun is pending. The failed run did not complete movement, persistence or mobile checks.

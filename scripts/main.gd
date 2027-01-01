@@ -46,6 +46,7 @@ func _build_world() -> void:
 
 func _build_player() -> void:
 	if player and is_instance_valid(player):
+		player.remove_from_group("player")
 		player.queue_free()
 	player = PLAYER_SCENE.instantiate()
 	player.name = "Imani"

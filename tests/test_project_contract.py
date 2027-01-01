@@ -9,6 +9,10 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 class ProjectContractTests(unittest.TestCase):
+    def test_replaced_player_leaves_group_before_deferred_free(self):
+        main = (ROOT / "scripts/main.gd").read_text(encoding="utf-8")
+        self.assertIn('player.remove_from_group("player")\n\t\tplayer.queue_free()', main)
+
     def test_hud_uses_valid_viewport_size_api_with_explicit_types(self):
         hud = (ROOT / "scripts/hud.gd").read_text(encoding="utf-8")
         self.assertNotIn("get_viewport_rect()", hud)
