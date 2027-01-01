@@ -27,6 +27,10 @@ Integrated CC0 scanned plaster on the four hero façades, added cornices and can
 
 Godot 4.8 headless startup and six scene checks passed locally, including the new material, quality-profile and audio-resource check. Headless playback is disabled. [Web workflow](https://github.com/jobthevibecoder-cloud/zombiegame/actions/runs/53186473829) passed Web export, desktop and emulated touch gameplay, release startup and Pages deployment for code commit `7d64927`. Real audio listening, visual review, device profiling, rigged characters and baked-lighting trials remain open.
 
+## M2 — Grocery asset integration
+
+Integrated the CC0 Long Life Food glTF set into the searchable food aisle. Each model part is batched with MultiMesh, with fewer instances on the Low profile. Local Godot art, market persistence and jump/home checks passed. Web verification remains pending for this slice.
+
 ## Next slice
 Review the hero street and supermarket in the deployed build. Source a suitable licensed rigged character and trial lighting on a representative scene before expanding the art pass.
 

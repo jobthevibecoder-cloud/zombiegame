@@ -4,6 +4,7 @@
 
 | File | Source and license | Use |
 |---|---|---|
+| `assets/props/long_life_food/` | [Long Life Food by Mia Pecina Zorko](https://polyhaven.com/a/long_life_food), [CC0](https://polyhaven.com/license) | 1K glTF grocery set, instanced across the food shelf |
 | `assets/materials/polyhaven_concrete_wall_003/diff.jpg` and `nor_gl.jpg` | [Concrete Wall 003 by Poly Haven](https://polyhaven.com/a/concrete_wall_003), [CC0](https://polyhaven.com/license) | 1K diffuse and OpenGL normal maps, renamed on import and tinted in Godot for hero façades |
 | `assets/audio/swale.ogg` | [Swale by Ksd5 / Siddharth Patil](https://commons.wikimedia.org/wiki/File:Swale.ogg), [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Original field recording, looped at the drainage channel in Godot |
 

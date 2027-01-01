@@ -660,6 +660,9 @@ func set_quality(level: String) -> void:
 	for reflection in get_tree().get_nodes_in_group("wet_reflection"):
 		if is_ancestor_of(reflection):
 			reflection.visible = true
+	for batch in get_tree().get_nodes_in_group("market_food_batches"):
+		if is_ancestor_of(batch) and batch.multimesh:
+			batch.multimesh.visible_instance_count = 6 if quality_level == "low" else -1
 	for light in get_tree().get_nodes_in_group("hero_practical"):
 		if is_ancestor_of(light):
 			light.visible = quality_level != "low"

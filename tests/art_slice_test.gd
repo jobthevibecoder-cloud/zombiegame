@@ -14,6 +14,16 @@ func _ready() -> void:
 		failures.append("Missing drainage audio")
 	elif not (water.stream as AudioStreamOggVorbis).loop:
 		failures.append("Drainage audio should loop")
+	var shelf := Node3D.new()
+	shelf.set_script(preload("res://scripts/market_shelf.gd"))
+	shelf.category = "food"
+	add_child(shelf)
+	var batches := 0
+	for child in shelf._stock.get_children():
+		if child is MultiMeshInstance3D and child.multimesh and child.multimesh.instance_count == 12:
+			batches += 1
+	if batches != 4:
+		failures.append("Expected four batched grocery meshes")
 	world.set_quality("low")
 	if world.mats["hero_wall_0"].normal_enabled:
 		failures.append("Low profile should disable normal mapping")
