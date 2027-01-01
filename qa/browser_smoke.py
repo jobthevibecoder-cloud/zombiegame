@@ -181,12 +181,19 @@ def main() -> int:
                     )
                 page.evaluate("window.sirenZeroQACommand(JSON.stringify({action:'simulate_game_over'}));")
                 wait_for_state(page, "() => { try { return JSON.parse(window.sirenZeroQASnapshot || '{}').restart_rect?.length === 4; } catch { return false; } }", timeout=args.timeout * 1000)
+                page.wait_for_function("document.pointerLockElement === null", timeout=args.timeout * 1000)
+                page.wait_for_timeout(500)
+                page.evaluate("window.sirenZeroQASnapshotRequest();")
                 restart_rect = page.evaluate("JSON.parse(window.sirenZeroQASnapshot).restart_rect")
                 canvas_box = page.locator("canvas").bounding_box()
                 if not canvas_box:
                     raise AssertionError("Game canvas missing during restart")
                 rx, ry, rw, rh = restart_rect
-                page.mouse.click(canvas_box["x"] + (rx + rw / 2) * canvas_box["width"], canvas_box["y"] + (ry + rh / 2) * canvas_box["height"])
+                restart_x = canvas_box["x"] + (rx + rw / 2) * canvas_box["width"]
+                restart_y = canvas_box["y"] + (ry + rh / 2) * canvas_box["height"]
+                page.mouse.move(restart_x, restart_y)
+                page.wait_for_timeout(150)
+                page.mouse.click(restart_x, restart_y)
                 wait_for_state(page, "() => { try { const s = JSON.parse(window.sirenZeroQASnapshot || '{}'); return s.game_active === true && s.player?.active === true && s.player.health > 0 && s.restart_rect?.length === 0; } catch { return false; } }", timeout=args.timeout * 1000)
                 restarted = page.evaluate("JSON.parse(window.sirenZeroQASnapshot)")
                 restart_delta = sum(abs(float(a) - float(b)) for a, b in zip(saved_position, restarted["player"]["position"]))

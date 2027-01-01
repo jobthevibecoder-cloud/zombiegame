@@ -762,6 +762,7 @@ func show_game_over() -> void:
 	)
 	restart.name = "RestartButton"
 	box.add_child(restart)
+	restart.grab_focus.call_deferred()
 
 func _clear_game_over() -> void:
 	if is_instance_valid(game_over_overlay):

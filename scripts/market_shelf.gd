@@ -10,6 +10,7 @@ var _initialized := false
 var _metal: StandardMaterial3D
 var _wood: StandardMaterial3D
 var _sign: Label3D
+var _box_batches: Dictionary = {}
 
 func _ready() -> void:
 	_metal = _material(Color("59676a"), 0.48, 0.48)
@@ -28,6 +29,7 @@ func _ready() -> void:
 	for y in [0.20, 0.64, 1.08, 1.52]:
 		_box(Vector3(2.8, 0.065, 0.68), Vector3(0, y, 0), _wood)
 		_box(Vector3(2.76, 0.055, 0.035), Vector3(0, y + 0.04, 0.34), _metal)
+	_flush_boxes()
 	_stock = Node3D.new()
 	add_child(_stock)
 	var colors := [Color("b98a42"), Color("6f9b83"), Color("ad6753")] if category == "food" else ([Color("6fabb9"), Color("b7d2ca"), Color("477c9c")] if category == "water" else [Color("d4c6a5"), Color("76948a"), Color("bc8460")])
@@ -110,10 +112,23 @@ func _material(color: Color, roughness: float, metallic: float) -> StandardMater
 	return material
 
 func _box(size: Vector3, position: Vector3, material: Material) -> void:
-	var visual := MeshInstance3D.new()
-	var mesh := BoxMesh.new()
-	mesh.size = size
-	visual.mesh = mesh
-	visual.material_override = material
-	visual.position = position
-	add_child(visual)
+	var key := material.get_instance_id()
+	if not _box_batches.has(key):
+		_box_batches[key] = {"material": material, "transforms": []}
+	_box_batches[key].transforms.append(Transform3D(Basis.from_scale(size), position))
+
+func _flush_boxes() -> void:
+	for key in _box_batches:
+		var batch_data: Dictionary = _box_batches[key]
+		var transforms: Array = batch_data.transforms
+		var batch := MultiMesh.new()
+		batch.transform_format = MultiMesh.TRANSFORM_3D
+		batch.mesh = BoxMesh.new()
+		batch.instance_count = transforms.size()
+		for i in range(transforms.size()):
+			batch.set_instance_transform(i, transforms[i])
+		var visual := MultiMeshInstance3D.new()
+		visual.multimesh = batch
+		visual.material_override = batch_data.material
+		add_child(visual)
+	_box_batches.clear()
