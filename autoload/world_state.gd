@@ -152,8 +152,22 @@ func save_game(position: Vector3, player_values: Dictionary = {}) -> void:
 		return
 	# Renaming the temporary file happens after FileAccess closes.
 	# Request a Web filesystem sync after the final name is in place.
+	_web_save_storage("write", JSON.stringify(data))
 	_sync_web_filesystem()
 	notification.emit("Game saved.")
+
+func _web_save_storage(operation: String, payload: String = "") -> Variant:
+	if not OS.has_feature("web") or not Engine.has_singleton("JavaScriptBridge"):
+		return null
+	# Keep a small synchronous copy because Web filesystem persistence can finish
+	# after the browser has already started navigating away.
+	var action := "return localStorage.getItem(key)"
+	if operation == "write":
+		action = "localStorage.setItem(key, " + JSON.stringify(payload) + "); return true"
+	elif operation == "clear":
+		action = "localStorage.removeItem(key); return true"
+	var script := "(() => { try { const key = 'siren-zero-save:' + location.pathname; " + action + "; } catch (e) { return null; } })()"
+	return Engine.get_singleton("JavaScriptBridge").call("eval", script, true)
 
 func _sync_web_filesystem() -> void:
 	if OS.has_feature("web") and Engine.has_singleton("JavaScriptBridge"):
@@ -191,7 +205,14 @@ func _migrate_save_data(data: Dictionary, from_version: int) -> Dictionary:
 	return migrated
 
 func load_game() -> bool:
-	var parsed := _read_save_data(_save_path)
+	var parsed: Dictionary = {}
+	var web_data: Variant = _web_save_storage("read")
+	if web_data is String and not web_data.is_empty():
+		var decoded: Variant = JSON.parse_string(web_data)
+		if decoded is Dictionary:
+			parsed = decoded
+	if parsed.is_empty():
+		parsed = _read_save_data(_save_path)
 	if parsed.is_empty():
 		parsed = _read_save_data(_backup_path)
 	if parsed.is_empty():
@@ -219,7 +240,8 @@ func load_game() -> bool:
 	return true
 
 func has_save() -> bool:
-	return FileAccess.file_exists(_save_path) or FileAccess.file_exists(_backup_path)
+	var web_data: Variant = _web_save_storage("read")
+	return (web_data is String and not web_data.is_empty()) or FileAccess.file_exists(_save_path) or FileAccess.file_exists(_backup_path)
 
 func reset_new_game() -> void:
 	flags.clear()
@@ -240,4 +262,6 @@ func reset_new_game() -> void:
 	for path in [_save_path, _backup_path, _temp_path]:
 		if FileAccess.file_exists(path):
 			DirAccess.remove_absolute(_absolute_save_path(path))
+	_web_save_storage("clear")
+	_sync_web_filesystem()
 	changed.emit()

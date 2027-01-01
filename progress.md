@@ -156,3 +156,5 @@ GitHub Actions Web export produced a release package and QA build. The Chromium 
 The player-group fix passed 29 Python tests, eight static checks and headless startup. The second Chromium run timed out without identifying the wait. Added condition and snapshot diagnostics for the next run.
 
 Chromium diagnostics isolated the timeout to save existence after page reload. The save existed before reload. Added a Web filesystem sync request after the final save rename. Browser persistence remains unverified until the next run.
+
+The explicit filesystem sync did not fix the Chromium reload failure. Added a Web-only browser-storage copy after successful saves, with fallback loading and clearing on new game. Native saves retain the existing file flow. Browser verification is pending.
