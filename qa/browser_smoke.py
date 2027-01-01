@@ -31,6 +31,37 @@ def wait_for_state(page, expression: str, *, timeout: int):
         raise
 
 
+def sample_frame_cadence(page, duration_ms: int = 1500) -> dict:
+    """Measure browser callback cadence. This does not measure GPU frame time."""
+    return page.evaluate(
+        """duration => new Promise(resolve => {
+            const intervals = [];
+            let first = 0, previous = 0, finished = false;
+            function finish(timedOut) {
+                if (finished) return;
+                finished = true;
+                const sorted = [...intervals].sort((a, b) => a - b);
+                const percentile = p => sorted.length
+                    ? Math.round(sorted[Math.min(sorted.length - 1, Math.floor(p * sorted.length))] * 100) / 100
+                    : null;
+                resolve({samples: sorted.length, p50_ms: percentile(0.50),
+                    p95_ms: percentile(0.95), timed_out: timedOut});
+            }
+            function tick(now) {
+                if (finished) return;
+                if (!first) first = now;
+                if (previous) intervals.push(now - previous);
+                previous = now;
+                if (now - first >= duration) finish(false);
+                else requestAnimationFrame(tick);
+            }
+            requestAnimationFrame(tick);
+            setTimeout(() => finish(true), duration + 5000);
+        })""",
+        duration_ms,
+    )
+
+
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--port", type=int, default=8765)
@@ -102,6 +133,7 @@ def main() -> int:
                 raise AssertionError(f"Canvas dimensions are unexpectedly small: {canvas_box}")
             page.screenshot(path=str(EVIDENCE_DIR / f"{prefix}_desktop_startup.png"), full_page=True)
 
+            frame_cadence: dict[str, object] = {}
             gameplay_result: dict[str, object] = {"tested": False}
             if args.gameplay:
                 wait_for_state(page, "() => window.sirenZeroQABridgeReady === true", timeout=args.timeout * 1000)
@@ -144,6 +176,7 @@ def main() -> int:
                 saved_position = saved_snapshot.get("player", {}).get("position", [])
                 saved_mission_id = saved_snapshot.get("mission", {}).get("id")
                 page.screenshot(path=str(EVIDENCE_DIR / f"{prefix}_desktop_gameplay.png"), full_page=True)
+                frame_cadence["desktop"] = sample_frame_cadence(page)
 
                 # Web user:// data is backed by browser IndexedDB. A fresh page load
                 # must still see the save before Continue is requested.
@@ -324,6 +357,8 @@ def main() -> int:
             if not mobile_canvas or mobile_canvas["width"] < 280 or mobile_canvas["height"] < 400:
                 raise AssertionError(f"Mobile canvas dimensions are unexpectedly small: {mobile_canvas}")
             mobile_page.screenshot(path=str(EVIDENCE_DIR / f"{prefix}_mobile_gameplay.png" if args.gameplay else f"{prefix}_mobile_startup.png"), full_page=True)
+            if args.gameplay:
+                frame_cadence["mobile_emulated"] = sample_frame_cadence(mobile_page)
             mobile_context.close()
 
             result = {
@@ -332,6 +367,7 @@ def main() -> int:
                 "desktop_canvas": canvas_box,
                 "mobile_canvas": mobile_canvas,
                 "gameplay": gameplay_result,
+                "browser_callback_cadence": frame_cadence,
                 "elapsed_seconds": round(time.perf_counter() - started, 2),
                 "browser": "Chromium / SwiftShader",
                 "javascript_errors": errors,
