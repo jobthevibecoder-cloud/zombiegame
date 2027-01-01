@@ -429,11 +429,12 @@ func _build_touch_controls() -> void:
 func get_qa_touch_layout() -> Dictionary:
 	if not _touch_controls_enabled or not touch_stick:
 		return {"enabled": false}
-	var viewport_size := get_viewport().get_visible_rect().size
-	var center := touch_stick.get_global_transform_with_canvas() * (touch_stick.size * 0.5)
-	var jump := touch_action_box.get_child(0) as Control
-	var jump_center := jump.get_global_transform_with_canvas() * (jump.size * 0.5)
-	return {"enabled": true, "stick_center": [center.x / viewport_size.x, center.y / viewport_size.y], "jump_center": [jump_center.x / viewport_size.x, jump_center.y / viewport_size.y]}
+	# Convert canvas coordinates through the viewport's stretch and letterbox transform.
+	var screen_size := Vector2(get_window().size)
+	var to_screen := get_viewport().get_final_transform()
+	var center := to_screen * (touch_stick.get_global_transform_with_canvas() * (touch_stick.size * 0.5))
+	var jump_center := to_screen * (touch_jump_button.get_global_transform_with_canvas() * (touch_jump_button.size * 0.5))
+	return {"enabled": true, "stick_center": [center.x / screen_size.x, center.y / screen_size.y], "jump_center": [jump_center.x / screen_size.x, jump_center.y / screen_size.y]}
 
 func _update_touch_move(position: Vector2, center: Vector2, radius: float) -> void:
 	var direction := (position - center) / maxf(radius, 1.0)
