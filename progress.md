@@ -208,3 +208,9 @@ Godot 4.8 import and the isolated restart checkpoint test passed locally, along 
 Added unrestricted horizontal camera rotation, arrow-key and right-drag look alternatives, corrected movement orientation, and camera wall avoidance. Roadside buildings now have open entrances. Lowered interior thresholds and removed raised road-edge collision.
 
 Godot 4.8 collision tests walked from the road into the supermarket, home and another shop. The full-turn camera test passed. The [Web workflow](https://github.com/jobthevibecoder-cloud/zombiegame/actions/runs/53177945350) passed browser rotation, restart and gameplay checks and deployed to GitHub Pages.
+
+### Interactive supermarket — 2027-01-01
+
+Added food, water and back-stock fixtures with removable products, aisle labels, a checkout, ceiling fixtures and tile details. Searches use contextual prompts, grant finite supplies and persist their searched state in saves. Older supermarket searches remain respected.
+
+Godot 4.8 search, depletion, save restoration, entrance navigation and restart tests passed locally. Eight static checks and 29 Python tests passed. Browser search input and deployment are pending.

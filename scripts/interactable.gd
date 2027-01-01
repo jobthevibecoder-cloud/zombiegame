@@ -3,6 +3,8 @@ extends Area3D
 @export var target_id: String = "unknown"
 @export var display_name: String = "Interact"
 @export var hint: String = "Press E to interact"
+@export var empty_flag: String = ""
+@export var legacy_flag: String = ""
 
 func _ready() -> void:
 	collision_layer = 2
@@ -40,3 +42,11 @@ func interact(_player: Node) -> void:
 	var game := get_tree().get_first_node_in_group("game_root")
 	if game and game.has_method("handle_interaction"):
 		game.handle_interaction(target_id)
+
+func is_searched() -> bool:
+	return (not empty_flag.is_empty() and WorldState.has_flag(empty_flag)) or (not legacy_flag.is_empty() and WorldState.has_flag(legacy_flag))
+
+func get_prompt() -> String:
+	if is_searched():
+		return display_name + " searched"
+	return hint

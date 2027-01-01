@@ -115,6 +115,9 @@ jobs:
       - name: Test roadside entrances and camera
         run: '"$GODOT_EXE" --headless --path . res://tests/entrance_navigation_test.tscn -- --qa-dir="$RUNNER_TEMP/navigation-test"'
 
+      - name: Test supermarket searches
+        run: '"$GODOT_EXE" --headless --fixed-fps 60 --path . res://tests/market_search_test.tscn -- --qa-dir="$RUNNER_TEMP/market-test"'
+
       - name: Export release Web build and debug QA Web build
         run: |
           mkdir -p build/web build/web-qa
@@ -157,6 +160,7 @@ jobs:
             dist/SIREN_ZERO_web_html5.zip.sha256
             qa/evidence/web_qa_desktop_startup.png
             qa/evidence/web_qa_desktop_gameplay.png
+            qa/evidence/web_qa_market_search.png
             qa/evidence/web_qa_desktop_restored_after_reload.png
             qa/evidence/web_qa_mobile_gameplay.png
             qa/evidence/web_qa_smoke.json

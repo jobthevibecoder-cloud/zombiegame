@@ -256,11 +256,21 @@ func _build_job_opening() -> void:
 	_add_visual_box("BusStripe", Vector3(0.07, 0.14, 7.4), Vector3(-2.19, 0.92, 30.0), mats.rust)
 	_add_visual_box("HomeTable", Vector3(1.1, 0.75, 1.5), Vector3(-17.7, 0.40, 15.7), mats.wood)
 	_add_visual_box("HomeNote", Vector3(0.38, 0.02, 0.28), Vector3(-17.7, 0.79, 15.7), mats.white)
-	for index in range(3):
-		_add_static_box("MarketShelf", Vector3(0.65, 1.35, 1.6), Vector3(16.6, 0.69, 13.8 + float(index) * 1.8), mats.metal)
-		_add_visual_box("ShelfStock", Vector3(0.68, 0.24, 1.45), Vector3(16.6, 1.13, 13.8 + float(index) * 1.8), mats.paint_ochre)
+	# Tile joints and checkout fixtures frame the open central aisle.
+	for tile in range(8):
+		_add_visual_box("MarketTileJoint", Vector3(0.018, 0.006, 8.8), Vector3(11.0 + float(tile) * 1.1, -0.048, 16.0), mats.wall_dark)
+	for fixture_x in [12.8, 16.7]:
+		_add_visual_box("CeilingFixture", Vector3(0.32, 0.12, 3.2), Vector3(fixture_x, 3.55, 16.0), mats.metal)
+		_add_visual_box("CeilingDiffuser", Vector3(0.24, 0.035, 3.0), Vector3(fixture_x, 3.47, 16.0), mats.window_lit)
+	_add_static_box("CheckoutCounter", Vector3(0.70, 0.90, 1.15), Vector3(12.0, 0.40, 19.9), mats.wood)
+	_add_visual_box("CheckoutDisplay", Vector3(0.34, 0.28, 0.42), Vector3(12.0, 1.15, 19.9), mats.metal)
+	_add_market_shelf(Vector3(14.3, -0.05, 13.15), 0.0, "food", "market_food_searched", "job_market_supplies")
+	_add_market_shelf(Vector3(14.3, -0.05, 18.85), PI, "water", "market_water_searched", "job_market_supplies")
+	_add_market_shelf(Vector3(18.5, -0.05, 16.0), -PI * 0.5, "stock", "market_stock_searched", "")
 	_add_interactable("job_home_note", "Family Note", Vector3(-17.2, 0.7, 15.7), "Read the family note.")
-	_add_interactable("job_supermarket", "Supermarket Shelves", Vector3(15.4, 0.7, 15.0), "Search for food and water.")
+	_add_interactable("job_supermarket", "Food aisle", Vector3(14.3, 1.15, 14.05), "Search food aisle", "market_food_searched", "job_market_supplies")
+	_add_interactable("market_water_shelf", "Water aisle", Vector3(14.3, 1.15, 17.95), "Search water aisle", "market_water_searched", "job_market_supplies")
+	_add_interactable("market_back_stock", "Back stock", Vector3(17.6, 1.15, 16.0), "Search back stock", "market_stock_searched")
 	_add_interactable("job_shelter_clue", "Shelter Record", Vector3(-1.0, 0.7, -31.2), "Read the evacuation record.")
 
 func _add_hero_frontage(pos: Vector3, size: Vector3, index: int) -> void:
@@ -441,11 +451,24 @@ func _add_event_window_marker(marker_name: String, position: Vector3) -> void:
 	marker.add_to_group("event_window")
 	add_child(marker)
 
-func _add_interactable(target_id: String, display_name: String, pos: Vector3, _hint: String) -> void:
+func _add_market_shelf(pos: Vector3, yaw: float, category: String, empty_flag: String, legacy_flag: String) -> void:
+	var shelf := Node3D.new()
+	shelf.set_script(preload("res://scripts/market_shelf.gd"))
+	shelf.category = category
+	shelf.empty_flag = empty_flag
+	shelf.legacy_flag = legacy_flag
+	shelf.position = pos
+	shelf.rotation.y = yaw
+	add_child(shelf)
+
+func _add_interactable(target_id: String, display_name: String, pos: Vector3, hint: String, empty_flag: String = "", legacy_flag: String = "") -> void:
 	var node := Area3D.new()
 	node.set_script(preload("res://scripts/interactable.gd"))
 	node.target_id = target_id
 	node.display_name = display_name
+	node.hint = hint
+	node.empty_flag = empty_flag
+	node.legacy_flag = legacy_flag
 	node.position = pos + Vector3(0, 0.05, 0)
 	add_child(node)
 
@@ -455,7 +478,6 @@ func _build_supplies() -> void:
 	_add_pickup("scrap", 1, "Copper Scrap", Vector3(8.1, 0.0, 12.7))
 	_add_pickup("food", 1, "Canned Food", Vector3(-20.5, 0.0, -18.0))
 	_add_pickup("food", 1, "Sealed Rations", Vector3(-30.0, 0.0, -19.0))
-	_add_pickup("medicine", 1, "Medical Supplies", Vector3(19.0, 0.0, 15.5))
 	_add_pickup("water", 1, "Bottled Water", Vector3(4.0, 0.0, 37.0))
 	_add_pickup("food", 1, "Canned Beans", Vector3(33.0, 0.0, 0.0))
 

@@ -56,6 +56,7 @@ func _build_player() -> void:
 	player.global_position = Vector3(0, 0.12, 23)
 	player.died.connect(_on_player_died)
 	player.stats_changed.connect(_on_player_stats_changed)
+	player.interaction_focus_changed.connect(_on_interaction_focus_changed)
 	var saved_values: Dictionary = WorldState.player_state
 	player.apply_save_values(saved_values)
 	if world and world.has_method("set_quality"):
@@ -239,14 +240,8 @@ func _set_game_pointer_mode() -> void:
 func handle_interaction(target_id: String) -> void:
 	if not game_active or paused:
 		return
-	if target_id == "job_supermarket":
-		if not WorldState.has_flag("job_market_supplies"):  
-			WorldState.set_flag("job_market_supplies")
-			WorldState.add_item("food", 2)
-			WorldState.add_item("water", 2)
-			show_notification("You found food and water on the shelves.")
-		else:
-			show_notification("The remaining shelves are empty.")
+	if target_id in ["job_supermarket", "market_water_shelf", "market_back_stock"]:
+		_search_market_shelf(target_id)
 		return
 	if target_id == "job_home_note" or target_id == "job_shelter_clue":
 		var relevant := (target_id == "job_home_note" and MissionManager.current_id() == "INTRO_JOB" and MissionManager.current_stage() == 0) or (target_id == "job_shelter_clue" and MissionManager.current_id() == "INTRO_JOB" and MissionManager.current_stage() == 1)
@@ -423,3 +418,25 @@ func _restart_from_game_over() -> void:
 	else:
 		start_new_game()
 	_restarting = false
+
+func _on_interaction_focus_changed(label: String) -> void:
+	if hud and game_active:
+		hud.set_prompt(label)
+
+func _search_market_shelf(target_id: String) -> void:
+	var shelves := {
+		"job_supermarket": {"flag": "market_food_searched", "legacy": "job_market_supplies", "items": {"food": 2}, "message": "Found two food portions."},
+		"market_water_shelf": {"flag": "market_water_searched", "legacy": "job_market_supplies", "items": {"water": 2}, "message": "Found two bottles of water."},
+		"market_back_stock": {"flag": "market_stock_searched", "legacy": "", "items": {"medicine": 1}, "message": "Found one medical supply."}
+	}
+	var shelf: Dictionary = shelves[target_id]
+	if WorldState.has_flag(shelf.flag) or (not str(shelf.legacy).is_empty() and WorldState.has_flag(shelf.legacy)):
+		show_notification("This shelf has already been searched.")
+		return
+	WorldState.set_flag(shelf.flag)
+	for item_id in shelf.items:
+		var amount: int = shelf.items[item_id]
+		WorldState.add_item(item_id, amount)
+		for index in range(amount):
+			MissionManager.on_item_collected(item_id)
+	show_notification(shelf.message)

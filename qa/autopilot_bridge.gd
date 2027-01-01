@@ -136,6 +136,15 @@ func _execute_command(command: Dictionary) -> void:
 				game.start_new_game()
 				result = "started_new_game"
 		"checkpoint":
+			if str(command.get("name", "")) == "market_aisle" and game and bool(game.get("game_active")):
+				# Position the test player; all searches still use normal input.
+				var test_player: Node3D = game.get("player")
+				test_player.global_position = Vector3(14.3, 0.1, 15.7)
+				var pivot: Node3D = test_player.get_node("CameraPivot")
+				pivot.rotation.y = 0.0
+				var view: Camera3D = pivot.get_node("Camera3D")
+				view.rotation.x = -0.31
+				result = "market_aisle_ready"
 			if str(command.get("name", "")) == "fresh_start" and game and game.has_method("start_new_game"):
 				if command.has("seed"):
 					EventDirector.set_seed(int(command.get("seed", 41027)))

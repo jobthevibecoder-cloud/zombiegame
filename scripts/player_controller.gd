@@ -4,6 +4,7 @@ const HUMAN_VISUAL := preload("res://scripts/human_visual.gd")
 
 signal stats_changed(health: float, stamina: float, hunger: float, thirst: float)
 signal died
+signal interaction_focus_changed(label: String)
 
 @export var walk_speed: float = 4.2
 @export var sprint_speed: float = 6.4
@@ -24,6 +25,8 @@ var _last_stats_emit: float = 0.0
 var _visual_root: Node3D
 var _touch_move: Vector2 = Vector2.ZERO
 var _touch_sprint: bool = false
+var _focus_timer := 0.0
+var _focus_label := ""
 
 func _ready() -> void:
 	add_to_group("player")
@@ -121,6 +124,10 @@ func _physics_process(delta: float) -> void:
 	velocity.y -= 24.0 * delta
 	move_and_slide()
 	_update_camera_distance()
+	_focus_timer += delta
+	if _focus_timer >= 0.12:
+		_focus_timer = 0.0
+		_update_interaction_focus()
 	_visual_root.call("animate", direction.length(), delta)
 	if is_sprinting:
 		stamina = maxf(0.0, stamina - 20.0 * delta)
@@ -173,21 +180,40 @@ func perform_interaction() -> void:
 func perform_attack() -> void:
 	_attack()
 
-func _interact() -> void:
-	var from := camera_pivot.global_position
-	var to := from + (-camera.global_transform.basis.z * 4.6)
-	var query := PhysicsRayQueryParameters3D.create(from, to)
+func get_focused_interaction() -> Node:
+	var origin := camera_pivot.global_position
+	var end := origin + (-camera.global_transform.basis.z * 4.6)
+	var query := PhysicsRayQueryParameters3D.create(origin, end, 2)
 	query.collide_with_areas = true
 	query.collide_with_bodies = false
-	query.collision_mask = 2
 	var hit := get_world_3d().direct_space_state.intersect_ray(query)
 	if hit.is_empty():
-		return
-	var collider = hit.get("collider")
-	if collider and collider.has_method("interact"):
-		collider.interact(self)
-	elif collider and collider.get_parent() and collider.get_parent().has_method("interact"):
-		collider.get_parent().interact(self)
+		return null
+	var target: Node = hit.get("collider")
+	if not target or not target.has_method("interact"):
+		return null
+	# A wall between the player and the shelf blocks interaction.
+	var wall_query := PhysicsRayQueryParameters3D.create(origin, end, 1, [get_rid()])
+	var wall := get_world_3d().direct_space_state.intersect_ray(wall_query)
+	if not wall.is_empty() and origin.distance_to(wall.position) + 0.20 < origin.distance_to(hit.position):
+		return null
+	return target
+
+func _update_interaction_focus() -> void:
+	var target := get_focused_interaction()
+	var label := ""
+	if target and target.has_method("get_prompt"):
+		var prefix := "ACT  /  " if _is_touch_device() else "E  /  "
+		label = prefix + str(target.get_prompt())
+	if label != _focus_label:
+		_focus_label = label
+		interaction_focus_changed.emit(label)
+
+func _interact() -> void:
+	var target := get_focused_interaction()
+	if target:
+		target.interact(self)
+		_update_interaction_focus()
 
 func _attack() -> void:
 	if attack_cooldown > 0.0:

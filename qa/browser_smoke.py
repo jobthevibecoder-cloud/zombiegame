@@ -202,8 +202,22 @@ def main() -> int:
                 yaw_delta = abs(float(turned.get("camera", {}).get("yaw", 0.0)) - float(initial_yaw))
                 if yaw_delta < 0.25:
                     raise AssertionError(f"Keyboard camera rotation failed: {turned}")
+                page.evaluate("window.sirenZeroQACommand(JSON.stringify({action:'checkpoint', name:'market_aisle'}));")
+                page.wait_for_timeout(350)
+                page.keyboard.press("e")
+                wait_for_state(page, "() => { try { return JSON.parse(window.sirenZeroQASnapshot || '{}').world_flags?.market_food_searched === true; } catch { return false; } }", timeout=args.timeout * 1000)
+                searched = page.evaluate("JSON.parse(window.sirenZeroQASnapshot)")
+                food_count = searched.get("inventory", {}).get("food", 0)
+                page.keyboard.press("e")
+                page.wait_for_timeout(700)
+                page.evaluate("window.sirenZeroQASnapshotRequest();")
+                repeated = page.evaluate("JSON.parse(window.sirenZeroQASnapshot)")
+                if food_count != 2 or repeated.get("inventory", {}).get("food", 0) != food_count:
+                    raise AssertionError(f"Market shelf rewards incorrect: {repeated}")
+                page.screenshot(path=str(EVIDENCE_DIR / f"{prefix}_market_search.png"), full_page=True)
                 gameplay_result = {
                     "tested": True,
+                    "market_search_and_depletion": True,
                     "camera_turn_delta": round(yaw_delta, 4),
                     "restart_button_restores_checkpoint": True,
                     "game_active": after.get("game_active"),
