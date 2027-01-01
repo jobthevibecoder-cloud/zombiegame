@@ -10,6 +10,7 @@ func build() -> void:
 	_create_material_library()
 	_build_environment()
 	_build_ground_and_roads()
+	_build_hero_street_details()
 	_build_district_blocks()
 	_build_street_life()
 	_build_landmarks()
@@ -124,6 +125,19 @@ func _build_ground_and_roads() -> void:
 	for z in [-43.0, -10.0, 20.0, 45.0]:
 		_add_static_box("Curb", Vector3(24, 0.18, 0.25), Vector3(-18, 0.06, z), mats.sidewalk)
 
+func _build_hero_street_details() -> void:
+	# Thin joints and drainage grates sit just above the existing street surfaces.
+	for side in [-1.0, 1.0]:
+		for step in range(-12, 13):
+			var z := float(step) * 3.6
+			_add_visual_box("PavingJoint", Vector3(4.45, 0.008, 0.025), Vector3(side * 7.6, 0.143, z), mats.wall_dark)
+		for z in [-18.0, 0.0, 18.0]:
+			_add_visual_box("DrainFrame", Vector3(0.52, 0.018, 1.10), Vector3(side * 4.94, 0.065, z), mats.metal)
+			for slot in range(5):
+				_add_visual_box("DrainSlot", Vector3(0.36, 0.02, 0.055), Vector3(side * 4.94, 0.077, z - 0.38 + float(slot) * 0.19), mats.wall_dark)
+	for stripe in range(7):
+		_add_visual_box("CrossingStripe", Vector3(0.58, 0.018, 2.5), Vector3(-4.2 + float(stripe) * 1.4, 0.073, -17.5), mats.white)
+
 func _build_district_blocks() -> void:
 	var building_positions := [
 		Vector3(-15, 0, -42), Vector3(15, 0, -42),
@@ -185,6 +199,7 @@ func _add_hero_frontage(pos: Vector3, size: Vector3, index: int) -> void:
 	var face_x := pos.x + side * size.x * 0.5
 	var accent := Color("55d9d0") if index % 2 == 0 else Color("d96a9e")
 	var neon := _mat(accent, 0.38, 0.12, true)
+	neon.emission_energy_multiplier = 1.8
 	_add_visual_box("ShopSignBacking", Vector3(0.16, 0.85, size.z * 0.76), Vector3(face_x + side * 0.08, 2.85, pos.z), mats.metal)
 	_add_visual_box("ShopSignTube", Vector3(0.08, 0.055, size.z * 0.70), Vector3(face_x + side * 0.18, 2.48, pos.z), neon)
 	_add_visual_box("ShopCanopy", Vector3(1.05, 0.12, size.z * 0.80), Vector3(face_x + side * 0.48, 2.34, pos.z), mats.paint_blue)
@@ -196,6 +211,33 @@ func _add_hero_frontage(pos: Vector3, size: Vector3, index: int) -> void:
 	title.rotation.y = side * PI * 0.5
 	title.position = Vector3(face_x + side * 0.18, 2.88, pos.z)
 	add_child(title)
+
+	# Ground-floor glazing and a recessed service door face the street.
+	for bay in [-1.0, 1.0]:
+		var bay_z: float = pos.z + float(bay) * size.z * 0.23
+		_add_visual_box("ShopFrame", Vector3(0.12, 1.72, 1.65), Vector3(face_x + side * 0.06, 1.08, bay_z), mats.metal)
+		_add_visual_box("ShopGlass", Vector3(0.05, 1.47, 1.43), Vector3(face_x + side * 0.14, 1.10, bay_z), mats.window)
+		_add_visual_box("ShopMullion", Vector3(0.07, 1.48, 0.045), Vector3(face_x + side * 0.18, 1.10, bay_z), mats.metal)
+		_add_visual_box("CanopyBracket", Vector3(0.68, 0.07, 0.07), Vector3(face_x + side * 0.35, 2.18, bay_z), mats.rust)
+	_add_visual_box("ShopDoor", Vector3(0.13, 2.0, 0.78), Vector3(face_x + side * 0.07, 1.04, pos.z), mats.wood)
+	_add_visual_box("DoorHandle", Vector3(0.12, 0.22, 0.045), Vector3(face_x + side * 0.17, 1.04, pos.z + 0.25), mats.metal)
+	# Rainwater pipes and balcony rails follow the coastal façades.
+	_add_visual_box("RainPipe", Vector3(0.12, size.y, 0.12), Vector3(face_x + side * 0.12, size.y * 0.5, pos.z + size.z * 0.46), mats.rust)
+	_add_visual_box("BalconyDeck", Vector3(0.85, 0.14, size.z * 0.72), Vector3(face_x + side * 0.40, 3.78, pos.z), mats.concrete)
+	_add_visual_box("BalconyRail", Vector3(0.065, 0.065, size.z * 0.72), Vector3(face_x + side * 0.79, 4.68, pos.z), mats.metal)
+	for rail_index in range(7):
+		var rail_z := pos.z + (float(rail_index) / 6.0 - 0.5) * size.z * 0.70
+		_add_visual_box("BalconyPost", Vector3(0.055, 0.86, 0.055), Vector3(face_x + side * 0.79, 4.23, rail_z), mats.metal)
+	if index % 2 == 0:
+		var light := OmniLight3D.new()
+		light.name = "ShopPractical"
+		light.position = Vector3(face_x + side * 0.62, 2.65, pos.z)
+		light.light_color = accent
+		light.light_energy = 0.34
+		light.omni_range = 4.5
+		light.shadow_enabled = false
+		add_child(light)
+		light.add_to_group("hero_practical")
 	for floor_index in range(1, maxi(2, int(size.y / 3.0))):
 		for bay in [-1.0, 1.0]:
 			var window_z: float = pos.z + float(bay) * size.z * 0.24
@@ -431,6 +473,9 @@ func set_quality(level: String) -> void:
 	var world_environment := get_node_or_null("WorldEnvironment") as WorldEnvironment
 	if world_environment and world_environment.environment:
 		world_environment.environment.fog_density = 0.012 if quality_level == "low" else (0.008 if quality_level == "balanced" else 0.006)
+	for light in get_tree().get_nodes_in_group("hero_practical"):
+		if is_ancestor_of(light):
+			light.visible = quality_level != "low"
 	var fill := get_node_or_null("ShelterBounce") as OmniLight3D
 	if fill:
 		fill.light_energy = 0.14 if quality_level == "low" else (0.22 if quality_level == "balanced" else 0.28)
