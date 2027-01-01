@@ -51,6 +51,7 @@ var menu_right_panel: PanelContainer
 var dialogue_body_width: float = 560.0
 var touch_stick: PanelContainer
 var touch_action_box: VBoxContainer
+var touch_jump_button: Button
 var touch_supply_box: HBoxContainer
 var touch_pause_button: Button
 var touch_journal_button: Button
@@ -365,9 +366,10 @@ func _build_touch_controls() -> void:
 	touch_action_box.offset_bottom = -18
 	touch_action_box.add_theme_constant_override("separation", 7)
 	hud_root.add_child(touch_action_box)
-	var jump_button := _button("JUMP", func(): touch_jump_requested.emit())
-	jump_button.custom_minimum_size = Vector2(86, 48)
-	touch_action_box.add_child(jump_button)
+	touch_jump_button = _button("JUMP", func(): pass)
+	touch_jump_button.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	touch_jump_button.custom_minimum_size = Vector2(86, 48)
+	touch_action_box.add_child(touch_jump_button)
 	var attack_button := _button("HIT", func(): touch_attack_requested.emit())
 	attack_button.custom_minimum_size = Vector2(86, 48)
 	touch_action_box.add_child(attack_button)
@@ -448,6 +450,12 @@ func _input(event: InputEvent) -> void:
 				touch_move_changed.emit(Vector2.ZERO)
 			_look_touch_indices.erase(event.index)
 			return
+		if touch_jump_button and touch_jump_button.is_visible_in_tree():
+			var jump_position: Vector2 = touch_jump_button.get_global_transform_with_canvas().affine_inverse() * event.position
+			if Rect2(Vector2.ZERO, touch_jump_button.size).has_point(jump_position):
+				touch_jump_requested.emit()
+				get_viewport().set_input_as_handled()
+				return
 		if touch_stick and _move_touch_index == -1:
 			var local_position: Vector2 = touch_stick.get_global_transform_with_canvas().affine_inverse() * event.position
 			if Rect2(Vector2.ZERO, touch_stick.size).has_point(local_position):
