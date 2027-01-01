@@ -19,13 +19,13 @@
 | Performance | Quality profiles and lightweight rendering foundations | Real low-end PC and mobile benchmarks remain unverified |
 
 **Playable build** [Open SIREN ZERO](https://jobthevibecoder-cloud.github.io/zombiegame/)
-**Verified code commit** `416f637bd93760170410872c4208dd7a67ba8a0d`
+**Verified code commit** `7d64927ac51e5a4c2561c012188f7dc144403b7e`
 
 ## M2 — First art slice
 
 Integrated CC0 scanned plaster on the four hero façades, added cornices and canopy details, refined the market interior and placed a spatial water recording at the drainage channel. Sources and modifications are recorded in [the asset register](docs/ASSET_REGISTER.md).
 
-Godot 4.8 headless startup and six scene checks passed locally, including the new material, quality-profile and audio-resource check. Headless playback is disabled. Web export, browser gameplay and deployment results are tracked in the linked workflow for this commit. Real audio listening, visual review, device profiling, rigged characters and baked-lighting trials remain open.
+Godot 4.8 headless startup and six scene checks passed locally, including the new material, quality-profile and audio-resource check. Headless playback is disabled. [Web workflow](https://github.com/jobthevibecoder-cloud/zombiegame/actions/runs/53186473829) passed Web export, desktop and emulated touch gameplay, release startup and Pages deployment for code commit `7d64927`. Real audio listening, visual review, device profiling, rigged characters and baked-lighting trials remain open.
 
 ## Next slice
 Review the hero street and supermarket in the deployed build. Source a suitable licensed rigged character and trial lighting on a representative scene before expanding the art pass.
