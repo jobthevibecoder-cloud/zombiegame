@@ -29,7 +29,13 @@ func _ready() -> void:
 	world.set_quality("low")
 	if world.mats["hero_wall_0"].normal_enabled:
 		failures.append("Low profile should disable normal mapping")
+	world.set_quality("high")
+	var probe := world.get_node_or_null("HeroReflectionProbe") as ReflectionProbe
+	if probe == null or not probe.visible or probe.update_mode != ReflectionProbe.UPDATE_ONCE:
+		failures.append("High profile should enable the one-shot reflection probe")
 	world.set_quality("balanced")
+	if probe and probe.visible:
+		failures.append("Balanced profile should disable the reflection probe")
 	if not world.mats["hero_wall_0"].normal_enabled:
 		failures.append("Balanced profile should restore normal mapping")
 	if failures.is_empty():

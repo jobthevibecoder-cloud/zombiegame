@@ -9,6 +9,7 @@ var _visual_batches: Dictionary = {}
 func build() -> void:
 	_create_material_library()
 	_build_environment()
+	_build_hero_reflection_probe()
 	_build_ground_and_roads()
 	_build_drainage_ambience()
 	_build_hero_street_details()
@@ -116,6 +117,19 @@ func _build_environment() -> void:
 	fill.light_color = Color("d19c68")
 	fill.light_energy = 0.22
 	add_child(fill)
+
+func _build_hero_reflection_probe() -> void:
+	# A single low-resolution capture is reserved for the High profile.
+	var probe := ReflectionProbe.new()
+	probe.name = "HeroReflectionProbe"
+	probe.position = Vector3(0, 2.5, 10)
+	probe.size = Vector3(18, 7, 24)
+	probe.max_distance = 26.0
+	probe.intensity = 0.55
+	probe.box_projection = true
+	probe.update_mode = ReflectionProbe.UPDATE_ONCE
+	probe.visible = false
+	add_child(probe)
 
 func _build_ground_and_roads() -> void:
 	_add_static_box("DistrictGround", Vector3(112, 0.6, 122), Vector3(0, -0.38, 0), mats.ground)
@@ -671,6 +685,9 @@ func set_quality(level: String) -> void:
 	for key in ["concrete", "sidewalk", "wall_warm", "wall_cool", "wall_pale", "wall_dark", "road", "hero_wall_0", "hero_wall_1", "hero_wall_2", "hero_wall_3"]:
 		var surface: StandardMaterial3D = mats[key]
 		surface.normal_enabled = quality_level != "low"
+	var probe := get_node_or_null("HeroReflectionProbe") as ReflectionProbe
+	if probe:
+		probe.visible = quality_level == "high"
 	var sun := get_node_or_null("WarmCoastalSun") as DirectionalLight3D
 	if sun:
 		sun.shadow_enabled = quality_level != "low"

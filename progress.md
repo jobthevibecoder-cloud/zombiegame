@@ -29,7 +29,7 @@ Godot 4.8 headless startup and six scene checks passed locally, including the ne
 
 ## M2 — Grocery asset integration
 
-Integrated the CC0 Long Life Food glTF set into the searchable food aisle and added two sourced stock cartons with collision. Each model part is batched with MultiMesh, with fewer instances on the Low profile. Local Godot art, market persistence and jump/home checks passed. Web verification remains pending for this slice.
+Integrated the CC0 Long Life Food glTF set into the searchable food aisle and added two sourced stock cartons with collision. Each model part is batched with MultiMesh, with fewer instances on the Low profile. Local Godot art, market persistence and jump/home checks passed. The [grocery Web workflow](https://github.com/jobthevibecoder-cloud/zombiegame/actions/runs/53188507908) passed browser QA and deployment. A single one-shot reflection probe is enabled on High only, with a 128-pixel capture setting. Its visual appearance and GPU cost remain unverified. Web verification of the carton and probe changes is pending.
 
 ## Next slice
 Review the hero street and supermarket in the deployed build. Source a suitable licensed rigged character and trial lighting on a representative scene before expanding the art pass.
