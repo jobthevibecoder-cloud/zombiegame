@@ -207,4 +207,4 @@ Godot 4.8 import and the isolated restart checkpoint test passed locally, along 
 
 Added unrestricted horizontal camera rotation, arrow-key and right-drag look alternatives, corrected movement orientation, and camera wall avoidance. Roadside buildings now have open entrances. Lowered interior thresholds and removed raised road-edge collision.
 
-Godot 4.8 collision tests walked from the road into the supermarket, home and another shop. The full-turn camera test passed. Browser rotation and deployment checks are pending.
+Godot 4.8 collision tests walked from the road into the supermarket, home and another shop. The full-turn camera test passed. The [Web workflow](https://github.com/jobthevibecoder-cloud/zombiegame/actions/runs/53177945350) passed browser rotation, restart and gameplay checks and deployed to GitHub Pages.
