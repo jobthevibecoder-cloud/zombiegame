@@ -152,3 +152,5 @@ The GitHub main branch contained only this progress document when inspected. Rec
 ### Browser QA follow-up — 2027-01-01
 
 GitHub Actions Web export produced a release package and QA build. The Chromium gameplay run failed at fresh start because the departing player remained in the player group until deferred deletion. Removed that player from the group before queueing deletion and added a source regression test. Browser rerun is pending. The failed run did not complete movement, persistence or mobile checks.
+
+The player-group fix passed 29 Python tests, eight static checks and headless startup. The second Chromium run timed out without identifying the wait. Added condition and snapshot diagnostics for the next run.

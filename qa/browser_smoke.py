@@ -15,6 +15,20 @@ DEFAULT_WEB_DIR = ROOT / "build" / "web"
 EVIDENCE_DIR = ROOT / "qa" / "evidence"
 
 
+def wait_for_state(page, expression: str, *, timeout: int):
+    """Include the pending condition and game state in browser timeout reports."""
+    print(f"QA wait: {expression.strip()[:180]}", flush=True)
+    try:
+        return page.wait_for_function(expression, timeout=timeout)
+    except Exception:
+        try:
+            snapshot = page.evaluate("window.sirenZeroQASnapshot || 'no snapshot'")
+            print(f"QA timeout snapshot: {snapshot}", file=sys.stderr, flush=True)
+        except Exception as snapshot_error:
+            print(f"QA snapshot unavailable: {snapshot_error}", file=sys.stderr, flush=True)
+        raise
+
+
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--port", type=int, default=8765)
@@ -74,7 +88,7 @@ def main() -> int:
             page.on("console", lambda msg: errors.append(f"console error: {msg.text}") if msg.type == "error" else None)
             page.goto(url, wait_until="load", timeout=args.timeout * 1000)
             page.wait_for_selector("canvas", timeout=args.timeout * 1000)
-            page.wait_for_function(
+            wait_for_state(page, 
                 "() => { const c = document.querySelector('canvas'); return !!c && c.width > 0 && c.height > 0; }",
                 timeout=args.timeout * 1000,
             )
@@ -88,9 +102,9 @@ def main() -> int:
 
             gameplay_result: dict[str, object] = {"tested": False}
             if args.gameplay:
-                page.wait_for_function("() => window.sirenZeroQABridgeReady === true", timeout=args.timeout * 1000)
+                wait_for_state(page, "() => window.sirenZeroQABridgeReady === true", timeout=args.timeout * 1000)
                 page.evaluate("window.sirenZeroQACommand(JSON.stringify({action:'checkpoint', name:'fresh_start', seed:41027}));")
-                page.wait_for_function(
+                wait_for_state(page, 
                     "() => { try { return JSON.parse(window.sirenZeroQASnapshot || '{}').game_active === true; } catch { return false; } }",
                     timeout=args.timeout * 1000,
                 )
@@ -103,7 +117,7 @@ def main() -> int:
                 page.evaluate("window.sirenZeroQACommand(JSON.stringify({action:'key_up', key:'W'}));")
                 page.wait_for_timeout(650)
                 page.evaluate("window.sirenZeroQASnapshotRequest();")
-                page.wait_for_function(
+                wait_for_state(page, 
                     "() => { try { return JSON.parse(window.sirenZeroQASnapshot || '{}').player?.position?.length === 3; } catch { return false; } }",
                     timeout=args.timeout * 1000,
                 )
@@ -115,7 +129,7 @@ def main() -> int:
                     raise AssertionError(f"W input did not move the player. before={before_position} after={after_position}")
 
                 page.evaluate("window.sirenZeroQACommand(JSON.stringify({action:'save'}));")
-                page.wait_for_function(
+                wait_for_state(page, 
                     "() => { try { return JSON.parse(window.sirenZeroQASnapshot || '{}').save_exists === true; } catch { return false; } }",
                     timeout=args.timeout * 1000,
                 )
@@ -128,9 +142,9 @@ def main() -> int:
                 # must still see the save before Continue is requested.
                 page.reload(wait_until="load", timeout=args.timeout * 1000)
                 page.wait_for_selector("canvas", timeout=args.timeout * 1000)
-                page.wait_for_function("() => window.sirenZeroQABridgeReady === true", timeout=args.timeout * 1000)
+                wait_for_state(page, "() => window.sirenZeroQABridgeReady === true", timeout=args.timeout * 1000)
                 page.evaluate("window.sirenZeroQASnapshotRequest();")
-                page.wait_for_function(
+                wait_for_state(page, 
                     "() => { try { return JSON.parse(window.sirenZeroQASnapshot || '{}').save_exists === true; } catch { return false; } }",
                     timeout=args.timeout * 1000,
                 )
@@ -141,7 +155,7 @@ def main() -> int:
                         f"before={saved_mission_id}, after={reloaded_snapshot.get('mission', {}).get('id')}"
                     )
                 page.evaluate("window.sirenZeroQACommand(JSON.stringify({action:'continue_game'}));")
-                page.wait_for_function(
+                wait_for_state(page, 
                     "() => { try { return JSON.parse(window.sirenZeroQASnapshot || '{}').game_active === true; } catch { return false; } }",
                     timeout=args.timeout * 1000,
                 )
@@ -183,15 +197,15 @@ def main() -> int:
             mobile_page.on("console", lambda msg: errors.append(f"mobile console error: {msg.text}") if msg.type == "error" else None)
             mobile_page.goto(url, wait_until="load", timeout=args.timeout * 1000)
             mobile_page.wait_for_selector("canvas", timeout=args.timeout * 1000)
-            mobile_page.wait_for_function(
+            wait_for_state(mobile_page, 
                 "() => { const c = document.querySelector('canvas'); return !!c && c.width > 0 && c.height > 0; }",
                 timeout=args.timeout * 1000,
             )
             mobile_page.wait_for_timeout(2500)
             if args.gameplay:
-                mobile_page.wait_for_function("() => window.sirenZeroQABridgeReady === true", timeout=args.timeout * 1000)
+                wait_for_state(mobile_page, "() => window.sirenZeroQABridgeReady === true", timeout=args.timeout * 1000)
                 mobile_page.evaluate("window.sirenZeroQACommand(JSON.stringify({action:'start_new_game'}));")
-                mobile_page.wait_for_function(
+                wait_for_state(mobile_page, 
                     "() => { try { return JSON.parse(window.sirenZeroQASnapshot || '{}').game_active === true; } catch { return false; } }",
                     timeout=args.timeout * 1000,
                 )
