@@ -16,14 +16,14 @@ Use [context](context.md) for intent and [progress](progress.md) for current evi
 - Gate: clean checkout can run the documented checks and the current release has a recorded result.
 
 ## M1 — Kijani playable opening
-**Status** In progress. **Depends on** M0.
+**Status** Technical gates passed. Visual review remains open. **Depends on** M0.
 - Deliver walking, camera, jump, touch controls, restart and save recovery.
 - Connect the bus wake-up, food hint, supermarket and home choice, family note and shelter lead.
 - Make key entrances traversable and supplies finite and persistent.
 - Gate: desktop and emulated touch journeys reach both destinations, read the note, save and reload, and restart safely. Confirm the release deployment and user visual review.
 
 ## M2 — Kijani art and sound
-**Status** Planned. **Depends on** M1.
+**Status** In progress. **Depends on** M1.
 - Source a small licensed material and prop set. Build one representative market street and one polished interior.
 - Replace placeholder people with proportionate rigged characters and readable movement.
 - Add spatial ambience, footsteps, radio audio and restrained lighting. Trial baked lightmaps and reflection probes.

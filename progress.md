@@ -2,7 +2,7 @@
 
 **Updated** 2027-01-01
 **Baseline** Godot 4.8, browser-first Compatibility build
-**Current milestone** [M1 — Kijani playable opening](milestones.md)
+**Current milestone** [M2 — Kijani art and sound](milestones.md)
 **Creative reference** [context.md](context.md)
 
 ## Current evidence
@@ -14,15 +14,21 @@
 | Supplies and story | Finite supermarket searches, home note and shelter lead, save-state foundations | Godot progression and Web gameplay checks passed; full family outcomes remain planned |
 | Restart | Restores last checkpoint or starts a new game without a save | Godot and browser restart checks passed |
 | Web delivery | Release and debug exports, packaged release and Pages deployment | Web export, browser startup, desktop and emulated touch checks and Pages deployment succeeded in the [workflow](https://github.com/jobthevibecoder-cloud/zombiegame/actions/runs/53183086427) |
-| Visual production | Procedural environment, dusk lighting and placeholder characters | Implemented; final realistic art, licensed asset pipeline and visual approval remain open |
+| Visual production | Procedural environment, dusk lighting and placeholder characters | Hero plaster scan, façade and market details implemented; final art and visual approval remain open |
 | World simulation | Prototype infected, events, survival stats and map foundations | Partial; regional travel, persistent branching outcomes and large-scale simulation remain planned |
 | Performance | Quality profiles and lightweight rendering foundations | Real low-end PC and mobile benchmarks remain unverified |
 
 **Playable build** [Open SIREN ZERO](https://jobthevibecoder-cloud.github.io/zombiegame/)
 **Verified code commit** `416f637bd93760170410872c4208dd7a67ba8a0d`
 
+## M2 — First art slice
+
+Integrated CC0 scanned plaster on the four hero façades, added cornices and canopy details, refined the market interior and placed a spatial water recording at the drainage channel. Sources and modifications are recorded in [the asset register](docs/ASSET_REGISTER.md).
+
+Godot 4.8 headless startup and six scene checks passed locally, including the new material, quality-profile and audio-resource check. Headless playback is disabled. Web export, browser gameplay and deployment results are tracked in the linked workflow for this commit. Real audio listening, visual review, device profiling, rigged characters and baked-lighting trials remain open.
+
 ## Next slice
-Finish M1 review with the user, then select one M2 asset and lighting experiment. Record import provenance, Web compatibility and measured cost before expanding the art pass. M3 story and survival work can be planned in parallel.
+Review the hero street and supermarket in the deployed build. Source a suitable licensed rigged character and trial lighting on a representative scene before expanding the art pass.
 
 ## Evidence and status rules
 Use implemented, tested and planned separately. Record the commit, test environment and result for each check. Emulated touch coverage does not establish real-device performance. User visual approval remains open. Older entries below describe the state at their original dates.

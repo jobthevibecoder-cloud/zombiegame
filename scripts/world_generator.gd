@@ -10,6 +10,7 @@ func build() -> void:
 	_create_material_library()
 	_build_environment()
 	_build_ground_and_roads()
+	_build_drainage_ambience()
 	_build_hero_street_details()
 	_build_wet_street()
 	_build_district_blocks()
@@ -50,6 +51,12 @@ func _create_material_library() -> void:
 	for key in ["concrete", "sidewalk", "wall_warm", "wall_cool", "wall_pale", "wall_dark"]:
 		_apply_surface_maps(mats[key], preload("res://assets/materials/concrete_color.png"), preload("res://assets/materials/concrete_normal.png"), 0.32)
 	_apply_surface_maps(mats.road, preload("res://assets/materials/asphalt_color.png"), preload("res://assets/materials/asphalt_normal.png"), 0.65)
+	# The hero block uses a licensed, scanned plaster surface.
+	for index in range(4):
+		var plaster := _mat([Color("f1d6b7"), Color("c0d6d1"), Color("e2ddc9"), Color("a2b3ae")][index])
+		_apply_surface_maps(plaster, preload("res://assets/materials/polyhaven_concrete_wall_003/diff.jpg"), preload("res://assets/materials/polyhaven_concrete_wall_003/nor_gl.jpg"), 0.18)
+		plaster.normal_scale = 0.65
+		mats["hero_wall_%d" % index] = plaster
 
 func _apply_surface_maps(material: StandardMaterial3D, color_map: Texture2D, normal_map: Texture2D, scale: float) -> void:
 	material.albedo_texture = color_map
@@ -174,7 +181,8 @@ func _build_district_blocks() -> void:
 	var wall_mats := [mats.wall_warm, mats.wall_cool, mats.wall_pale, mats.wall_dark]
 	for i in range(building_positions.size()):
 		var size := Vector3(7.8 + float(i % 3) * 1.1, 6.2 + float(i % 4) * 1.2, 8.5 + float(i % 2) * 1.0)
-		_add_open_building(building_positions[i], size, wall_mats[i % wall_mats.size()], i)
+		var wall: Material = mats["hero_wall_%d" % (i % 4)] if i >= 2 and i <= 5 else wall_mats[i % wall_mats.size()]
+		_add_open_building(building_positions[i], size, wall, i)
 		if i == 6 or i == 7:
 			_furnish_residence(building_positions[i], size, i)
 		if i >= 2 and i <= 5:
@@ -263,6 +271,20 @@ func _build_job_opening() -> void:
 	for fixture_x in [12.8, 16.7]:
 		_add_visual_box("CeilingFixture", Vector3(0.32, 0.12, 3.2), Vector3(fixture_x, 3.55, 16.0), mats.metal)
 		_add_visual_box("CeilingDiffuser", Vector3(0.24, 0.035, 3.0), Vector3(fixture_x, 3.47, 16.0), mats.window_lit)
+	# Back-wall tile courses and suspended fittings frame the market aisle.
+	for row in range(4):
+		_add_visual_box("MarketWallCourse", Vector3(0.018, 0.018, 8.8), Vector3(19.68, 0.28 + float(row) * 0.33, 16.0), mats.wall_dark)
+	for fixture_x in [12.8, 16.7]:
+		for fixture_z in [14.65, 17.35]:
+			_add_visual_box("FixtureStem", Vector3(0.035, 0.50, 0.035), Vector3(fixture_x, 3.82, fixture_z), mats.metal)
+	var stock_label := Label3D.new()
+	stock_label.text = "BACK STOCK"
+	stock_label.font_size = 36
+	stock_label.pixel_size = 0.006
+	stock_label.modulate = Color("e4ddc9")
+	stock_label.rotation.y = -PI * 0.5
+	stock_label.position = Vector3(19.66, 2.65, 16.0)
+	add_child(stock_label)
 	_add_static_box("CheckoutCounter", Vector3(0.70, 0.90, 1.15), Vector3(12.0, 0.40, 19.9), mats.wood)
 	_add_visual_box("CheckoutDisplay", Vector3(0.34, 0.28, 0.42), Vector3(12.0, 1.15, 19.9), mats.metal)
 	_add_market_shelf(Vector3(14.3, -0.05, 13.15), 0.0, "food", "market_food_searched", "job_market_supplies")
@@ -359,6 +381,12 @@ func _add_hero_frontage(pos: Vector3, size: Vector3, index: int) -> void:
 	for rail_index in range(7):
 		var rail_z := pos.z + (float(rail_index) / 6.0 - 0.5) * size.z * 0.70
 		_add_visual_box("BalconyPost", Vector3(0.055, 0.86, 0.055), Vector3(face_x + side * 0.79, 4.23, rail_z), mats.metal)
+	# Shallow cornices and canopy seams catch the warm street light.
+	_add_visual_box("FacadeCornice", Vector3(0.24, 0.16, size.z + 0.12), Vector3(face_x + side * 0.10, size.y - 0.30, pos.z), mats.concrete)
+	_add_visual_box("CanopyGutter", Vector3(0.12, 0.12, size.z * 0.80), Vector3(face_x + side * 0.98, 2.29, pos.z), mats.metal)
+	for seam in range(8):
+		var seam_z := pos.z + (float(seam) / 7.0 - 0.5) * size.z * 0.76
+		_add_visual_box("CanopySeam", Vector3(0.94, 0.025, 0.025), Vector3(face_x + side * 0.48, 2.41, seam_z), mats.metal)
 	if index == 2 or index == 3:
 		var light := OmniLight3D.new()
 		light.name = "ShopPractical"
@@ -375,6 +403,19 @@ func _add_hero_frontage(pos: Vector3, size: Vector3, index: int) -> void:
 			var window_y := 1.5 + float(floor_index) * 2.45
 			_add_visual_box("StreetWindowFrame", Vector3(0.10, 1.18, 1.28), Vector3(face_x + side * 0.04, window_y, window_z), mats.metal)
 			_add_visual_box("StreetWindowGlass", Vector3(0.04, 0.98, 1.08), Vector3(face_x + side * 0.11, window_y, window_z), mats.window_lit if (index + floor_index) % 3 == 0 else mats.window)
+
+func _build_drainage_ambience() -> void:
+	# A localized water recording gives the drainage channel its own sound.
+	var water_audio := AudioStreamPlayer3D.new()
+	water_audio.name = "DrainageWater"
+	var recording := preload("res://assets/audio/swale.ogg") as AudioStreamOggVorbis
+	recording.loop = true
+	water_audio.stream = recording
+	water_audio.position = Vector3(27.5, 0.25, 29.0)
+	water_audio.max_distance = 16.0
+	water_audio.volume_db = -16.0
+	water_audio.autoplay = DisplayServer.get_name() != "headless"
+	add_child(water_audio)
 
 func _build_street_life() -> void:
 	for position in [Vector3(-8, 0, -39), Vector3(8, 0, -7), Vector3(-8, 0, 17), Vector3(8, 0, 39), Vector3(-34, 0, -18), Vector3(34, 0, 28)]:
@@ -606,7 +647,7 @@ func _add_survivor(label: String, pos: Vector3, outfit: Material, skin_color: Co
 
 func set_quality(level: String) -> void:
 	quality_level = level if level in ["low", "balanced", "high"] else "balanced"
-	for key in ["concrete", "sidewalk", "wall_warm", "wall_cool", "wall_pale", "wall_dark", "road"]:
+	for key in ["concrete", "sidewalk", "wall_warm", "wall_cool", "wall_pale", "wall_dark", "road", "hero_wall_0", "hero_wall_1", "hero_wall_2", "hero_wall_3"]:
 		var surface: StandardMaterial3D = mats[key]
 		surface.normal_enabled = quality_level != "low"
 	var sun := get_node_or_null("WarmCoastalSun") as DirectionalLight3D

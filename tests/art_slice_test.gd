@@ -1,0 +1,29 @@
+extends Node3D
+
+func _ready() -> void:
+	var world = preload("res://scripts/world_generator.gd").new()
+	add_child(world)
+	world.build()
+	var failures: Array[String] = []
+	for index in range(4):
+		var material: StandardMaterial3D = world.mats["hero_wall_%d" % index]
+		if material.albedo_texture == null or material.normal_texture == null:
+			failures.append("Missing hero wall maps")
+	var water := world.get_node_or_null("DrainageWater") as AudioStreamPlayer3D
+	if water == null or water.stream == null:
+		failures.append("Missing drainage audio")
+	elif not (water.stream as AudioStreamOggVorbis).loop:
+		failures.append("Drainage audio should loop")
+	world.set_quality("low")
+	if world.mats["hero_wall_0"].normal_enabled:
+		failures.append("Low profile should disable normal mapping")
+	world.set_quality("balanced")
+	if not world.mats["hero_wall_0"].normal_enabled:
+		failures.append("Balanced profile should restore normal mapping")
+	if failures.is_empty():
+		print("[PASS] Hero materials, quality profiles and spatial audio")
+		get_tree().quit(0)
+	else:
+		for failure in failures:
+			push_error(failure)
+		get_tree().quit(1)
