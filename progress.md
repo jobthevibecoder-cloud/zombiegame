@@ -202,3 +202,9 @@ Implemented a fixed street-view menu camera, dusk sky and fog colors, cyan and m
 Prevented repeated game-over signals and overlays. Restart now runs after the button callback, releases the old district and restores the last save without overwriting it on death. Without a save, it starts a new game. Older zero-health saves recover at the starting point.
 
 Godot 4.8 import and the isolated restart checkpoint test passed locally, along with eight static checks and 29 Python tests. The browser test clicked the actual restart button and verified checkpoint restoration. The [Web workflow](https://github.com/jobthevibecoder-cloud/zombiegame/actions/runs/53176477405) passed and deployed to GitHub Pages.
+
+### Camera and building access fix — 2027-01-01
+
+Added unrestricted horizontal camera rotation, arrow-key and right-drag look alternatives, corrected movement orientation, and camera wall avoidance. Roadside buildings now have open entrances. Lowered interior thresholds and removed raised road-edge collision.
+
+Godot 4.8 collision tests walked from the road into the supermarket, home and another shop. The full-turn camera test passed. Browser rotation and deployment checks are pending.

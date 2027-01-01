@@ -192,8 +192,19 @@ def main() -> int:
                 restart_delta = sum(abs(float(a) - float(b)) for a, b in zip(saved_position, restarted["player"]["position"]))
                 if restart_delta > 0.1:
                     raise AssertionError(f"Restart did not restore checkpoint: {restarted}")
+                initial_yaw = restarted.get("camera", {}).get("yaw", 0.0)
+                page.keyboard.down("ArrowRight")
+                page.wait_for_timeout(800)
+                page.keyboard.up("ArrowRight")
+                page.evaluate("window.sirenZeroQASnapshotRequest();")
+                page.wait_for_timeout(150)
+                turned = page.evaluate("JSON.parse(window.sirenZeroQASnapshot)")
+                yaw_delta = abs(float(turned.get("camera", {}).get("yaw", 0.0)) - float(initial_yaw))
+                if yaw_delta < 0.25:
+                    raise AssertionError(f"Keyboard camera rotation failed: {turned}")
                 gameplay_result = {
                     "tested": True,
+                    "camera_turn_delta": round(yaw_delta, 4),
                     "restart_button_restores_checkpoint": True,
                     "game_active": after.get("game_active"),
                     "player_active": after.get("player", {}).get("active"),

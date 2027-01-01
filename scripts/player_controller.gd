@@ -57,13 +57,21 @@ func deactivate() -> void:
 	set_physics_process(false)
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 
+func _input(event: InputEvent) -> void:
+	if not is_active or get_tree().paused:
+		return
+	if event is InputEventMouseMotion:
+		if Input.mouse_mode == Input.MOUSE_MODE_CAPTURED or Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT):
+			_look_by(event.relative, mouse_sensitivity)
+
+func _look_by(relative: Vector2, sensitivity: float) -> void:
+	camera_pivot.rotation.y = wrapf(camera_pivot.rotation.y - relative.x * sensitivity, -PI, PI)
+	camera.rotation.x = clampf(camera.rotation.x - relative.y * sensitivity, -1.15, 0.95)
+
 func _unhandled_input(event: InputEvent) -> void:
 	if not is_active or get_tree().paused:
 		return
-	if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
-		camera_pivot.rotation.y -= event.relative.x * mouse_sensitivity
-		camera.rotation.x = clampf(camera.rotation.x - event.relative.y * mouse_sensitivity, -0.72, 0.36)
-	elif event is InputEventKey and event.pressed and not event.echo:
+	if event is InputEventKey and event.pressed and not event.echo:
 		if event.keycode == KEY_E:
 			_interact()
 		elif event.keycode == KEY_ESCAPE:
@@ -88,9 +96,16 @@ func _physics_process(delta: float) -> void:
 	if Input.is_key_pressed(KEY_S): input_dir.y += 1.0
 	if input_dir.length() > 1.0:
 		input_dir = input_dir.normalized()
+	var look_axis := 0.0
+	if Input.is_key_pressed(KEY_LEFT): look_axis -= 1.0
+	if Input.is_key_pressed(KEY_RIGHT): look_axis += 1.0
+	if look_axis != 0.0:
+		_look_by(Vector2(look_axis * 550.0 * delta, 0), mouse_sensitivity)
+	if Input.is_key_pressed(KEY_UP): _look_by(Vector2(0, -400.0 * delta), mouse_sensitivity)
+	if Input.is_key_pressed(KEY_DOWN): _look_by(Vector2(0, 400.0 * delta), mouse_sensitivity)
 	var yaw := camera_pivot.rotation.y
-	var forward := Vector3(sin(yaw), 0, -cos(yaw))
-	var right := Vector3(cos(yaw), 0, sin(yaw))
+	var forward := Vector3(-sin(yaw), 0, -cos(yaw))
+	var right := Vector3(cos(yaw), 0, -sin(yaw))
 	var direction := (right * input_dir.x + forward * -input_dir.y).normalized()
 	is_sprinting = (_touch_sprint or Input.is_key_pressed(KEY_SHIFT)) and stamina > 2.0 and direction.length() > 0.1
 	var speed := sprint_speed if is_sprinting else walk_speed
@@ -105,6 +120,7 @@ func _physics_process(delta: float) -> void:
 		velocity.z = move_toward(velocity.z, 0.0, 16.0 * delta)
 	velocity.y -= 24.0 * delta
 	move_and_slide()
+	_update_camera_distance()
 	_visual_root.call("animate", direction.length(), delta)
 	if is_sprinting:
 		stamina = maxf(0.0, stamina - 20.0 * delta)
@@ -135,8 +151,18 @@ func set_touch_sprint(active: bool) -> void:
 func apply_touch_look(relative: Vector2) -> void:
 	if not is_active or get_tree().paused:
 		return
-	camera_pivot.rotation.y -= relative.x * mouse_sensitivity * 1.25
-	camera.rotation.x = clampf(camera.rotation.x - relative.y * mouse_sensitivity * 1.25, -0.72, 0.36)
+	_look_by(relative, mouse_sensitivity * 1.25)
+
+func _update_camera_distance() -> void:
+	# Pull the third-person camera forward when a wall obstructs the view.
+	var origin := camera_pivot.global_position
+	var desired := camera_pivot.to_global(Vector3(0, 0.12, 5.15))
+	var query := PhysicsRayQueryParameters3D.create(origin, desired, 1, [get_rid()])
+	var hit := get_world_3d().direct_space_state.intersect_ray(query)
+	var distance := 5.15
+	if not hit.is_empty():
+		distance = maxf(0.25, origin.distance_to(hit.position) - 0.25)
+	camera.position = Vector3(0, 0.12, distance)
 
 func get_qa_camera_state() -> Dictionary:
 	return {"yaw": camera_pivot.rotation.y, "pitch": camera.rotation.x}
@@ -148,7 +174,7 @@ func perform_attack() -> void:
 	_attack()
 
 func _interact() -> void:
-	var from := camera.global_position
+	var from := camera_pivot.global_position
 	var to := from + (-camera.global_transform.basis.z * 4.6)
 	var query := PhysicsRayQueryParameters3D.create(from, to)
 	query.collide_with_areas = true

@@ -42,7 +42,8 @@ These are starting settings, not measured performance claims. See [`docs/WEB_PER
 | Input | Action |
 |---|---|
 | W / A / S / D | Move |
-| Mouse | Look |
+| Mouse / right-drag | Look around |
+| Arrow keys | Look around |
 | Shift | Sprint |
 | Ctrl | Crouch / move slowly |
 | E | Interact / collect |

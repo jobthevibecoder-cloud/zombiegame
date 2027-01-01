@@ -187,7 +187,7 @@ func _build_hud() -> void:
 	bottom_box.add_child(status_label)
 	bottom_box.add_child(inventory_label)
 	bottom_left_panel.add_child(bottom_box)
-	controls_label = _label("WASD MOVE   SHIFT RUN   E INTERACT   LMB MELEE   TAB JOURNAL   M MAP   ESC PAUSE", 10, Color(0.78, 0.77, 0.68, 0.88))
+	controls_label = _label("WASD MOVE   ARROWS LOOK   SHIFT RUN   E INTERACT   LMB MELEE   TAB JOURNAL   M MAP   ESC PAUSE", 10, Color(0.78, 0.77, 0.68, 0.88))
 	controls_label.anchor_left = 1.0
 	controls_label.anchor_right = 1.0
 	controls_label.anchor_top = 1.0
@@ -280,7 +280,7 @@ func _build_menu() -> void:
 	menu_box.add_child(menu_continue_button)
 	menu_box.add_child(_button("SETTINGS", func(): _show_settings(false)))
 	menu_box.add_child(_button("QUIT", func(): menu_quit.emit()))
-	menu_box.add_child(_label("WASD to move  ·  E to interact\nMouse to look  ·  LMB to strike", 12, TEXT_MUTED))
+	menu_box.add_child(_label("WASD to move  ·  E to interact\nMouse / arrows to look  ·  Right-drag to look", 12, TEXT_MUTED))
 
 func _build_dialogue() -> void:
 	dialogue_panel = PanelContainer.new()
