@@ -358,3 +358,20 @@ Imani disables the network rather than allowing any one authority to control it.
 ## 18. Change log
 
 - **0.1:** Established original premise, world history, districts, factions, infection behaviour, principal characters, narrative pillars, event-director rules, endings and technical direction.
+
+
+## Player experience direction
+
+The player should feel present in an unfolding apocalypse. Everyday life changes as people seek food, water and shelter, decide whom to trust, and notice danger nearby. Survival should involve these pressures together, with varied situations and uncertainty.
+
+### Decisions from the design interview
+
+- Kijani Ward should center on a coastal market with closed shops and abandoned stalls.
+- Choices should affect people and places as well as missions and endings. Some consequences appear immediately and others return later.
+- Time passes slowly during exploration, with larger changes tied to important events.
+- Death returns the player to the last safe shelter or save.
+- The protagonist should be a new ordinary resident without special training. Imani remains part of the earlier foundation until the new character is designed and integrated.
+- Trust should affect choices such as responding to a stranger asking for water.
+- Players should discover danger through sounds, movement and environmental clues.
+
+The protagonist's background, the precise role of trust and the balance of infected encounters are still being discussed.

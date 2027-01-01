@@ -176,3 +176,7 @@ Godot 4.8 headless import/startup, eight static validation groups and 29 Python 
 ### Street frontage detail pass — 2027-01-01
 
 Added shop glazing, doors, canopy supports, rain pipes, balconies, paving joints, drains and a crossing to the central street. Two selective practical lights run on Balanced and High. Godot 4.8 headless import and startup, eight static checks and 29 Python tests passed. The [Web workflow](https://github.com/jobthevibecoder-cloud/zombiegame/actions/runs/53168964573) passed release and QA export, desktop movement and save/reload, emulated mobile joystick and camera, and release startup.
+
+### Design interview — 2027-01-01
+
+Recorded the user’s direction for an uncertain apocalypse, coastal market setting, combined survival pressures, immediate and delayed consequences, shelter/save recovery, an ordinary new protagonist, trust-dependent choices and environmental danger cues in `docs/world_bible.md`. The protagonist’s background and further details remain under discussion. Gameplay implementation is unchanged.
