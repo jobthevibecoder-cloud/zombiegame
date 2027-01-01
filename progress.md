@@ -29,7 +29,7 @@ Godot 4.8 headless startup and six scene checks passed locally, including the ne
 
 ## M2 — Grocery asset integration
 
-Integrated the CC0 Long Life Food glTF set into the searchable food aisle. Each model part is batched with MultiMesh, with fewer instances on the Low profile. Local Godot art, market persistence and jump/home checks passed. Web verification remains pending for this slice.
+Integrated the CC0 Long Life Food glTF set into the searchable food aisle and added two sourced stock cartons with collision. Each model part is batched with MultiMesh, with fewer instances on the Low profile. Local Godot art, market persistence and jump/home checks passed. Web verification remains pending for this slice.
 
 ## Next slice
 Review the hero street and supermarket in the deployed build. Source a suitable licensed rigged character and trial lighting on a representative scene before expanding the art pass.

@@ -24,6 +24,8 @@ func _ready() -> void:
 			batches += 1
 	if batches != 4:
 		failures.append("Expected four batched grocery meshes")
+	if get_tree().get_nodes_in_group("market_stock_cartons").size() != 2:
+		failures.append("Expected two stock cartons")
 	world.set_quality("low")
 	if world.mats["hero_wall_0"].normal_enabled:
 		failures.append("Low profile should disable normal mapping")

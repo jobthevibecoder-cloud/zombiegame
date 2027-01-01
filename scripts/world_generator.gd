@@ -290,6 +290,8 @@ func _build_job_opening() -> void:
 	_add_market_shelf(Vector3(14.3, -0.05, 13.15), 0.0, "food", "market_food_searched", "job_market_supplies")
 	_add_market_shelf(Vector3(14.3, -0.05, 18.85), PI, "water", "market_water_searched", "job_market_supplies")
 	_add_market_shelf(Vector3(18.5, -0.05, 16.0), -PI * 0.5, "stock", "market_stock_searched", "")
+	_add_market_stock_box(Vector3(17.1, -0.05, 12.05), 0.18)
+	_add_market_stock_box(Vector3(16.7, -0.05, 20.0), -0.22)
 	_add_interactable("job_home_note", "Family Note", Vector3(-17.8, 1.0, 14.85), "Read the family note.")
 	_add_interactable("home_photo", "Family photograph", Vector3(-13.1, 1.1, 11.15), "Inspect the photograph.")
 	_add_interactable("job_supermarket", "Food aisle", Vector3(14.3, 1.15, 14.05), "Search food aisle", "market_food_searched", "job_market_supplies")
@@ -543,6 +545,25 @@ func _add_event_window_marker(marker_name: String, position: Vector3) -> void:
 	marker.position = position
 	marker.add_to_group("event_window")
 	add_child(marker)
+
+func _add_market_stock_box(pos: Vector3, yaw: float) -> void:
+	var body := StaticBody3D.new()
+	body.name = "StockCarton"
+	body.add_to_group("market_stock_cartons")
+	body.position = pos
+	body.rotation.y = yaw
+	var shape := BoxShape3D.new()
+	shape.size = Vector3(0.38, 0.34, 0.51)
+	var collision := CollisionShape3D.new()
+	collision.shape = shape
+	collision.position.y = 0.17
+	body.add_child(collision)
+	var model := (preload("res://assets/props/cardboard_box_01/cardboard_box_01_1k.gltf") as PackedScene).instantiate()
+	for mesh in model.find_children("*", "MeshInstance3D", true, false):
+		(mesh as MeshInstance3D).visibility_range_end = 24.0
+		(mesh as MeshInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	body.add_child(model)
+	add_child(body)
 
 func _add_market_shelf(pos: Vector3, yaw: float, category: String, empty_flag: String, legacy_flag: String) -> void:
 	var shelf := Node3D.new()
