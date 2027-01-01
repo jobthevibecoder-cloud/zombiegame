@@ -150,7 +150,14 @@ func save_game(position: Vector3, player_values: Dictionary = {}) -> void:
 			DirAccess.rename_absolute(absolute_backup, absolute_save)
 		notification.emit("Save failed: could not finalize the new save.")
 		return
+	# Renaming the temporary file happens after FileAccess closes.
+	# Request a Web filesystem sync after the final name is in place.
+	_sync_web_filesystem()
 	notification.emit("Game saved.")
+
+func _sync_web_filesystem() -> void:
+	if OS.has_feature("web") and Engine.has_singleton("JavaScriptBridge"):
+		Engine.get_singleton("JavaScriptBridge").call("force_fs_sync")
 
 func _read_save_data(path: String) -> Dictionary:
 	if not FileAccess.file_exists(path):
