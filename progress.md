@@ -180,3 +180,13 @@ Added shop glazing, doors, canopy supports, rain pipes, balconies, paving joints
 ### Design interview — 2027-01-01
 
 Recorded the user’s direction for an uncertain apocalypse, coastal market setting, combined survival pressures, immediate and delayed consequences, shelter/save recovery, an ordinary new protagonist, trust-dependent choices and environmental danger cues in `docs/world_bible.md`. The protagonist’s background and further details remain under discussion. Gameplay implementation is unchanged.
+
+### Opening design decisions — 2027-01-01
+
+The interview established Job, a university student, as the new protagonist. The opening begins after a strike devastates the district. Job searches for his separated household, choosing between home and supplies, then follows a handwritten shelter clue. The country map, regional travel and branching family outcomes are planned. See `docs/world_bible.md` for the agreed direction. These story changes are not yet implemented.
+
+### Job opening prototype — 2027-01-01
+
+Implemented Job’s optional home and supermarket routes, the handwritten shelter note, and a first shelter clue. Roofline Radio serves as the prototype shelter and points toward Old Port. Added a player-centered street map and a schematic country atlas. The atlas uses existing district names and provisional geography. Regional travel and branching household outcomes remain planned.
+
+Godot 4.8 headless import, startup and the opening progression test passed locally, along with eight static checks and 29 Python tests. The Web workflow will verify the map and existing browser checks. Visual quality and low-end device performance still require review.

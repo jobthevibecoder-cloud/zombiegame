@@ -49,7 +49,7 @@ func _build_player() -> void:
 		player.remove_from_group("player")
 		player.queue_free()
 	player = PLAYER_SCENE.instantiate()
-	player.name = "Imani"
+	player.name = "Job"
 	add_child(player)
 	player.global_position = Vector3(0, 0.12, 23)
 	player.died.connect(_on_player_died)
@@ -132,7 +132,7 @@ func start_new_game() -> void:
 	hud.show_game()
 	player.activate([0.0, 0.12, 23.0])
 	_on_player_stats_changed(player.health, player.stamina, player.hunger, player.thirst)
-	show_notification("DAY THREE  /  KIJANI WARD  /  Find the municipal relay.")
+	show_notification("LAST BROADCAST  /  Emergency operation in the district. Signal lost.")
 
 func continue_game() -> void:
 	WorldState.load_game()
@@ -221,6 +221,26 @@ func _set_game_pointer_mode() -> void:
 
 func handle_interaction(target_id: String) -> void:
 	if not game_active or paused:
+		return
+	if target_id == "job_supermarket":
+		if not WorldState.has_flag("job_market_supplies"):  
+			WorldState.set_flag("job_market_supplies")
+			WorldState.add_item("food", 2)
+			WorldState.add_item("water", 2)
+			show_notification("You found food and water on the shelves.")
+		else:
+			show_notification("The remaining shelves are empty.")
+		return
+	if target_id == "job_home_note" or target_id == "job_shelter_clue":
+		var relevant := (target_id == "job_home_note" and MissionManager.current_id() == "INTRO_JOB" and MissionManager.current_stage() == 0) or (target_id == "job_shelter_clue" and MissionManager.current_id() == "INTRO_JOB" and MissionManager.current_stage() == 1)
+		if relevant:
+			MissionManager.handle_interaction(target_id)
+			var note := "We went to Roofline Radio shelter. Follow us there. Stay safe, Job." if target_id == "job_home_note" else "Your family left with an evacuation group. Someone here heard they headed toward Old Port."
+			hud.show_dialogue("HANDWRITTEN NOTE" if target_id == "job_home_note" else "SHELTER RECORD", note, [{"id": "continue", "label": "Continue"}])
+			get_tree().paused = true
+			Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+		else:
+			show_notification("There is nothing new to read here.")
 		return
 	if target_id == "pump_panel":
 		if not WorldState.has_flag("pump_station_restored"):

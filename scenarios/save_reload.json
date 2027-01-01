@@ -12,7 +12,7 @@
         {"type": "command", "action": "save"},
         {"type": "snapshot", "name": "before_process_exit"}
       ],
-      "expected": ["save_exists is true", "mission id is MS01_THE_SIREN"]
+      "expected": ["save_exists is true", "mission id is INTRO_JOB"]
     },
     {
       "name": "fresh_process_restore",

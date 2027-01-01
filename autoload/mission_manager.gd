@@ -6,6 +6,10 @@ signal player_choice_requested(title: String, body: String, choices: Array)
 signal mission_message(message: String)
 
 var _flows: Dictionary = {
+	"INTRO_JOB": [
+		{"title": "Find Your Family", "description": "Look for your household at home. The supermarket may have food and water."},
+		{"title": "Find Your Family", "description": "Follow the note to the Roofline Radio shelter."}
+	],
 	"MS01_THE_SIREN": [
 		{"title": "The Siren", "description": "Reach the municipal relay terminal and inspect the damaged control panel."},
 		{"title": "The Siren", "description": "Find 1 radio cell and 2 pieces of scrap to prepare a safe bypass."},
@@ -57,7 +61,6 @@ func _complete_current(next_id: String = "") -> void:
 		completed.append(old_id)
 	WorldState.mission_state["completed"] = completed
 	var old_mission := GameData.get_mission(old_id)
-	mission_completed.emit(str(old_mission.get("title", old_id)))
 	if next_id != "":
 		WorldState.mission_state["current_id"] = next_id
 		WorldState.mission_state["stage"] = 0
@@ -65,12 +68,22 @@ func _complete_current(next_id: String = "") -> void:
 		WorldState.mission_state["current_id"] = "EPILOGUE_FREE_ROAM"
 		WorldState.mission_state["stage"] = 0
 	WorldState.changed.emit()
+	mission_completed.emit("Find Your Family" if old_id == "INTRO_JOB" else str(old_mission.get("title", old_id)))
 	refresh_objective()
 
 func handle_interaction(target_id: String) -> void:
 	var id := current_id()
 	var stage := current_stage()
 	match id:
+		"INTRO_JOB":
+			if stage == 0 and target_id == "job_home_note":
+				WorldState.set_flag("job_home_note_read")
+				_set_stage(1)
+				mission_message.emit("The note names Roofline Radio. Your family left for the shelter.")
+			elif stage == 1 and target_id == "job_shelter_clue":
+				WorldState.set_flag("job_family_trail")
+				_complete_current("MS01_THE_SIREN")
+				mission_message.emit("Your family moved on during the evacuation. Ask about their route to Old Port.")
 		"MS01_THE_SIREN":
 			if stage == 0 and target_id == "relay_terminal":
 				WorldState.set_flag("relay_site_inspected")

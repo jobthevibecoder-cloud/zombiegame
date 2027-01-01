@@ -374,4 +374,19 @@ The player should feel present in an unfolding apocalypse. Everyday life changes
 - Trust should affect choices such as responding to a stranger asking for water.
 - Players should discover danger through sounds, movement and environmental clues.
 
-The protagonist's background, the precise role of trust and the balance of infected encounters are still being discussed.
+The opening and further story direction are described below.
+
+
+### Opening chapter — Job
+
+Job is a university student returning home by bus. A radio announcement reports an outbreak near his town that began in the main county. An emergency strike devastates the district, destroying buildings and costing lives while infected people continue to roam. The initial radio report gives a vague emergency explanation.
+
+The player first takes control when Job wakes near the damaged bus. His immediate goal is to find his household. A brief on-screen hint suggests getting food. The player can walk toward home or the supermarket, guided by named areas on the local minimap. Hunger and thirst build slowly enough to leave time for exploration.
+
+At home, Job finds a handwritten note naming a shelter. His family has moved on when he reaches it. They were separated during evacuation, and further clues lead through later situations. Player decisions determine whether and how the family reunites.
+
+Trust can affect later encounters, including betrayal when trust is low. Infected danger should be communicated through sounds, movement and environmental clues. When supplies run out, the player may have time to search or need to rely on people, depending on the situation.
+
+### Maps and later regions
+
+The country map shows the whole country without locked markers. A smaller local map shows Job's position and area names. Regions become reachable through a mix of story events and exploration. Later regions should offer different landscapes, survival conditions, communities, infected behavior, stories and choices. Country-wide travel remains a long-term goal.

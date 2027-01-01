@@ -17,7 +17,7 @@
     "game_active is true",
     "player position changes after forward input",
     "current scene is the main game scene",
-    "mission id is MS01_THE_SIREN",
+    "mission id is INTRO_JOB",
     "save file exists after save command"
   ],
   "cleanup": ["reset_new_game"],

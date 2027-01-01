@@ -247,7 +247,7 @@ func reset_new_game() -> void:
 	flags.clear()
 	inventory = {"scrap": 0, "radio_cell": 0, "food": 0, "medicine": 0, "water": 0}
 	relationships.clear()
-	mission_state = {"current_id": "MS01_THE_SIREN", "stage": 0, "completed": []}
+	mission_state = {"current_id": "INTRO_JOB", "stage": 0, "completed": []}
 	event_state = {"completed": [], "last_event_unix": 0, "occurrences": {}, "last_occurrence_game_minutes": {}}
 	player_state = {"position": [0.0, 0.0, 23.0], "health": 100.0, "stamina": 100.0, "hunger": 100.0, "thirst": 100.0}
 	world_minutes = 8.0 * 60.0

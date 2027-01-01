@@ -16,6 +16,7 @@ func build() -> void:
 	_build_landmarks()
 	_build_interactions()
 	_build_supplies()
+	_build_job_opening()
 	_flush_visual_batches()
 
 func _create_material_library() -> void:
@@ -151,7 +152,10 @@ func _build_district_blocks() -> void:
 	var wall_mats := [mats.wall_warm, mats.wall_cool, mats.wall_pale, mats.wall_dark]
 	for i in range(building_positions.size()):
 		var size := Vector3(7.8 + float(i % 3) * 1.1, 6.2 + float(i % 4) * 1.2, 8.5 + float(i % 2) * 1.0)
-		_add_building("Block_%02d" % i, building_positions[i], size, wall_mats[i % wall_mats.size()], i % 3)
+		if i == 4 or i == 5:
+			_add_open_building(building_positions[i], size, wall_mats[i % wall_mats.size()])
+		else:
+			_add_building("Block_%02d" % i, building_positions[i], size, wall_mats[i % wall_mats.size()], i % 3)
 		if i >= 2 and i <= 5:
 			_add_hero_frontage(building_positions[i], size, i)
 	# Distant skyline silhouettes create depth without expensive geometry.
@@ -193,6 +197,34 @@ func _add_building(label: String, position: Vector3, size: Vector3, wall: Materi
 	elif style == 1:
 		_add_visual_box("Awning", Vector3(size.x * 0.88, 0.18, 1.5), position + Vector3(0, 2.6, -size.z * 0.56), mats.paint_ochre)
 
+func _add_open_building(pos: Vector3, size: Vector3, wall: Material) -> void:
+	var side := -1.0 if pos.x > 0 else 1.0
+	var front_x := pos.x + side * (size.x * 0.5 - 0.15)
+	var back_x := pos.x - side * (size.x * 0.5 - 0.15)
+	var wing := (size.z - 1.6) * 0.5
+	_add_static_box("InteriorFloor", Vector3(size.x, 0.12, size.z), pos + Vector3(0, 0.01, 0), mats.sidewalk)
+	_add_static_box("BackWall", Vector3(0.3, size.y, size.z), Vector3(back_x, size.y * 0.5, pos.z), wall)
+	for edge in [-1.0, 1.0]:
+		_add_static_box("SideWall", Vector3(size.x, size.y, 0.3), pos + Vector3(0, size.y * 0.5, float(edge) * (size.z * 0.5 - 0.15)), wall)
+		_add_static_box("FrontWall", Vector3(0.3, size.y, wing), Vector3(front_x, size.y * 0.5, pos.z + float(edge) * (0.8 + wing * 0.5)), wall)
+	_add_static_box("EntryLintel", Vector3(0.3, size.y - 2.35, 1.6), Vector3(front_x, (size.y + 2.35) * 0.5, pos.z), wall)
+	_add_visual_box("Roof", Vector3(size.x + 0.3, 0.22, size.z + 0.3), pos + Vector3(0, size.y + 0.11, 0), mats.roof)
+
+func _build_job_opening() -> void:
+	# The damaged bus remains beside the starting route.
+	_add_static_box("AbandonedBus", Vector3(2.35, 2.35, 7.6), Vector3(-3.4, 1.18, 30.0), mats.paint_ochre)
+	for index in range(5):
+		_add_visual_box("BusWindow", Vector3(0.06, 0.92, 1.08), Vector3(-2.20, 1.78, 27.1 + float(index) * 1.43), mats.window if index % 3 else mats.wall_dark)
+	_add_visual_box("BusStripe", Vector3(0.07, 0.14, 7.4), Vector3(-2.19, 0.92, 30.0), mats.rust)
+	_add_visual_box("HomeTable", Vector3(1.1, 0.75, 1.5), Vector3(-17.7, 0.40, 15.7), mats.wood)
+	_add_visual_box("HomeNote", Vector3(0.38, 0.02, 0.28), Vector3(-17.7, 0.79, 15.7), mats.white)
+	for index in range(3):
+		_add_static_box("MarketShelf", Vector3(0.65, 1.35, 1.6), Vector3(16.6, 0.69, 13.8 + float(index) * 1.8), mats.metal)
+		_add_visual_box("ShelfStock", Vector3(0.68, 0.24, 1.45), Vector3(16.6, 1.13, 13.8 + float(index) * 1.8), mats.paint_ochre)
+	_add_interactable("job_home_note", "Family Note", Vector3(-17.2, 0.7, 15.7), "Read the family note.")
+	_add_interactable("job_supermarket", "Supermarket Shelves", Vector3(15.4, 0.7, 15.0), "Search for food and water.")
+	_add_interactable("job_shelter_clue", "Shelter Record", Vector3(-1.0, 0.7, -31.2), "Read the evacuation record.")
+
 func _add_hero_frontage(pos: Vector3, size: Vector3, index: int) -> void:
 	# Street-facing details on the four buildings bordering the hero street.
 	var side := -1.0 if pos.x > 0.0 else 1.0
@@ -204,7 +236,7 @@ func _add_hero_frontage(pos: Vector3, size: Vector3, index: int) -> void:
 	_add_visual_box("ShopSignTube", Vector3(0.08, 0.055, size.z * 0.70), Vector3(face_x + side * 0.18, 2.48, pos.z), neon)
 	_add_visual_box("ShopCanopy", Vector3(1.05, 0.12, size.z * 0.80), Vector3(face_x + side * 0.48, 2.34, pos.z), mats.paint_blue)
 	var title := Label3D.new()
-	title.text = ["KIJANI REPAIR", "PORT PHARMACY", "COASTAL TEA", "RADIO PARTS"][index - 2]
+	title.text = ["KIJANI REPAIR", "PORT PHARMACY", "JOB HOME", "SUPERMARKET"][index - 2]
 	title.font_size = 36
 	title.pixel_size = 0.007
 	title.modulate = Color("f4e5ce")
@@ -212,15 +244,16 @@ func _add_hero_frontage(pos: Vector3, size: Vector3, index: int) -> void:
 	title.position = Vector3(face_x + side * 0.18, 2.88, pos.z)
 	add_child(title)
 
-	# Ground-floor glazing and a recessed service door face the street.
-	for bay in [-1.0, 1.0]:
-		var bay_z: float = pos.z + float(bay) * size.z * 0.23
-		_add_visual_box("ShopFrame", Vector3(0.12, 1.72, 1.65), Vector3(face_x + side * 0.06, 1.08, bay_z), mats.metal)
-		_add_visual_box("ShopGlass", Vector3(0.05, 1.47, 1.43), Vector3(face_x + side * 0.14, 1.10, bay_z), mats.window)
-		_add_visual_box("ShopMullion", Vector3(0.07, 1.48, 0.045), Vector3(face_x + side * 0.18, 1.10, bay_z), mats.metal)
-		_add_visual_box("CanopyBracket", Vector3(0.68, 0.07, 0.07), Vector3(face_x + side * 0.35, 2.18, bay_z), mats.rust)
-	_add_visual_box("ShopDoor", Vector3(0.13, 2.0, 0.78), Vector3(face_x + side * 0.07, 1.04, pos.z), mats.wood)
-	_add_visual_box("DoorHandle", Vector3(0.12, 0.22, 0.045), Vector3(face_x + side * 0.17, 1.04, pos.z + 0.25), mats.metal)
+	if index < 4:
+		# Ground-floor glazing and a recessed service door face the street.
+		for bay in [-1.0, 1.0]:
+			var bay_z: float = pos.z + float(bay) * size.z * 0.23
+			_add_visual_box("ShopFrame", Vector3(0.12, 1.72, 1.65), Vector3(face_x + side * 0.06, 1.08, bay_z), mats.metal)
+			_add_visual_box("ShopGlass", Vector3(0.05, 1.47, 1.43), Vector3(face_x + side * 0.14, 1.10, bay_z), mats.window)
+			_add_visual_box("ShopMullion", Vector3(0.07, 1.48, 0.045), Vector3(face_x + side * 0.18, 1.10, bay_z), mats.metal)
+			_add_visual_box("CanopyBracket", Vector3(0.68, 0.07, 0.07), Vector3(face_x + side * 0.35, 2.18, bay_z), mats.rust)
+		_add_visual_box("ShopDoor", Vector3(0.13, 2.0, 0.78), Vector3(face_x + side * 0.07, 1.04, pos.z), mats.wood)
+		_add_visual_box("DoorHandle", Vector3(0.12, 0.22, 0.045), Vector3(face_x + side * 0.17, 1.04, pos.z + 0.25), mats.metal)
 	# Rainwater pipes and balcony rails follow the coastal façades.
 	_add_visual_box("RainPipe", Vector3(0.12, size.y, 0.12), Vector3(face_x + side * 0.12, size.y * 0.5, pos.z + size.z * 0.46), mats.rust)
 	_add_visual_box("BalconyDeck", Vector3(0.85, 0.14, size.z * 0.72), Vector3(face_x + side * 0.40, 3.78, pos.z), mats.concrete)

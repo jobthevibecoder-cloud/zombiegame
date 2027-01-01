@@ -114,6 +114,11 @@ def main() -> int:
                 if not before.get("player", {}).get("active", False):
                     raise AssertionError(f"Player was not active after fresh-start checkpoint: {before}")
 
+                page.keyboard.press("m")
+                wait_for_state(page, "() => { try { return JSON.parse(window.sirenZeroQASnapshot || '{}').paused === true; } catch { return false; } }", timeout=args.timeout * 1000)
+                page.keyboard.press("m")
+                wait_for_state(page, "() => { try { return JSON.parse(window.sirenZeroQASnapshot || '{}').paused === false; } catch { return false; } }", timeout=args.timeout * 1000)
+
                 page.evaluate("window.sirenZeroQACommand(JSON.stringify({action:'key_down', key:'W'}));")
                 page.wait_for_timeout(1200)
                 page.evaluate("window.sirenZeroQACommand(JSON.stringify({action:'key_up', key:'W'}));")

@@ -1,5 +1,7 @@
 extends CanvasLayer
 
+const WARD_MAP := preload("res://scripts/ward_map.gd")
+
 signal menu_start
 signal menu_continue
 signal menu_quit
@@ -70,6 +72,9 @@ func _ready() -> void:
 	root_ui.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(root_ui)
 	_build_hud()
+	var ward_map := WARD_MAP.new()
+	hud_root.add_child(ward_map)
+	ward_map.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_build_menu()
 	_build_dialogue()
 	_build_pause()
@@ -180,7 +185,7 @@ func _build_hud() -> void:
 	bottom_box.add_child(status_label)
 	bottom_box.add_child(inventory_label)
 	bottom_left_panel.add_child(bottom_box)
-	controls_label = _label("WASD MOVE   SHIFT RUN   E INTERACT   LMB MELEE   TAB JOURNAL   ESC PAUSE", 10, Color(0.78, 0.77, 0.68, 0.88))
+	controls_label = _label("WASD MOVE   SHIFT RUN   E INTERACT   LMB MELEE   TAB JOURNAL   M MAP   ESC PAUSE", 10, Color(0.78, 0.77, 0.68, 0.88))
 	controls_label.anchor_left = 1.0
 	controls_label.anchor_right = 1.0
 	controls_label.anchor_top = 1.0
