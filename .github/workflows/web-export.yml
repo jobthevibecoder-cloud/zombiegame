@@ -118,6 +118,9 @@ jobs:
       - name: Test supermarket searches
         run: '"$GODOT_EXE" --headless --fixed-fps 60 --path . res://tests/market_search_test.tscn -- --qa-dir="$RUNNER_TEMP/market-test"'
 
+      - name: Test grounded footstep cadence
+        run: '"$GODOT_EXE" --headless --fixed-fps 60 --path . res://tests/footstep_audio_test.tscn -- --qa-dir="$RUNNER_TEMP/footstep-test"'
+
       - name: Test hero art and spatial audio
         run: '"$GODOT_EXE" --headless --path . res://tests/art_slice_test.tscn -- --qa-dir="$RUNNER_TEMP/art-slice-test"'
       - name: Test jumping and furnished homes

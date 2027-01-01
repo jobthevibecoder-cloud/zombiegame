@@ -4,6 +4,8 @@
 
 | File | Source and license | Use |
 |---|---|---|
+| `assets/audio/concrete_step_166509.mp3` | [Concrete footstep 1 by Yoyodaman234](https://freesound.org/people/Yoyodaman234/sounds/166509/), CC0 | Public high-quality preview, played at grounded movement cadence |
+| `assets/audio/concrete_step_166507.mp3` | [Concrete footstep 3 by Yoyodaman234](https://freesound.org/people/Yoyodaman234/sounds/166507/), CC0 | Public high-quality preview, alternating variation |
 | `assets/props/cardboard_box_01/` | [Cardboard Box 01 by Rahul Chaudhary](https://polyhaven.com/a/cardboard_box_01), [CC0](https://polyhaven.com/license) | 1K glTF cartons in the supermarket stock area |
 | `assets/props/long_life_food/` | [Long Life Food by Mia Pecina Zorko](https://polyhaven.com/a/long_life_food), [CC0](https://polyhaven.com/license) | 1K glTF grocery set, instanced across the food shelf |
 | `assets/materials/polyhaven_concrete_wall_003/diff.jpg` and `nor_gl.jpg` | [Concrete Wall 003 by Poly Haven](https://polyhaven.com/a/concrete_wall_003), [CC0](https://polyhaven.com/license) | 1K diffuse and OpenGL normal maps, renamed on import and tinted in Godot for hero façades |

@@ -1,6 +1,7 @@
 extends CharacterBody3D
 
 const HUMAN_VISUAL := preload("res://scripts/human_visual.gd")
+const FOOTSTEP_SOUNDS := [preload("res://assets/audio/concrete_step_166509.mp3"), preload("res://assets/audio/concrete_step_166507.mp3")]
 
 signal stats_changed(health: float, stamina: float, hunger: float, thirst: float)
 signal died
@@ -34,10 +35,19 @@ var _focus_label := ""
 var jump_count := 0
 var _jump_buffer := 0.0
 var _coyote := 0.0
+var _step_audio: AudioStreamPlayer3D
+var _step_cooldown := 0.12
+var footstep_count := 0
 
 func _ready() -> void:
 	add_to_group("player")
 	_build_character()
+	_step_audio = AudioStreamPlayer3D.new()
+	_step_audio.name = "Footsteps"
+	_step_audio.position.y = 0.10
+	_step_audio.max_distance = 18.0
+	_step_audio.volume_db = -12.0
+	add_child(_step_audio)
 	set_physics_process(false)
 
 func _build_character() -> void:
@@ -62,6 +72,9 @@ func _is_touch_device() -> bool:
 
 func deactivate() -> void:
 	is_active = false
+	if _step_audio:
+		_step_audio.stop()
+	_step_cooldown = 0.12
 	_jump_buffer = 0.0
 	_coyote = 0.0
 	_touch_move = Vector2.ZERO
@@ -143,6 +156,7 @@ func _physics_process(delta: float) -> void:
 		_jump_buffer = maxf(0.0, _jump_buffer - delta)
 	velocity.y -= 24.0 * delta
 	move_and_slide()
+	_update_footsteps(delta)
 	_update_camera_distance()
 	_focus_timer += delta
 	if _focus_timer >= 0.12:
@@ -168,6 +182,21 @@ func _physics_process(delta: float) -> void:
 	if health <= 0.0:
 		deactivate()
 		died.emit()
+
+func _update_footsteps(delta: float) -> void:
+	var horizontal_speed := Vector2(get_real_velocity().x, get_real_velocity().z).length()
+	if not is_on_floor() or horizontal_speed < 1.0:
+		_step_cooldown = 0.12
+		return
+	_step_cooldown -= delta
+	if _step_cooldown > 0.0:
+		return
+	footstep_count += 1
+	if _step_audio and DisplayServer.get_name() != "headless":
+		_step_audio.stream = FOOTSTEP_SOUNDS[footstep_count % FOOTSTEP_SOUNDS.size()]
+		_step_audio.pitch_scale = 1.03 if footstep_count % 2 == 0 else 0.97
+		_step_audio.play()
+	_step_cooldown = 0.28 if is_sprinting else 0.42
 
 func request_jump() -> void:
 	if is_active and not get_tree().paused:

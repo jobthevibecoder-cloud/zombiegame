@@ -35,6 +35,10 @@ Integrated the CC0 Long Life Food glTF set into the searchable food aisle and ad
 
 Added optional desktop and emulated-mobile animation callback cadence sampling to gameplay QA reports. These samples describe browser callback timing on the test runner and do not establish GPU time or real-device performance. Python compilation, eight static checks and 29 unit tests passed locally. Browser verification of the sampler is pending.
 
+## M2 — Movement audio
+
+Added two CC0 concrete footstep effects, alternating with slight pitch variation during grounded movement. A headless cadence test passed along with art, market and jump/home checks. Actual audio mix and browser playback still need review.
+
 ## Next slice
 Review the hero street and supermarket in the deployed build. Source a suitable licensed rigged character and trial lighting on a representative scene before expanding the art pass.
 
