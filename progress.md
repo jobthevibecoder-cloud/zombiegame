@@ -213,4 +213,4 @@ Godot 4.8 collision tests walked from the road into the supermarket, home and an
 
 Added food, water and back-stock fixtures with removable products, aisle labels, a checkout, ceiling fixtures and tile details. Searches use contextual prompts, grant finite supplies and persist their searched state in saves. Older supermarket searches remain respected.
 
-Godot 4.8 search, depletion, save restoration, entrance navigation and restart tests passed locally. Eight static checks and 29 Python tests passed. Browser search input and deployment are pending.
+Godot 4.8 search, depletion, save restoration, entrance navigation and restart tests passed locally. Eight static checks and 29 Python tests passed. The [Web workflow](https://github.com/jobthevibecoder-cloud/zombiegame/actions/runs/53180055250) passed browser shelf searches, depletion, restart, desktop and emulated mobile gameplay, and deployed to GitHub Pages. Shelf geometry uses batched meshes to reduce draw calls.
