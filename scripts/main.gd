@@ -79,6 +79,7 @@ func _build_hud() -> void:
 	hud.touch_attack_requested.connect(_on_touch_attack_requested)
 	hud.touch_interact_requested.connect(_on_touch_interact_requested)
 	hud.touch_sprint_changed.connect(_on_touch_sprint_changed)
+	hud.touch_jump_requested.connect(_on_touch_jump_requested)
 	hud.touch_pause_requested.connect(toggle_pause)
 	hud.touch_journal_requested.connect(_show_journal)
 	hud.touch_supply_requested.connect(_on_supply_requested)
@@ -239,6 +240,11 @@ func _set_game_pointer_mode() -> void:
 
 func handle_interaction(target_id: String) -> void:
 	if not game_active or paused:
+		return
+	if target_id == "home_photo":
+		hud.show_dialogue("FAMILY PHOTOGRAPH", "A photograph of the household sits beside the radio. Someone packed in a hurry.", [{"id": "continue", "label": "Continue"}])
+		get_tree().paused = true
+		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 		return
 	if target_id in ["job_supermarket", "market_water_shelf", "market_back_stock"]:
 		_search_market_shelf(target_id)
@@ -440,3 +446,7 @@ func _search_market_shelf(target_id: String) -> void:
 		for index in range(amount):
 			MissionManager.on_item_collected(item_id)
 	show_notification(shelf.message)
+
+func _on_touch_jump_requested() -> void:
+	if player and is_instance_valid(player):
+		player.request_jump()

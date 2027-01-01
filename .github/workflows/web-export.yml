@@ -118,6 +118,9 @@ jobs:
       - name: Test supermarket searches
         run: '"$GODOT_EXE" --headless --fixed-fps 60 --path . res://tests/market_search_test.tscn -- --qa-dir="$RUNNER_TEMP/market-test"'
 
+      - name: Test jumping and furnished homes
+        run: '"$GODOT_EXE" --headless --fixed-fps 60 --path . res://tests/jump_home_test.tscn -- --qa-dir="$RUNNER_TEMP/jump-home-test"'
+
       - name: Export release Web build and debug QA Web build
         run: |
           mkdir -p build/web build/web-qa

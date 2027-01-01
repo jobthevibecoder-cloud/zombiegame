@@ -232,7 +232,9 @@ func get_snapshot() -> Dictionary:
 			"stamina": float(player.get("stamina")),
 			"hunger": float(player.get("hunger")),
 			"thirst": float(player.get("thirst")),
-			"active": bool(player.get("is_active"))
+			"active": bool(player.get("is_active")),
+			"grounded": player.is_on_floor() if player is CharacterBody3D else false,
+			"jump_count": int(player.get("jump_count"))
 		}
 	var touch_layout: Dictionary = {"enabled": false}
 	if game:

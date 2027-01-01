@@ -16,6 +16,7 @@ signal touch_look_changed(relative: Vector2)
 signal touch_attack_requested
 signal touch_interact_requested
 signal touch_sprint_changed(active: bool)
+signal touch_jump_requested
 signal touch_pause_requested
 signal touch_journal_requested
 signal touch_supply_requested(item_id: String)
@@ -187,7 +188,7 @@ func _build_hud() -> void:
 	bottom_box.add_child(status_label)
 	bottom_box.add_child(inventory_label)
 	bottom_left_panel.add_child(bottom_box)
-	controls_label = _label("WASD MOVE   ARROWS LOOK   SHIFT RUN   E INTERACT   LMB MELEE   TAB JOURNAL   M MAP   ESC PAUSE", 10, Color(0.78, 0.77, 0.68, 0.88))
+	controls_label = _label("WASD MOVE   SPACE JUMP   ARROWS LOOK   SHIFT RUN   E INTERACT   LMB MELEE   TAB JOURNAL   M MAP   ESC PAUSE", 10, Color(0.78, 0.77, 0.68, 0.88))
 	controls_label.anchor_left = 1.0
 	controls_label.anchor_right = 1.0
 	controls_label.anchor_top = 1.0
@@ -360,10 +361,13 @@ func _build_touch_controls() -> void:
 	touch_action_box.anchor_bottom = 1.0
 	touch_action_box.offset_left = -102
 	touch_action_box.offset_right = -16
-	touch_action_box.offset_top = -188
+	touch_action_box.offset_top = -230
 	touch_action_box.offset_bottom = -18
 	touch_action_box.add_theme_constant_override("separation", 7)
 	hud_root.add_child(touch_action_box)
+	var jump_button := _button("JUMP", func(): touch_jump_requested.emit())
+	jump_button.custom_minimum_size = Vector2(86, 48)
+	touch_action_box.add_child(jump_button)
 	var attack_button := _button("HIT", func(): touch_attack_requested.emit())
 	attack_button.custom_minimum_size = Vector2(86, 48)
 	touch_action_box.add_child(attack_button)
@@ -384,8 +388,8 @@ func _build_touch_controls() -> void:
 	touch_supply_box.anchor_bottom = 1.0
 	touch_supply_box.offset_left = -218
 	touch_supply_box.offset_right = -10
-	touch_supply_box.offset_top = -220
-	touch_supply_box.offset_bottom = -176
+	touch_supply_box.offset_top = -280
+	touch_supply_box.offset_bottom = -236
 	touch_supply_box.add_theme_constant_override("separation", 4)
 	hud_root.add_child(touch_supply_box)
 	for item in [{"id":"food", "label":"FOOD"}, {"id":"water", "label":"WATER"}, {"id":"medicine", "label":"MED"}]:
@@ -425,7 +429,9 @@ func get_qa_touch_layout() -> Dictionary:
 		return {"enabled": false}
 	var viewport_size := get_viewport().get_visible_rect().size
 	var center := touch_stick.get_global_transform_with_canvas() * (touch_stick.size * 0.5)
-	return {"enabled": true, "stick_center": [center.x / viewport_size.x, center.y / viewport_size.y]}
+	var jump := touch_action_box.get_child(0) as Control
+	var jump_center := jump.get_global_transform_with_canvas() * (jump.size * 0.5)
+	return {"enabled": true, "stick_center": [center.x / viewport_size.x, center.y / viewport_size.y], "jump_center": [jump_center.x / viewport_size.x, jump_center.y / viewport_size.y]}
 
 func _update_touch_move(position: Vector2, center: Vector2, radius: float) -> void:
 	var direction := (position - center) / maxf(radius, 1.0)
@@ -448,7 +454,7 @@ func _input(event: InputEvent) -> void:
 				_move_touch_index = event.index
 				_update_touch_move(local_position, touch_stick.size * 0.5, minf(touch_stick.size.x, touch_stick.size.y) * 0.38)
 				return
-		if event.position.x > viewport_size.x * 0.48 and event.position.y < viewport_size.y - 230.0:
+		if event.position.x > viewport_size.x * 0.48 and event.position.y < viewport_size.y - 280.0:
 			_look_touch_indices[event.index] = true
 	elif event is InputEventScreenDrag:
 		if event.index == _move_touch_index and touch_stick:
@@ -517,13 +523,13 @@ func _apply_responsive_layout() -> void:
 		if touch_action_box:
 			touch_action_box.offset_left = -104
 			touch_action_box.offset_right = -10
-			touch_action_box.offset_top = -166
+			touch_action_box.offset_top = -224
 			touch_action_box.offset_bottom = -10
 		if touch_supply_box:
 			touch_supply_box.offset_left = -218
 			touch_supply_box.offset_right = -10
-			touch_supply_box.offset_top = -212
-			touch_supply_box.offset_bottom = -170
+			touch_supply_box.offset_top = -270
+			touch_supply_box.offset_bottom = -228
 		if touch_pause_button:
 			touch_pause_button.visible = _touch_controls_enabled and hud_root.visible
 		if touch_journal_button:

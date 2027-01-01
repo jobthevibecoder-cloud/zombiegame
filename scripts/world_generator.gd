@@ -175,6 +175,8 @@ func _build_district_blocks() -> void:
 	for i in range(building_positions.size()):
 		var size := Vector3(7.8 + float(i % 3) * 1.1, 6.2 + float(i % 4) * 1.2, 8.5 + float(i % 2) * 1.0)
 		_add_open_building(building_positions[i], size, wall_mats[i % wall_mats.size()], i)
+		if i == 6 or i == 7:
+			_furnish_residence(building_positions[i], size, i)
 		if i >= 2 and i <= 5:
 			_add_hero_frontage(building_positions[i], size, i)
 	# Distant skyline silhouettes create depth without expensive geometry.
@@ -240,7 +242,7 @@ func _add_open_building(pos: Vector3, size: Vector3, wall: Material, index: int)
 	entry.rotation.y = side * PI * 0.5
 	entry.position = Vector3(front_x + side * 0.20, 2.60, pos.z)
 	add_child(entry)
-	if index != 4 and index != 5:
+	if index != 4 and index != 5 and index != 6 and index != 7:
 		_add_static_box("InteriorCounter", Vector3(0.65, 0.95, size.z * 0.36), Vector3(pos.x - side * size.x * 0.30, 0.51, pos.z + size.z * 0.23), mats.wood)
 		if index < 2 or index > 5:
 			for bay in [-1.0, 1.0]:
@@ -254,8 +256,7 @@ func _build_job_opening() -> void:
 	for index in range(5):
 		_add_visual_box("BusWindow", Vector3(0.06, 0.92, 1.08), Vector3(-2.20, 1.78, 27.1 + float(index) * 1.43), mats.window if index % 3 else mats.wall_dark)
 	_add_visual_box("BusStripe", Vector3(0.07, 0.14, 7.4), Vector3(-2.19, 0.92, 30.0), mats.rust)
-	_add_visual_box("HomeTable", Vector3(1.1, 0.75, 1.5), Vector3(-17.7, 0.40, 15.7), mats.wood)
-	_add_visual_box("HomeNote", Vector3(0.38, 0.02, 0.28), Vector3(-17.7, 0.79, 15.7), mats.white)
+	_build_job_home()
 	# Tile joints and checkout fixtures frame the open central aisle.
 	for tile in range(8):
 		_add_visual_box("MarketTileJoint", Vector3(0.018, 0.006, 8.8), Vector3(11.0 + float(tile) * 1.1, -0.048, 16.0), mats.wall_dark)
@@ -267,11 +268,62 @@ func _build_job_opening() -> void:
 	_add_market_shelf(Vector3(14.3, -0.05, 13.15), 0.0, "food", "market_food_searched", "job_market_supplies")
 	_add_market_shelf(Vector3(14.3, -0.05, 18.85), PI, "water", "market_water_searched", "job_market_supplies")
 	_add_market_shelf(Vector3(18.5, -0.05, 16.0), -PI * 0.5, "stock", "market_stock_searched", "")
-	_add_interactable("job_home_note", "Family Note", Vector3(-17.2, 0.7, 15.7), "Read the family note.")
+	_add_interactable("job_home_note", "Family Note", Vector3(-17.8, 1.0, 14.85), "Read the family note.")
+	_add_interactable("home_photo", "Family photograph", Vector3(-13.1, 1.1, 11.15), "Inspect the photograph.")
 	_add_interactable("job_supermarket", "Food aisle", Vector3(14.3, 1.15, 14.05), "Search food aisle", "market_food_searched", "job_market_supplies")
 	_add_interactable("market_water_shelf", "Water aisle", Vector3(14.3, 1.15, 17.95), "Search water aisle", "market_water_searched", "job_market_supplies")
 	_add_interactable("market_back_stock", "Back stock", Vector3(17.6, 1.15, 16.0), "Search back stock", "market_stock_searched")
 	_add_interactable("job_shelter_clue", "Shelter Record", Vector3(-1.0, 0.7, -31.2), "Read the evacuation record.")
+
+func _build_job_home() -> void:
+	# A living room and bedroom share a clear doorway at z = 14.
+	for segment in [Vector2(9.75, 13.2), Vector2(14.8, 18.25)]:
+		var span: float = segment.y - segment.x
+		_add_static_box("HomePartition", Vector3(0.18, 3.2, span), Vector3(-16.7, 1.54, (segment.x + segment.y) * 0.5), mats.wall_warm)
+	_add_static_box("BedroomLintel", Vector3(0.18, 0.9, 1.6), Vector3(-16.7, 2.7, 14.0), mats.wall_warm)
+	_add_visual_box("HomeCeiling", Vector3(8.5, 0.10, 8.1), Vector3(-16, 3.25, 14), mats.wall_pale)
+	_add_visual_box("LivingRug", Vector3(2.8, 0.018, 2.4), Vector3(-14.2, -0.04, 12.0), mats.paint_blue)
+	_add_home_sofa(Vector3(-14.3, -0.05, 10.6))
+	_add_static_box("CoffeeTable", Vector3(1.2, 0.44, 0.65), Vector3(-14.3, 0.18, 12.3), mats.wood)
+	_add_static_box("KitchenCounter", Vector3(2.7, 0.92, 0.78), Vector3(-14.2, 0.41, 17.65), mats.wood)
+	_add_visual_box("KitchenTop", Vector3(2.8, 0.09, 0.84), Vector3(-14.2, 0.91, 17.65), mats.concrete)
+	_add_visual_box("KitchenSink", Vector3(0.70, 0.025, 0.48), Vector3(-13.6, 0.97, 17.65), mats.metal)
+	for door in range(4):
+		_add_visual_box("CabinetDoor", Vector3(0.58, 0.66, 0.045), Vector3(-15.2 + float(door) * 0.68, 0.40, 17.24), mats.paint_blue)
+	_add_static_box("LivingShelf", Vector3(1.3, 0.84, 0.45), Vector3(-13.2, 0.36, 10.55), mats.wood)
+	_add_visual_box("PhotoFrame", Vector3(0.30, 0.38, 0.07), Vector3(-13.1, 0.98, 10.65), mats.paint_ochre)
+	_add_visual_box("PhotoPrint", Vector3(0.22, 0.28, 0.075), Vector3(-13.1, 0.98, 10.69), mats.white)
+	_add_visual_box("RadioBody", Vector3(0.42, 0.24, 0.20), Vector3(-13.7, 0.84, 10.55), mats.wall_dark)
+	_add_visual_box("RadioDial", Vector3(0.24, 0.09, 0.025), Vector3(-13.7, 0.86, 10.66), mats.window_lit)
+	_add_home_bed(Vector3(-19.1, -0.05, 16.8))
+	_add_static_box("BedroomDesk", Vector3(1.3, 0.75, 0.78), Vector3(-18.2, 0.32, 15.35), mats.wood)
+	_add_visual_box("FamilyNote", Vector3(0.32, 0.018, 0.24), Vector3(-17.9, 0.71, 15.10), mats.white)
+	_add_static_box("Wardrobe", Vector3(0.65, 1.85, 1.35), Vector3(-19.9, 0.87, 12.0), mats.wood)
+	_add_visual_box("WardrobeHandle", Vector3(0.06, 0.22, 0.05), Vector3(-19.55, 0.95, 12.0), mats.metal)
+	_add_visual_box("BedroomLamp", Vector3(0.27, 0.38, 0.27), Vector3(-18.6, 0.92, 15.4), mats.window_lit)
+	for z in [11.2, 16.8]:
+		_add_visual_box("HomeWindowFrame", Vector3(0.12, 1.35, 1.5), Vector3(-11.45, 1.55, z), mats.metal)
+		_add_visual_box("HomeWindowGlass", Vector3(0.06, 1.12, 1.25), Vector3(-11.37, 1.55, z), mats.window)
+	_add_visual_box("HomeCeilingLight", Vector3(0.70, 0.09, 0.70), Vector3(-14.3, 3.15, 14.0), mats.window_lit)
+
+func _add_home_sofa(pos: Vector3) -> void:
+	_add_static_box("SofaBase", Vector3(2.0, 0.45, 0.82), pos + Vector3(0, 0.25, 0), mats.paint_blue)
+	_add_visual_box("SofaBack", Vector3(2.0, 0.48, 0.17), pos + Vector3(0, 0.65, -0.34), mats.paint_blue)
+	for cushion in range(3):
+		_add_visual_box("SofaCushion", Vector3(0.59, 0.14, 0.64), pos + Vector3(-0.63 + float(cushion) * 0.63, 0.50, 0.04), mats.wall_pale)
+
+func _add_home_bed(pos: Vector3) -> void:
+	_add_static_box("BedFrame", Vector3(1.65, 0.35, 2.05), pos + Vector3(0, 0.20, 0), mats.wood)
+	_add_visual_box("Mattress", Vector3(1.58, 0.20, 1.98), pos + Vector3(0, 0.46, 0), mats.wall_pale)
+	_add_visual_box("BedCover", Vector3(1.60, 0.12, 1.38), pos + Vector3(0, 0.59, 0.27), mats.paint_blue)
+	_add_visual_box("Pillow", Vector3(0.85, 0.18, 0.40), pos + Vector3(0, 0.62, -0.72), mats.white)
+
+func _furnish_residence(pos: Vector3, size: Vector3, index: int) -> void:
+	# Keep the street doorway and central walking lane clear.
+	var side := -1.0 if pos.x > 0 else 1.0
+	_add_home_bed(pos + Vector3(-side * size.x * 0.25, -0.05, size.z * 0.25))
+	_add_home_sofa(pos + Vector3(0, -0.05, -size.z * 0.34))
+	_add_static_box("ResidenceTable", Vector3(0.85, 0.72, 0.75), pos + Vector3(-side * size.x * 0.22, 0.31, -size.z * 0.25), mats.wood)
 
 func _add_hero_frontage(pos: Vector3, size: Vector3, index: int) -> void:
 	# Street-facing details on the four buildings bordering the hero street.

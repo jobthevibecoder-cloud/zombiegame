@@ -8,6 +8,10 @@ signal interaction_focus_changed(label: String)
 
 @export var walk_speed: float = 4.2
 @export var sprint_speed: float = 6.4
+@export var jump_velocity: float = 6.5
+const JUMP_COST := 8.0
+const JUMP_BUFFER := 0.12
+const COYOTE_TIME := 0.10
 @export var mouse_sensitivity: float = 0.0022
 @export var melee_damage: float = 28.0
 @onready var camera_pivot: Node3D = $CameraPivot
@@ -27,6 +31,9 @@ var _touch_move: Vector2 = Vector2.ZERO
 var _touch_sprint: bool = false
 var _focus_timer := 0.0
 var _focus_label := ""
+var jump_count := 0
+var _jump_buffer := 0.0
+var _coyote := 0.0
 
 func _ready() -> void:
 	add_to_group("player")
@@ -55,6 +62,8 @@ func _is_touch_device() -> bool:
 
 func deactivate() -> void:
 	is_active = false
+	_jump_buffer = 0.0
+	_coyote = 0.0
 	_touch_move = Vector2.ZERO
 	_touch_sprint = false
 	set_physics_process(false)
@@ -63,6 +72,8 @@ func deactivate() -> void:
 func _input(event: InputEvent) -> void:
 	if not is_active or get_tree().paused:
 		return
+	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_SPACE:
+		request_jump()
 	if event is InputEventMouseMotion:
 		if Input.mouse_mode == Input.MOUSE_MODE_CAPTURED or Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT):
 			_look_by(event.relative, mouse_sensitivity)
@@ -121,6 +132,15 @@ func _physics_process(delta: float) -> void:
 	else:
 		velocity.x = move_toward(velocity.x, 0.0, 16.0 * delta)
 		velocity.z = move_toward(velocity.z, 0.0, 16.0 * delta)
+	_coyote = COYOTE_TIME if is_on_floor() else maxf(0.0, _coyote - delta)
+	if _jump_buffer > 0.0 and _coyote > 0.0 and stamina >= JUMP_COST:
+		jump_count += 1
+		velocity.y = jump_velocity
+		stamina = maxf(0.0, stamina - JUMP_COST)
+		_jump_buffer = 0.0
+		_coyote = 0.0
+	else:
+		_jump_buffer = maxf(0.0, _jump_buffer - delta)
 	velocity.y -= 24.0 * delta
 	move_and_slide()
 	_update_camera_distance()
@@ -148,6 +168,10 @@ func _physics_process(delta: float) -> void:
 	if health <= 0.0:
 		deactivate()
 		died.emit()
+
+func request_jump() -> void:
+	if is_active and not get_tree().paused:
+		_jump_buffer = JUMP_BUFFER
 
 func set_touch_move(value: Vector2) -> void:
 	_touch_move = value.limit_length(1.0)

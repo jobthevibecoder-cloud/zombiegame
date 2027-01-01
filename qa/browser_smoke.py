@@ -199,6 +199,10 @@ def main() -> int:
                 restart_delta = sum(abs(float(a) - float(b)) for a, b in zip(saved_position, restarted["player"]["position"]))
                 if restart_delta > 0.1:
                     raise AssertionError(f"Restart did not restore checkpoint: {restarted}")
+                wait_for_state(page, "() => { try { window.sirenZeroQASnapshotRequest(); return JSON.parse(window.sirenZeroQASnapshot).player?.grounded === true; } catch { return false; } }", timeout=args.timeout * 1000)
+                jump_before = page.evaluate("JSON.parse(window.sirenZeroQASnapshot).player.jump_count")
+                page.keyboard.press("Space")
+                wait_for_state(page, f"() => {{ try {{ window.sirenZeroQASnapshotRequest(); return JSON.parse(window.sirenZeroQASnapshot).player.jump_count > {jump_before}; }} catch {{ return false; }} }}", timeout=args.timeout * 1000)
                 initial_yaw = restarted.get("camera", {}).get("yaw", 0.0)
                 page.keyboard.down("ArrowRight")
                 page.wait_for_timeout(800)
@@ -224,6 +228,7 @@ def main() -> int:
                 page.screenshot(path=str(EVIDENCE_DIR / f"{prefix}_market_search.png"), full_page=True)
                 gameplay_result = {
                     "tested": True,
+                    "keyboard_jump": True,
                     "market_search_and_depletion": True,
                     "camera_turn_delta": round(yaw_delta, 4),
                     "restart_button_restores_checkpoint": True,
@@ -306,6 +311,13 @@ def main() -> int:
                 camera_delta = abs(yaw_after - yaw_before)
                 if camera_delta <= 0.0005:
                     raise AssertionError(f"Mobile right-side drag did not rotate camera. yaw_before={yaw_before}, yaw_after={yaw_after}")
+                wait_for_state(mobile_page, "() => { try { window.sirenZeroQASnapshotRequest(); return JSON.parse(window.sirenZeroQASnapshot).player?.grounded === true; } catch { return false; } }", timeout=args.timeout * 1000)
+                mobile_snapshot = mobile_page.evaluate("JSON.parse(window.sirenZeroQASnapshot)")
+                mobile_jumps = mobile_snapshot["player"]["jump_count"]
+                jx, jy = mobile_snapshot["touch_layout"]["jump_center"]
+                mobile_page.touchscreen.tap(mobile_box["x"] + jx * mobile_box["width"], mobile_box["y"] + jy * mobile_box["height"])
+                wait_for_state(mobile_page, f"() => {{ try {{ window.sirenZeroQASnapshotRequest(); return JSON.parse(window.sirenZeroQASnapshot).player.jump_count > {mobile_jumps}; }} catch {{ return false; }} }}", timeout=args.timeout * 1000)
+                gameplay_result["mobile_jump"] = True
                 gameplay_result["mobile_joystick_movement_delta"] = round(mobile_movement_delta, 4)
                 gameplay_result["mobile_camera_yaw_delta"] = round(camera_delta, 5)
             mobile_canvas = mobile_page.locator("canvas").first.bounding_box()

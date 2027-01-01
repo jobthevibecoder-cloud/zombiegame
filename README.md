@@ -45,6 +45,7 @@ These are starting settings, not measured performance claims. See [`docs/WEB_PER
 | Mouse / right-drag | Look around |
 | Arrow keys | Look around |
 | Shift | Sprint |
+| Space | Jump |
 | Ctrl | Crouch / move slowly |
 | E | Interact / collect |
 | Left mouse button | Melee attack |
@@ -54,7 +55,7 @@ These are starting settings, not measured performance claims. See [`docs/WEB_PER
 
 ### Touch devices
 
-Left virtual stick moves; right-side dragging looks around; HIT, ACT and RUN handle combat/interactions/sprinting; FOOD/WATER/MED are quick supplies; PAUSE and LOG open the pause menu and field journal. The touch layout is implemented in source but still requires a real mobile browser review.
+Left virtual stick moves; JUMP jumps; right-side dragging looks around; HIT, ACT and RUN handle combat/interactions/sprinting; FOOD/WATER/MED are quick supplies; PAUSE and LOG open the pause menu and field journal. The touch layout is implemented in source but still requires a real mobile browser review.
 
 ## Build and run locally
 
