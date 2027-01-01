@@ -1,0 +1,1881 @@
+{
+  "project": "SIREN ZERO",
+  "database_version": "0.1.0",
+  "schema_version": "1.0",
+  "canon_document": "world_bible.md",
+  "notes": [
+    "All mission and event IDs are stable identifiers; do not rename IDs after save data depends on them.",
+    "Choice outcomes are state changes, not moral scores.",
+    "Dynamic encounters may be missed; main-story missions must remain completable through alternate evidence or routes.",
+    "This is a design database, not yet a drop-in implementation for a specific game engine."
+  ],
+  "global_state": {
+    "story_flags": [
+      "relay_site_inspected",
+      "radio_station_secured",
+      "market_crisis_resolved",
+      "pump_station_repaired",
+      "sanaa_recruited",
+      "tideglass_records_recovered",
+      "coastal_route_opened",
+      "cca_plan_discovered",
+      "beacon_ridge_accessible",
+      "final_broadcast_choice_made"
+    ],
+    "district_variables": [
+      "threat_level",
+      "food_supply",
+      "power_state",
+      "water_state",
+      "survivor_population_band",
+      "faction_influence",
+      "access_routes"
+    ],
+    "relationship_axes": [
+      "trust",
+      "respect",
+      "fear",
+      "obligation"
+    ],
+    "faction_standing": [
+      "beacon_mutual_aid",
+      "civic_continuity_authority",
+      "tideglass_remnant",
+      "dockhands_cooperative",
+      "road_rovers"
+    ]
+  },
+  "main_missions": [
+    {
+      "id": "MS01_THE_SIREN",
+      "title": "The Siren",
+      "act": 1,
+      "district": "Glass Quarter / Municipal Relay Site",
+      "recommended_level": 1,
+      "mission_type": "main_story",
+      "summary": "During a routine inspection, Imani finds the emergency network issuing contradictory evacuation instructions as the city loses power.",
+      "start_conditions": {
+        "all": [
+          "game_started"
+        ],
+        "any": [],
+        "none": []
+      },
+      "objectives": [
+        {
+          "id": "MS01_O1",
+          "type": "navigate",
+          "description": "Reach the municipal relay control room.",
+          "required": true
+        },
+        {
+          "id": "MS01_O2",
+          "type": "interact",
+          "description": "Inspect the damaged control panel and identify the backup power fault.",
+          "required": true
+        },
+        {
+          "id": "MS01_O3",
+          "type": "repair_or_bypass",
+          "description": "Restore a temporary local signal using available components or a manual bypass.",
+          "required": true
+        },
+        {
+          "id": "MS01_O4",
+          "type": "escape",
+          "description": "Leave the relay site and reach the marked street exit.",
+          "required": true
+        }
+      ],
+      "event_hooks": [
+        "EV05_GENERATOR_FAILURE",
+        "EV01_ROOFTOP_DISTRESS"
+      ],
+      "choices": [
+        {
+          "id": "use_backup_cell",
+          "label": "Use the last backup cell",
+          "effects": [
+            {
+              "target": "inventory.backup_cell",
+              "operation": "consume",
+              "value": 1
+            },
+            {
+              "target": "story_flags.relay_site_inspected",
+              "operation": "set",
+              "value": true
+            }
+          ]
+        },
+        {
+          "id": "manual_bypass",
+          "label": "Attempt a manual bypass",
+          "effects": [
+            {
+              "target": "districts.glass_quarter.power_state",
+              "operation": "set",
+              "value": "unstable"
+            },
+            {
+              "target": "story_flags.relay_site_inspected",
+              "operation": "set",
+              "value": true
+            }
+          ]
+        }
+      ],
+      "completion": {
+        "set_flags": [
+          "relay_site_inspected"
+        ],
+        "unlock_missions": [
+          "MS02_ROOFLINE_RADIO"
+        ],
+        "world_changes": [
+          {
+            "target": "districts.glass_quarter.threat_level",
+            "operation": "increase",
+            "value": 1
+          }
+        ]
+      },
+      "failure_policy": "Retry from a nearby checkpoint; do not permanently fail the main story.",
+      "rewards": [
+        "municipal_access_token",
+        "city_map_fragment",
+        "basic_toolkit"
+      ],
+      "save_checkpoint": true
+    },
+    {
+      "id": "MS02_ROOFLINE_RADIO",
+      "title": "Roofline Radio",
+      "act": 1,
+      "district": "Kijani Ward",
+      "recommended_level": 1,
+      "mission_type": "main_story",
+      "summary": "Imani finds Kito and Mara using a rooftop radio station as a shelter. The player decides how much to invest in securing it.",
+      "start_conditions": {
+        "all": [
+          "relay_site_inspected"
+        ],
+        "any": [],
+        "none": []
+      },
+      "objectives": [
+        {
+          "id": "MS02_O1",
+          "type": "navigate",
+          "description": "Reach the rooftop station using the stairwell, adjoining building or exterior access route.",
+          "required": true
+        },
+        {
+          "id": "MS02_O2",
+          "type": "conversation",
+          "description": "Speak with Kito and Mara to understand the shelter's immediate needs.",
+          "required": true
+        },
+        {
+          "id": "MS02_O3",
+          "type": "supply_or_repair",
+          "description": "Find a power component, reinforce an access point or negotiate a local supply contribution.",
+          "required": true
+        },
+        {
+          "id": "MS02_O4",
+          "type": "decision",
+          "description": "Choose whether the station prioritizes shelter capacity, radio reach or defensive security.",
+          "required": true
+        }
+      ],
+      "choices": [
+        {
+          "id": "prioritize_shelter",
+          "label": "Prioritize shelter capacity",
+          "effects": [
+            {
+              "target": "safehouses.roofline.capacity",
+              "operation": "increase",
+              "value": 1
+            },
+            {
+              "target": "relationships.mara_dube.respect",
+              "operation": "increase",
+              "value": 1
+            }
+          ]
+        },
+        {
+          "id": "prioritize_radio",
+          "label": "Prioritize radio reach",
+          "effects": [
+            {
+              "target": "safehouses.roofline.radio_range",
+              "operation": "increase",
+              "value": 1
+            },
+            {
+              "target": "story_flags.radio_station_secured",
+              "operation": "set",
+              "value": true
+            }
+          ]
+        },
+        {
+          "id": "prioritize_defences",
+          "label": "Prioritize defences",
+          "effects": [
+            {
+              "target": "safehouses.roofline.defence",
+              "operation": "increase",
+              "value": 1
+            },
+            {
+              "target": "relationships.kito_rami.trust",
+              "operation": "increase",
+              "value": 1
+            }
+          ]
+        }
+      ],
+      "completion": {
+        "set_flags": [
+          "radio_station_secured"
+        ],
+        "unlock_missions": [
+          "MS03_MARKET_WITHOUT_DOORS",
+          "SM01_MISSING_COURIER"
+        ],
+        "world_changes": [
+          {
+            "target": "districts.kijani_ward.survivor_population_band",
+            "operation": "set",
+            "value": "shelter_established"
+          }
+        ]
+      },
+      "failure_policy": "The station can be secured through a slower alternate route if the player loses a resource during the mission.",
+      "rewards": [
+        "roofline_safehouse_access",
+        "radio_receiver"
+      ],
+      "save_checkpoint": true
+    },
+    {
+      "id": "MS03_MARKET_WITHOUT_DOORS",
+      "title": "Market Without Doors",
+      "act": 2,
+      "district": "Old Port",
+      "recommended_level": 2,
+      "mission_type": "main_story",
+      "summary": "A group of civilians is trapped inside Old Port Market. Food is running low and the group is divided over whether to evacuate.",
+      "start_conditions": {
+        "all": [
+          "radio_station_secured"
+        ],
+        "any": [],
+        "none": []
+      },
+      "objectives": [
+        {
+          "id": "MS03_O1",
+          "type": "investigate",
+          "description": "Locate the market group and identify safe entrances and exits.",
+          "required": true
+        },
+        {
+          "id": "MS03_O2",
+          "type": "conversation",
+          "description": "Hear the positions of the market representative, a frightened family and a volunteer medic.",
+          "required": true
+        },
+        {
+          "id": "MS03_O3",
+          "type": "optional_supply",
+          "description": "Find food crates or a safe route marker to improve the evacuation plan.",
+          "required": false
+        },
+        {
+          "id": "MS03_O4",
+          "type": "decision",
+          "description": "Choose an evacuation, defended holdout or negotiated split-group plan.",
+          "required": true
+        }
+      ],
+      "choices": [
+        {
+          "id": "evacuate_market",
+          "label": "Lead an evacuation",
+          "effects": [
+            {
+              "target": "districts.old_port.survivor_population_band",
+              "operation": "set",
+              "value": "partially_evacuated"
+            },
+            {
+              "target": "relationships.mara_dube.trust",
+              "operation": "increase",
+              "value": 1
+            }
+          ]
+        },
+        {
+          "id": "defend_market",
+          "label": "Help the group hold the market",
+          "effects": [
+            {
+              "target": "districts.old_port.threat_level",
+              "operation": "decrease",
+              "value": 1
+            },
+            {
+              "target": "districts.old_port.food_supply",
+              "operation": "decrease",
+              "value": 1
+            }
+          ]
+        },
+        {
+          "id": "split_group",
+          "label": "Negotiate a split evacuation",
+          "effects": [
+            {
+              "target": "districts.old_port.survivor_population_band",
+              "operation": "set",
+              "value": "split"
+            },
+            {
+              "target": "factions.beacon_mutual_aid.standing",
+              "operation": "increase",
+              "value": 1
+            }
+          ]
+        }
+      ],
+      "completion": {
+        "set_flags": [
+          "market_crisis_resolved"
+        ],
+        "unlock_missions": [
+          "MS04_WATER_DOESNT_WAIT"
+        ],
+        "world_changes": [
+          {
+            "target": "districts.old_port.access_routes",
+            "operation": "update",
+            "value": [
+              "market_gate_route_known"
+            ]
+          }
+        ]
+      },
+      "failure_policy": "A failed rescue changes who remains in Old Port, but does not block the main storyline.",
+      "rewards": [
+        "market_contact_network",
+        "salvage_parts"
+      ],
+      "save_checkpoint": true
+    },
+    {
+      "id": "MS04_WATER_DOESNT_WAIT",
+      "title": "Water Doesn't Wait",
+      "act": 2,
+      "district": "Quarry Belt",
+      "recommended_level": 3,
+      "mission_type": "main_story",
+      "summary": "Floodwater threatens a utility route. Juma can help, but the pump station needs parts and the player must decide which district receives protection first.",
+      "start_conditions": {
+        "all": [
+          "market_crisis_resolved"
+        ],
+        "any": [],
+        "none": []
+      },
+      "objectives": [
+        {
+          "id": "MS04_O1",
+          "type": "meet_npc",
+          "description": "Meet Juma at the freight-yard workshop or contact him by radio if the player has his frequency.",
+          "required": true
+        },
+        {
+          "id": "MS04_O2",
+          "type": "scavenge",
+          "description": "Collect a pressure valve, insulated cable and a portable power component.",
+          "required": true
+        },
+        {
+          "id": "MS04_O3",
+          "type": "repair",
+          "description": "Restore Pump Station 4 through the control room or a manual maintenance channel.",
+          "required": true
+        },
+        {
+          "id": "MS04_O4",
+          "type": "decision",
+          "description": "Set the first protected water route: Kijani Ward or the outer harbour access.",
+          "required": true
+        }
+      ],
+      "choices": [
+        {
+          "id": "protect_kijani",
+          "label": "Protect Kijani Ward first",
+          "effects": [
+            {
+              "target": "districts.kijani_ward.water_state",
+              "operation": "set",
+              "value": "stable"
+            },
+            {
+              "target": "districts.mangrove_reach.access_routes",
+              "operation": "set",
+              "value": "flood_sensitive"
+            }
+          ]
+        },
+        {
+          "id": "protect_harbour",
+          "label": "Protect the outer harbour route first",
+          "effects": [
+            {
+              "target": "districts.mangrove_reach.access_routes",
+              "operation": "set",
+              "value": "boat_route_open"
+            },
+            {
+              "target": "districts.kijani_ward.water_state",
+              "operation": "set",
+              "value": "limited"
+            }
+          ]
+        }
+      ],
+      "completion": {
+        "set_flags": [
+          "pump_station_repaired"
+        ],
+        "unlock_missions": [
+          "MS05_WARD_SIX"
+        ],
+        "world_changes": [
+          {
+            "target": "districts.quarry_belt.power_state",
+            "operation": "set",
+            "value": "partial"
+          }
+        ]
+      },
+      "failure_policy": "If parts are unavailable, Juma offers a temporary bypass with reduced reliability; the player can return to upgrade it.",
+      "rewards": [
+        "pump_station_access",
+        "juma_contact",
+        "mechanical_parts"
+      ],
+      "save_checkpoint": true
+    },
+    {
+      "id": "MS05_WARD_SIX",
+      "title": "Ward Six",
+      "act": 3,
+      "district": "Tideglass Enclave",
+      "recommended_level": 4,
+      "mission_type": "main_story",
+      "summary": "Imani finds Sanaa inside the Tideglass complex and learns that the public explanation of the outbreak is incomplete.",
+      "start_conditions": {
+        "all": [
+          "pump_station_repaired"
+        ],
+        "any": [],
+        "none": []
+      },
+      "objectives": [
+        {
+          "id": "MS05_O1",
+          "type": "infiltrate",
+          "description": "Enter Tideglass through the public annex, service tunnel or loading access.",
+          "required": true
+        },
+        {
+          "id": "MS05_O2",
+          "type": "find_npc",
+          "description": "Locate Dr. Sanaa Kori and establish whether she is willing to cooperate.",
+          "required": true
+        },
+        {
+          "id": "MS05_O3",
+          "type": "investigate",
+          "description": "Recover the first research record set and compare it with the municipal incident timeline.",
+          "required": true
+        },
+        {
+          "id": "MS05_O4",
+          "type": "choice",
+          "description": "Decide whether Sanaa joins the group immediately, provides remote support or remains at Tideglass under agreed conditions.",
+          "required": true
+        }
+      ],
+      "choices": [
+        {
+          "id": "recruit_sanaa",
+          "label": "Invite Sanaa to join",
+          "effects": [
+            {
+              "target": "story_flags.sanaa_recruited",
+              "operation": "set",
+              "value": true
+            },
+            {
+              "target": "relationships.sanaa_kori.trust",
+              "operation": "increase",
+              "value": 1
+            }
+          ]
+        },
+        {
+          "id": "remote_cooperation",
+          "label": "Agree to remote cooperation",
+          "effects": [
+            {
+              "target": "relationships.sanaa_kori.trust",
+              "operation": "increase",
+              "value": 1
+            },
+            {
+              "target": "tideglass.support_mode",
+              "operation": "set",
+              "value": "remote"
+            }
+          ]
+        },
+        {
+          "id": "leave_sanaa",
+          "label": "Leave without making a commitment",
+          "effects": [
+            {
+              "target": "relationships.sanaa_kori.trust",
+              "operation": "decrease",
+              "value": 1
+            },
+            {
+              "target": "tideglass.support_mode",
+              "operation": "set",
+              "value": "uncommitted"
+            }
+          ]
+        }
+      ],
+      "completion": {
+        "set_flags": [
+          "tideglass_record_found"
+        ],
+        "unlock_missions": [
+          "MS06_QUIET_CROSSING"
+        ],
+        "world_changes": [
+          {
+            "target": "tideglass.evidence_lead",
+            "operation": "set",
+            "value": "incident_timeline"
+          }
+        ]
+      },
+      "failure_policy": "If Sanaa is not recruited, a secured terminal or field recording provides the minimum evidence needed to continue.",
+      "rewards": [
+        "research_record_set_alpha",
+        "tideglass_access_card",
+        "medical_supplies"
+      ],
+      "save_checkpoint": true
+    },
+    {
+      "id": "MS06_QUIET_CROSSING",
+      "title": "Quiet Crossing",
+      "act": 3,
+      "district": "Old Port / Mangrove Reach",
+      "recommended_level": 4,
+      "mission_type": "main_story",
+      "summary": "The coastal route may provide an alternative to the blocked road network, but the docks are divided over who may use the boats.",
+      "start_conditions": {
+        "all": [
+          "pump_station_repaired"
+        ],
+        "any": [
+          "sanaa_recruited",
+          "tideglass_record_found"
+        ],
+        "none": []
+      },
+      "objectives": [
+        {
+          "id": "MS06_O1",
+          "type": "navigate",
+          "description": "Reach the cooperative docks by the harbour road or tidal footpath.",
+          "required": true
+        },
+        {
+          "id": "MS06_O2",
+          "type": "negotiate_or_trade",
+          "description": "Learn what the Dockhands Cooperative needs before allowing a crossing.",
+          "required": true
+        },
+        {
+          "id": "MS06_O3",
+          "type": "repair_or_secure",
+          "description": "Make one vessel operational or secure an alternate passage through the mangroves.",
+          "required": true
+        },
+        {
+          "id": "MS06_O4",
+          "type": "decision",
+          "description": "Choose whether the route is reserved for the local crew, shared by agreement or opened to all verified survivors.",
+          "required": true
+        }
+      ],
+      "choices": [
+        {
+          "id": "crew_only",
+          "label": "Keep the route crew-only",
+          "effects": [
+            {
+              "target": "factions.dockhands_cooperative.standing",
+              "operation": "increase",
+              "value": 2
+            },
+            {
+              "target": "districts.mangrove_reach.access_routes",
+              "operation": "set",
+              "value": "restricted_boat_route"
+            }
+          ]
+        },
+        {
+          "id": "shared_route",
+          "label": "Share the route by agreement",
+          "effects": [
+            {
+              "target": "factions.beacon_mutual_aid.standing",
+              "operation": "increase",
+              "value": 1
+            },
+            {
+              "target": "districts.mangrove_reach.access_routes",
+              "operation": "set",
+              "value": "shared_boat_route"
+            }
+          ]
+        },
+        {
+          "id": "open_route",
+          "label": "Open the route to verified survivors",
+          "effects": [
+            {
+              "target": "districts.mangrove_reach.access_routes",
+              "operation": "set",
+              "value": "public_boat_route"
+            },
+            {
+              "target": "districts.mangrove_reach.threat_level",
+              "operation": "increase",
+              "value": 1
+            }
+          ]
+        }
+      ],
+      "completion": {
+        "set_flags": [
+          "coastal_route_opened"
+        ],
+        "unlock_missions": [
+          "MS07_FALSE_ALL_CLEAR"
+        ],
+        "world_changes": [
+          {
+            "target": "districts.mangrove_reach.power_state",
+            "operation": "set",
+            "value": "independent"
+          }
+        ]
+      },
+      "failure_policy": "If the boat cannot be repaired, the player can secure a foot passage; it takes longer and is affected by tide and weather.",
+      "rewards": [
+        "coastal_route_knowledge",
+        "dockhands_contact"
+      ],
+      "save_checkpoint": true
+    },
+    {
+      "id": "MS07_FALSE_ALL_CLEAR",
+      "title": "The False All-Clear",
+      "act": 4,
+      "district": "Glass Quarter / CCA Emergency Annex",
+      "recommended_level": 5,
+      "mission_type": "main_story",
+      "summary": "Imani discovers that competing emergency instructions are not merely a damaged system. Elias has been trying to centralize control over the surviving network.",
+      "start_conditions": {
+        "all": [
+          "coastal_route_opened"
+        ],
+        "any": [
+          "market_crisis_resolved"
+        ],
+        "none": []
+      },
+      "objectives": [
+        {
+          "id": "MS07_O1",
+          "type": "infiltrate_or_enter",
+          "description": "Enter the emergency annex through a public reception route, service entrance or negotiated access.",
+          "required": true
+        },
+        {
+          "id": "MS07_O2",
+          "type": "collect_evidence",
+          "description": "Recover the CCA broadcast schedule and an authorization record.",
+          "required": true
+        },
+        {
+          "id": "MS07_O3",
+          "type": "conversation",
+          "description": "Confront Elias and hear his rationale for centralized command.",
+          "required": true
+        },
+        {
+          "id": "MS07_O4",
+          "type": "commitment",
+          "description": "Choose whether to negotiate with the CCA, oppose it publicly or delay a commitment while gathering support.",
+          "required": true
+        }
+      ],
+      "choices": [
+        {
+          "id": "negotiate_cca",
+          "label": "Negotiate safeguards with Elias",
+          "effects": [
+            {
+              "target": "relationships.elias_rane.trust",
+              "operation": "increase",
+              "value": 1
+            },
+            {
+              "target": "factions.civic_continuity_authority.standing",
+              "operation": "increase",
+              "value": 1
+            },
+            {
+              "target": "player.commitment",
+              "operation": "set",
+              "value": "conditional_centralization"
+            }
+          ]
+        },
+        {
+          "id": "oppose_cca",
+          "label": "Challenge the CCA publicly",
+          "effects": [
+            {
+              "target": "relationships.elias_rane.respect",
+              "operation": "decrease",
+              "value": 1
+            },
+            {
+              "target": "factions.beacon_mutual_aid.standing",
+              "operation": "increase",
+              "value": 1
+            },
+            {
+              "target": "player.commitment",
+              "operation": "set",
+              "value": "distributed_control"
+            }
+          ]
+        },
+        {
+          "id": "delay_commitment",
+          "label": "Delay and gather district support",
+          "effects": [
+            {
+              "target": "player.commitment",
+              "operation": "set",
+              "value": "undecided"
+            },
+            {
+              "target": "story_flags.cca_plan_discovered",
+              "operation": "set",
+              "value": true
+            }
+          ]
+        }
+      ],
+      "completion": {
+        "set_flags": [
+          "cca_plan_discovered"
+        ],
+        "unlock_missions": [
+          "MS08_THREE_FREQUENCIES"
+        ],
+        "world_changes": [
+          {
+            "target": "districts.glass_quarter.faction_influence",
+            "operation": "update",
+            "value": "contested"
+          }
+        ]
+      },
+      "failure_policy": "Evidence can be recovered through a secondary terminal or an ally's testimony if the annex approach fails.",
+      "rewards": [
+        "cca_broadcast_schedule",
+        "authorization_record",
+        "beacon_ridge_route_lead"
+      ],
+      "save_checkpoint": true
+    },
+    {
+      "id": "MS08_THREE_FREQUENCIES",
+      "title": "Three Frequencies",
+      "act": 4,
+      "district": "Beacon Ridge",
+      "recommended_level": 6,
+      "mission_type": "main_story_finale",
+      "summary": "At the relay tower, Imani must choose how the emergency network will serve the remaining population.",
+      "start_conditions": {
+        "all": [
+          "cca_plan_discovered"
+        ],
+        "any": [],
+        "none": []
+      },
+      "objectives": [
+        {
+          "id": "MS08_O1",
+          "type": "reach_location",
+          "description": "Reach Beacon Ridge through the main road, service road or an unlocked alternate route.",
+          "required": true
+        },
+        {
+          "id": "MS08_O2",
+          "type": "prepare_defence_or_diplomacy",
+          "description": "Secure the relay room with allies, supplies or a negotiated handover.",
+          "required": true
+        },
+        {
+          "id": "MS08_O3",
+          "type": "restore_network",
+          "description": "Bring the transmitter online and select the available network configuration.",
+          "required": true
+        },
+        {
+          "id": "MS08_O4",
+          "type": "final_choice",
+          "description": "Choose One Voice, Many Voices or Dead Air. The available safeguards and epilogue details depend on prior world state.",
+          "required": true
+        }
+      ],
+      "choices": [
+        {
+          "id": "one_voice",
+          "label": "One Voice — restore centralized command",
+          "conditions": {
+            "all": [],
+            "any": [
+              "cca_plan_discovered"
+            ]
+          },
+          "effects": [
+            {
+              "target": "ending",
+              "operation": "set",
+              "value": "one_voice"
+            },
+            {
+              "target": "districts.beacon_ridge.power_state",
+              "operation": "set",
+              "value": "centralized"
+            }
+          ]
+        },
+        {
+          "id": "many_voices",
+          "label": "Many Voices — establish distributed coordination",
+          "conditions": {
+            "all": [],
+            "any": [
+              "radio_station_secured",
+              "market_crisis_resolved"
+            ]
+          },
+          "effects": [
+            {
+              "target": "ending",
+              "operation": "set",
+              "value": "many_voices"
+            },
+            {
+              "target": "districts.beacon_ridge.power_state",
+              "operation": "set",
+              "value": "distributed"
+            }
+          ]
+        },
+        {
+          "id": "dead_air",
+          "label": "Dead Air — disable the network",
+          "conditions": {
+            "all": [],
+            "any": [
+              "cca_plan_discovered"
+            ]
+          },
+          "effects": [
+            {
+              "target": "ending",
+              "operation": "set",
+              "value": "dead_air"
+            },
+            {
+              "target": "districts.beacon_ridge.power_state",
+              "operation": "set",
+              "value": "offline"
+            }
+          ]
+        }
+      ],
+      "completion": {
+        "set_flags": [
+          "final_broadcast_choice_made"
+        ],
+        "unlock_missions": [],
+        "world_changes": [
+          {
+            "target": "world.epilogue_state",
+            "operation": "derive_from",
+            "value": "ending_and_major_world_flags"
+          }
+        ]
+      },
+      "failure_policy": "The finale can be retried from the Beacon Ridge checkpoint. A failed approach changes resources and ally availability, not access to the ending.",
+      "rewards": [
+        "story_completion",
+        "ending_epilogue",
+        "postgame_exploration_if_enabled"
+      ],
+      "save_checkpoint": true
+    }
+  ],
+  "side_missions": [
+    {
+      "id": "SM01_MISSING_COURIER",
+      "title": "The Last Delivery",
+      "district": "Old Port / Glass Quarter",
+      "giver": "Kito Rami",
+      "start_conditions": {
+        "all": [
+          "radio_station_secured"
+        ],
+        "any": [],
+        "none": []
+      },
+      "summary": "Kito asks Imani to trace the route of his missing delivery partner.",
+      "objectives": [
+        "Find the courier's damaged delivery bike.",
+        "Follow three route clues without assuming the courier is alive.",
+        "Choose whether to bring the recovered package, its contents or the discovery itself back to Kito."
+      ],
+      "outcomes": [
+        "Kito gains closure and shares a shortcut map.",
+        "Kito may become angry if the package is prioritized over the missing person's belongings.",
+        "A recovered medical item can improve the Kijani clinic if donated."
+      ],
+      "persistent_effects": [
+        "kito_relationship_changed",
+        "old_port_shortcut_known"
+      ],
+      "repeatable": false
+    },
+    {
+      "id": "SM02_CLINIC_AFTER_HOURS",
+      "title": "Clinic After Hours",
+      "district": "Kijani Ward",
+      "giver": "Nurse Asha (supporting NPC)",
+      "start_conditions": {
+        "all": [
+          "radio_station_secured"
+        ],
+        "any": [],
+        "none": []
+      },
+      "summary": "A clinic team has power for only a short window and must decide which patients receive limited treatment supplies.",
+      "objectives": [
+        "Find the clinic's power connector.",
+        "Recover medical supplies from a nearby storage room.",
+        "Help the staff establish a triage and storage plan."
+      ],
+      "outcomes": [
+        "Clinic service becomes available at the Kijani safehouse.",
+        "The clinic may retain supplies for local residents or share a smaller stock with other districts."
+      ],
+      "persistent_effects": [
+        "kijani_clinic_service_state",
+        "mara_relationship_changed"
+      ],
+      "repeatable": false
+    },
+    {
+      "id": "SM03_WATER_KIOSK",
+      "title": "A Queue in the Rain",
+      "district": "Kijani Ward",
+      "giver": "Water kiosk volunteers",
+      "start_conditions": {
+        "all": [
+          "radio_station_secured"
+        ],
+        "any": [],
+        "none": []
+      },
+      "summary": "A broken valve and a rumour about contaminated water cause a tense queue to form.",
+      "objectives": [
+        "Inspect the kiosk valve.",
+        "Trace the rumour to its source.",
+        "Repair the valve or organize a temporary distribution point."
+      ],
+      "outcomes": [
+        "Water access improves if the valve is repaired.",
+        "Trust falls if the player spreads unverified information.",
+        "A temporary distribution plan can work but consumes extra supplies."
+      ],
+      "persistent_effects": [
+        "kijani_water_access_changed",
+        "local_trust_changed"
+      ],
+      "repeatable": false
+    },
+    {
+      "id": "SM04_POWER_ON_THE_21ST",
+      "title": "Power on the Twenty-First",
+      "district": "Glass Quarter",
+      "giver": "Building caretaker Nuru",
+      "start_conditions": {
+        "all": [
+          "relay_site_inspected"
+        ],
+        "any": [],
+        "none": []
+      },
+      "summary": "A residential block's backup generator is failing, leaving several residents cut off from the stairwell lights and lift controls.",
+      "objectives": [
+        "Find the generator room.",
+        "Recover a belt and fuse.",
+        "Choose whether to restore the lift, common lights or radio charging point first."
+      ],
+      "outcomes": [
+        "The selected service becomes available; other services require later parts.",
+        "A safe traversal shortcut is unlocked if lift controls are restored."
+      ],
+      "persistent_effects": [
+        "glass_quarter_building_service_state"
+      ],
+      "repeatable": false
+    },
+    {
+      "id": "SM05_THE_ARCHIVE_RUN",
+      "title": "The Archive Run",
+      "district": "Tideglass Enclave",
+      "giver": "Dr. Sanaa Kori or a Tideglass technician",
+      "start_conditions": {
+        "all": [
+          "sanaa_recruited"
+        ],
+        "any": [
+          "tideglass_record_found"
+        ],
+        "none": []
+      },
+      "summary": "A technician believes a second record set can clarify the order of events but warns that it may contain private patient information.",
+      "objectives": [
+        "Reach the cold archive.",
+        "Recover the incident index.",
+        "Choose whether sensitive patient records are copied, sealed or destroyed."
+      ],
+      "outcomes": [
+        "The evidence may strengthen public trust or damage it depending on how privacy is handled.",
+        "Sanaa's trust and one ending epilogue detail may change."
+      ],
+      "persistent_effects": [
+        "patient_privacy_decision",
+        "sanaa_trust_changed"
+      ],
+      "repeatable": false
+    },
+    {
+      "id": "SM06_TIDE_LINE",
+      "title": "Tide Line",
+      "district": "Mangrove Reach",
+      "giver": "Juma Kade",
+      "start_conditions": {
+        "all": [
+          "coastal_route_opened"
+        ],
+        "any": [],
+        "none": []
+      },
+      "summary": "A damaged mooring line has left a small boat stranded as the tide changes.",
+      "objectives": [
+        "Locate the stranded boat.",
+        "Recover rope and a spare fitting.",
+        "Decide whether to return the boat to its owner or allocate it to a shared rescue route."
+      ],
+      "outcomes": [
+        "Boat access improves for one group.",
+        "Juma's trust changes according to the decision."
+      ],
+      "persistent_effects": [
+        "mangrove_boat_access",
+        "juma_relationship_changed"
+      ],
+      "repeatable": false
+    },
+    {
+      "id": "SM07_THE_ROOF_GARDEN",
+      "title": "Seeds Above the Street",
+      "district": "Kijani Ward",
+      "giver": "Mara Dube",
+      "start_conditions": {
+        "all": [
+          "radio_station_secured"
+        ],
+        "any": [],
+        "none": []
+      },
+      "summary": "A rooftop garden could provide a small, steady food source, but it needs water containers and soil from a nearby courtyard.",
+      "objectives": [
+        "Find planting containers.",
+        "Recover viable seed packets.",
+        "Choose who maintains the garden and how its harvest is shared."
+      ],
+      "outcomes": [
+        "The safehouse receives a modest long-term food benefit.",
+        "A fair sharing plan improves community trust."
+      ],
+      "persistent_effects": [
+        "roof_garden_active",
+        "community_food_policy"
+      ],
+      "repeatable": false
+    },
+    {
+      "id": "SM08_A_FREQUENCY_OF_OUR_OWN",
+      "title": "A Frequency of Our Own",
+      "district": "Beacon Ridge approach / Kijani Ward",
+      "giver": "A radio volunteer",
+      "start_conditions": {
+        "all": [
+          "radio_station_secured"
+        ],
+        "any": [],
+        "none": []
+      },
+      "summary": "A local volunteer proposes a low-power neighbourhood radio loop independent of the main relay.",
+      "objectives": [
+        "Find a low-power transmitter.",
+        "Connect two rooftop antennas.",
+        "Choose whether the frequency is open, moderated or reserved for emergency traffic."
+      ],
+      "outcomes": [
+        "Can provide a practical foundation for the Many Voices ending.",
+        "An open frequency increases information flow but can also spread misinformation."
+      ],
+      "persistent_effects": [
+        "local_radio_loop_state",
+        "many_voices_support_changed"
+      ],
+      "repeatable": false
+    }
+  ],
+  "dynamic_events": [
+    {
+      "id": "EV01_ROOFTOP_DISTRESS",
+      "title": "The Rooftop Distress Signal",
+      "event_class": "dynamic_encounter",
+      "district_pool": [
+        "Old Port",
+        "Kijani Ward",
+        "Glass Quarter"
+      ],
+      "trigger": {
+        "distance_m": 120,
+        "time_window": [
+          "18:00",
+          "05:00"
+        ],
+        "weather_any": [
+          "clear",
+          "rain"
+        ],
+        "base_weight": 35
+      },
+      "eligibility": {
+        "cooldown_minutes": 90,
+        "max_per_save": 2,
+        "requires_flags": [],
+        "excludes_flags": [
+          "EV01_ROOFTOP_DISTRESS_completed"
+        ]
+      },
+      "player_signals": [
+        "weak_radio_ping",
+        "flashlight_from_roof",
+        "distant_shout"
+      ],
+      "variations": [
+        "genuine_survivor_needs_help",
+        "survivor_has_attracted_infected",
+        "signal_is_a_desperate_supply_lure"
+      ],
+      "player_responses": [
+        "investigate",
+        "respond_by_radio",
+        "ignore"
+      ],
+      "outcomes": [
+        "rescued_survivor_may_join_safehouse",
+        "local_threat_increases_if_noise_escalates",
+        "event_expires_and_world_state_resolves"
+      ],
+      "persistence": "Save event outcome and prevent immediate repetition."
+    },
+    {
+      "id": "EV02_BROKEN_DOWN_VAN",
+      "title": "A Van on the Shoulder",
+      "event_class": "dynamic_encounter",
+      "district_pool": [
+        "Glass Quarter",
+        "Quarry Belt",
+        "Old Port"
+      ],
+      "trigger": {
+        "distance_m": 100,
+        "time_window": [
+          "06:00",
+          "22:00"
+        ],
+        "weather_any": [
+          "clear",
+          "cloudy",
+          "rain"
+        ],
+        "base_weight": 25
+      },
+      "eligibility": {
+        "cooldown_minutes": 120,
+        "max_per_save": 3,
+        "requires_flags": [],
+        "excludes_flags": []
+      },
+      "player_signals": [
+        "hazard_lights",
+        "raised_bonnet",
+        "waving_survivor"
+      ],
+      "variations": [
+        "honest_driver_needs_part",
+        "vehicle_is_abandoned_with_useful_cargo",
+        "argument_between_two_survivors"
+      ],
+      "player_responses": [
+        "repair",
+        "trade",
+        "search_and_leave",
+        "avoid"
+      ],
+      "outcomes": [
+        "vehicle_or_part_reward",
+        "new_contact",
+        "minor_faction_standing_change"
+      ],
+      "persistence": "Vehicle condition and NPC disposition persist."
+    },
+    {
+      "id": "EV03_MARKET_ARGUMENT",
+      "title": "The Price of a Tin",
+      "event_class": "dynamic_encounter",
+      "district_pool": [
+        "Old Port",
+        "Kijani Ward"
+      ],
+      "trigger": {
+        "distance_m": 80,
+        "time_window": [
+          "07:00",
+          "19:00"
+        ],
+        "weather_any": [
+          "clear",
+          "cloudy",
+          "rain"
+        ],
+        "base_weight": 30
+      },
+      "eligibility": {
+        "cooldown_minutes": 75,
+        "max_per_save": 4,
+        "requires_flags": [],
+        "excludes_flags": []
+      },
+      "player_signals": [
+        "raised_voices",
+        "small_crowd",
+        "dropped_supplies"
+      ],
+      "variations": [
+        "ration_dispute",
+        "accusation_of_theft",
+        "medicine_sharing_argument"
+      ],
+      "player_responses": [
+        "mediate",
+        "offer_resource",
+        "support_one_side",
+        "leave"
+      ],
+      "outcomes": [
+        "relationship_or_reputation_change",
+        "small_supply_change",
+        "new_local_rumour"
+      ],
+      "persistence": "Record the involved NPCs and whether the dispute was settled."
+    },
+    {
+      "id": "EV04_NOISE_MIGRATION",
+      "title": "Sound Carries",
+      "event_class": "emergent_simulation",
+      "district_pool": [
+        "all"
+      ],
+      "trigger": {
+        "noise_threshold": 0.75,
+        "time_window": [
+          "00:00",
+          "23:59"
+        ],
+        "weather_any": [
+          "all"
+        ],
+        "base_weight": 100
+      },
+      "eligibility": {
+        "cooldown_minutes": 15,
+        "max_per_save": 0,
+        "requires_flags": [],
+        "excludes_flags": []
+      },
+      "player_signals": [
+        "distant_calls",
+        "movement_in_adjacent_streets",
+        "audio_direction_cue"
+      ],
+      "variations": [
+        "small_group_reorients",
+        "caller_attracts_nearby_infected",
+        "large_cluster_blocks_a_route"
+      ],
+      "player_responses": [
+        "hide",
+        "divert",
+        "fight",
+        "take_alternate_route"
+      ],
+      "outcomes": [
+        "local_infected_density_changes",
+        "route_temporarily_blocked_or_cleared"
+      ],
+      "persistence": "Update local district threat and cluster location; do not simulate every infected globally."
+    },
+    {
+      "id": "EV05_GENERATOR_FAILURE",
+      "title": "The Lights Go Out",
+      "event_class": "emergent_simulation",
+      "district_pool": [
+        "safehouse_districts"
+      ],
+      "trigger": {
+        "safehouse_power_condition": "unstable_or_low_fuel",
+        "time_window": [
+          "00:00",
+          "23:59"
+        ],
+        "weather_any": [
+          "all"
+        ],
+        "base_weight": 40
+      },
+      "eligibility": {
+        "cooldown_minutes": 180,
+        "max_per_save": 0,
+        "requires_flags": [
+          "radio_station_secured"
+        ],
+        "excludes_flags": []
+      },
+      "player_signals": [
+        "flickering_lights",
+        "generator_cough",
+        "NPC_comment"
+      ],
+      "variations": [
+        "fuel_empty",
+        "belt_failure",
+        "water_damage"
+      ],
+      "player_responses": [
+        "repair_now",
+        "use_spare_part",
+        "temporarily_reduce_power",
+        "delegate_to_NPC"
+      ],
+      "outcomes": [
+        "safehouse_service_availability_changes",
+        "noise_or_threat_may_increase"
+      ],
+      "persistence": "Store generator condition and delegated NPC task."
+    },
+    {
+      "id": "EV06_STORM_SURGE",
+      "title": "The Waterline Moves",
+      "event_class": "world_weather_event",
+      "district_pool": [
+        "Old Port",
+        "Mangrove Reach",
+        "Quarry Belt"
+      ],
+      "trigger": {
+        "weather_transition": "storm_surge",
+        "time_window": [
+          "00:00",
+          "23:59"
+        ],
+        "weather_any": [
+          "storm"
+        ],
+        "base_weight": 100
+      },
+      "eligibility": {
+        "cooldown_minutes": 240,
+        "max_per_save": 0,
+        "requires_flags": [],
+        "excludes_flags": []
+      },
+      "player_signals": [
+        "wind_change",
+        "rising_water_mark",
+        "radio_warning"
+      ],
+      "variations": [
+        "low_path_flooded",
+        "loose_cargo_blocks_route",
+        "small_boat_breaks_mooring"
+      ],
+      "player_responses": [
+        "use_high_route",
+        "secure_boat",
+        "help_nearby_residents",
+        "wait_out_storm"
+      ],
+      "outcomes": [
+        "route_access_changes",
+        "salvage_items_move_or_become_unavailable",
+        "optional_rescue_opportunity"
+      ],
+      "persistence": "Persist flooded route state for the storm duration and recovery period."
+    },
+    {
+      "id": "EV07_ROVER_TRADE",
+      "title": "Passing Through",
+      "event_class": "dynamic_encounter",
+      "district_pool": [
+        "Quarry Belt",
+        "Glass Quarter",
+        "Mangrove Reach"
+      ],
+      "trigger": {
+        "distance_m": 140,
+        "time_window": [
+          "08:00",
+          "20:00"
+        ],
+        "weather_any": [
+          "clear",
+          "cloudy"
+        ],
+        "base_weight": 20
+      },
+      "eligibility": {
+        "cooldown_minutes": 180,
+        "max_per_save": 3,
+        "requires_flags": [],
+        "excludes_flags": []
+      },
+      "player_signals": [
+        "camp_smoke",
+        "two_way_radio",
+        "marked_trading_spot"
+      ],
+      "variations": [
+        "fair_trader",
+        "information_broker",
+        "desperate_group_with_one_valuable_part"
+      ],
+      "player_responses": [
+        "trade",
+        "share_information",
+        "ask_for_route",
+        "decline"
+      ],
+      "outcomes": [
+        "inventory_change",
+        "route_information",
+        "road_rovers_standing_change"
+      ],
+      "persistence": "Store trader inventory seed and disposition for the save."
+    },
+    {
+      "id": "EV08_MISSING_CHILD_CLUE",
+      "title": "Chalk Marks",
+      "event_class": "dynamic_encounter",
+      "district_pool": [
+        "Kijani Ward",
+        "Old Port"
+      ],
+      "trigger": {
+        "distance_m": 90,
+        "time_window": [
+          "06:00",
+          "18:00"
+        ],
+        "weather_any": [
+          "all"
+        ],
+        "base_weight": 12
+      },
+      "eligibility": {
+        "cooldown_minutes": 300,
+        "max_per_save": 1,
+        "requires_flags": [],
+        "excludes_flags": []
+      },
+      "player_signals": [
+        "chalk_arrow",
+        "small_shoe",
+        "distressed_adult"
+      ],
+      "variations": [
+        "child_is_sheltered_nearby",
+        "clue_leads_to_a_family_group",
+        "marks_are_old_and_the_searcher_needs_truth"
+      ],
+      "player_responses": [
+        "follow_clues",
+        "ask_neighbours",
+        "share_radio_alert",
+        "decline"
+      ],
+      "outcomes": [
+        "rescue_or_closure",
+        "new_safehouse_resident_if_rescued",
+        "trust_change"
+      ],
+      "persistence": "Do not respawn after a definitive outcome. Avoid implying an endless repeatable child-rescue loop."
+    },
+    {
+      "id": "EV09_ABANDONED_AMBULANCE",
+      "title": "Last Call on the Radio",
+      "event_class": "dynamic_encounter",
+      "district_pool": [
+        "Glass Quarter",
+        "Kijani Ward",
+        "Quarry Belt"
+      ],
+      "trigger": {
+        "distance_m": 110,
+        "time_window": [
+          "00:00",
+          "23:59"
+        ],
+        "weather_any": [
+          "all"
+        ],
+        "base_weight": 18
+      },
+      "eligibility": {
+        "cooldown_minutes": 240,
+        "max_per_save": 1,
+        "requires_flags": [],
+        "excludes_flags": []
+      },
+      "player_signals": [
+        "faint_ambulance_radio",
+        "vehicle_light",
+        "open_side_door"
+      ],
+      "variations": [
+        "useful_medical_supplies_remain",
+        "patient_note_changes_a_character_view",
+        "vehicle_battery_can_power_a_relay"
+      ],
+      "player_responses": [
+        "search_vehicle",
+        "tow_or_repair",
+        "leave_supplies_for_others",
+        "leave"
+      ],
+      "outcomes": [
+        "medical_supply_gain",
+        "evidence_or_character_context",
+        "vehicle_part_gain"
+      ],
+      "persistence": "Vehicle search state is permanent; preserve any note found in the journal."
+    },
+    {
+      "id": "EV10_SAFEHOUSE_VISITOR",
+      "title": "A Place for One More",
+      "event_class": "dynamic_encounter",
+      "district_pool": [
+        "safehouse_districts"
+      ],
+      "trigger": {
+        "safehouse_capacity_available": true,
+        "time_window": [
+          "07:00",
+          "21:00"
+        ],
+        "weather_any": [
+          "all"
+        ],
+        "base_weight": 22
+      },
+      "eligibility": {
+        "cooldown_minutes": 240,
+        "max_per_save": 4,
+        "requires_flags": [
+          "radio_station_secured"
+        ],
+        "excludes_flags": []
+      },
+      "player_signals": [
+        "gate_knock",
+        "radio_request",
+        "NPC_watcher_call"
+      ],
+      "variations": [
+        "useful_mechanic_seeking_shelter",
+        "family_with_limited_supplies",
+        "injured_scout_with_information"
+      ],
+      "player_responses": [
+        "admit",
+        "trade_then_decline",
+        "refer_to_another_shelter",
+        "decline"
+      ],
+      "outcomes": [
+        "new_NPC_task_or_service",
+        "resource_change",
+        "safehouse_population_change"
+      ],
+      "persistence": "Persist the visitor's identity, assigned bed and later task state."
+    },
+    {
+      "id": "EV11_DARK_WINDOW",
+      "title": "Movement Behind the Glass",
+      "event_class": "ambient_micro_event",
+      "district_pool": [
+        "Glass Quarter",
+        "Old Port"
+      ],
+      "trigger": {
+        "player_near_window": true,
+        "time_window": [
+          "19:00",
+          "05:00"
+        ],
+        "weather_any": [
+          "all"
+        ],
+        "base_weight": 28
+      },
+      "eligibility": {
+        "cooldown_minutes": 45,
+        "max_per_save": 0,
+        "requires_flags": [],
+        "excludes_flags": []
+      },
+      "player_signals": [
+        "silhouette",
+        "interior_movement",
+        "brief_light_change"
+      ],
+      "variations": [
+        "infected_repeating_a_habit",
+        "survivor_hiding",
+        "loose_object_moved_by_wind"
+      ],
+      "player_responses": [
+        "observe",
+        "investigate",
+        "mark_location",
+        "continue"
+      ],
+      "outcomes": [
+        "environmental_story_clue",
+        "small_optional_encounter",
+        "no_combat_resolution"
+      ],
+      "persistence": "Use sparingly and avoid making every shadow a threat."
+    },
+    {
+      "id": "EV12_ROADBLOCK_ARGUMENT",
+      "title": "The Road Is Not Yours",
+      "event_class": "dynamic_encounter",
+      "district_pool": [
+        "Quarry Belt",
+        "Glass Quarter",
+        "Old Port"
+      ],
+      "trigger": {
+        "distance_m": 130,
+        "time_window": [
+          "06:00",
+          "22:00"
+        ],
+        "weather_any": [
+          "all"
+        ],
+        "base_weight": 16
+      },
+      "eligibility": {
+        "cooldown_minutes": 180,
+        "max_per_save": 2,
+        "requires_flags": [],
+        "excludes_flags": []
+      },
+      "player_signals": [
+        "barricade",
+        "raised_voices",
+        "warning_sign"
+      ],
+      "variations": [
+        "community_protecting_a_block",
+        "CCA_checkpoint",
+        "survivors_clearing_debris"
+      ],
+      "player_responses": [
+        "negotiate",
+        "help_clear",
+        "take_alternate_route",
+        "force_entry"
+      ],
+      "outcomes": [
+        "route_open_or_closed",
+        "faction_standing_change",
+        "local_threat_change"
+      ],
+      "persistence": "Roadblock ownership and condition persist at district level."
+    }
+  ],
+  "ending_rules": {
+    "one_voice": {
+      "required_choice": "one_voice",
+      "epilogue_inputs": [
+        "cca_standing",
+        "elias_relationship",
+        "district_safety",
+        "accountability_safeguards"
+      ],
+      "summary": "A centralized network coordinates evacuation, with the quality of oversight determined by prior choices."
+    },
+    "many_voices": {
+      "required_choice": "many_voices",
+      "epilogue_inputs": [
+        "radio_station_upgrade",
+        "local_radio_loop_state",
+        "community_support",
+        "district_relay_count"
+      ],
+      "summary": "A distributed network gives neighbourhoods more control but depends on mutual trust and local infrastructure."
+    },
+    "dead_air": {
+      "required_choice": "dead_air",
+      "epilogue_inputs": [
+        "community_survival",
+        "coastal_route_opened",
+        "safehouse_network",
+        "character_survival"
+      ],
+      "summary": "The central network is disabled; communities remain independent but coordination is fragmented."
+    }
+  },
+  "implementation_contract": {
+    "mission_status_values": [
+      "locked",
+      "available",
+      "active",
+      "completed",
+      "failed_recoverable",
+      "expired_optional"
+    ],
+    "event_status_values": [
+      "ineligible",
+      "eligible",
+      "queued",
+      "active",
+      "resolved",
+      "expired",
+      "cooldown"
+    ],
+    "objective_types": [
+      "navigate",
+      "interact",
+      "repair_or_bypass",
+      "escape",
+      "conversation",
+      "supply_or_repair",
+      "decision",
+      "investigate",
+      "optional_supply",
+      "scavenge",
+      "repair",
+      "meet_npc",
+      "infiltrate",
+      "find_npc",
+      "choice",
+      "negotiate_or_trade",
+      "repair_or_secure",
+      "collect_evidence",
+      "infiltrate_or_enter",
+      "commitment",
+      "reach_location",
+      "prepare_defence_or_diplomacy",
+      "restore_network",
+      "final_choice"
+    ],
+    "save_requirements": [
+      "mission_status",
+      "objective_progress",
+      "choice_ids",
+      "persistent_world_effects",
+      "event_seed_and_cooldowns",
+      "npc_relationships",
+      "district_state",
+      "inventory_and_resources"
+    ],
+    "validation_rules": [
+      "Every mission ID and event ID must be unique.",
+      "Every referenced unlock ID must exist.",
+      "Every required mission must have a reachable path from game start.",
+      "Every optional mission must have an expiry or persistence policy.",
+      "A required mission cannot be permanently blocked by a random encounter.",
+      "Every irreversible consequence must be previewed or narratively signalled.",
+      "All persistent effects must use a known state key or be added to the state registry."
+    ]
+  }
+}

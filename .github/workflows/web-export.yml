@@ -1,0 +1,147 @@
+name: SIREN ZERO Web build
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'project.godot'
+      - 'export_presets.cfg'
+      - 'scripts/**'
+      - 'autoload/**'
+      - 'scenes/**'
+      - 'data/**'
+      - 'assets/**'
+      - 'tools/**'
+      - 'qa/**'
+      - 'tests/**'
+      - 'docs/**'
+      - 'README.md'
+      - 'AUTOPILOT_PLAN.md'
+      - 'progress.md'
+      - '.github/workflows/web-export.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  web-export:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+
+      - name: Install Python test runner
+        run: python -m pip install --upgrade pip pytest
+
+      - name: Validate project and contracts
+        run: |
+          python tools/validate_project.py
+          python -m unittest discover -s tests -v
+          pytest -q
+
+      - name: Download and verify Godot 4.8 Standard and export templates
+        shell: bash
+        run: |
+          set -euo pipefail
+          RELEASE='https://github.com/godotengine/godot-builds/releases/download/4.8-stable'
+          mkdir -p "$RUNNER_TEMP/godot" "$RUNNER_TEMP/templates"
+          curl --fail --location --retry 3 "$RELEASE/SHA512-SUMS.txt" -o "$RUNNER_TEMP/SHA512-SUMS.txt"
+          curl --fail --location --retry 3 "$RELEASE/Godot_v4.8-stable_linux.x86_64.zip" -o "$RUNNER_TEMP/godot.zip"
+          curl --fail --location --retry 3 "$RELEASE/Godot_v4.8-stable_export_templates.tpz" -o "$RUNNER_TEMP/templates.tpz"
+          python - <<'PY'
+          import hashlib, pathlib, re, sys
+          manifest = pathlib.Path('/tmp/SHA512-SUMS.txt')
+          manifest.write_text(pathlib.Path(__import__('os').environ['RUNNER_TEMP'], 'SHA512-SUMS.txt').read_text())
+          assets = [
+              ('Godot_v4.8-stable_linux.x86_64.zip', pathlib.Path(__import__('os').environ['RUNNER_TEMP'], 'godot.zip')),
+              ('Godot_v4.8-stable_export_templates.tpz', pathlib.Path(__import__('os').environ['RUNNER_TEMP'], 'templates.tpz')),
+          ]
+          rows = manifest.read_text().splitlines()
+          for name, path in assets:
+              match = next((re.match(r'^([0-9a-fA-F]{128})\s+\*?' + re.escape(name) + r'$', row) for row in rows if re.search(re.escape(name) + r'$', row)), None)
+              if not match:
+                  raise SystemExit(f'No SHA512 entry for {name}')
+              expected = match.group(1).lower()
+              actual = hashlib.sha512(path.read_bytes()).hexdigest()
+              if actual != expected:
+                  raise SystemExit(f'SHA512 mismatch for {name}')
+              print(f'Verified SHA512: {name}')
+          PY
+          unzip -q "$RUNNER_TEMP/godot.zip" -d "$RUNNER_TEMP/godot"
+          unzip -q "$RUNNER_TEMP/templates.tpz" -d "$RUNNER_TEMP/templates"
+          GODOT_EXE="$(find "$RUNNER_TEMP/godot" -type f -name 'Godot_v4.8-stable_linux.x86_64' -print -quit)"
+          test -n "$GODOT_EXE"
+          chmod +x "$GODOT_EXE"
+          TEMPLATE_DIR="$HOME/.local/share/godot/export_templates/4.8.stable"
+          mkdir -p "$TEMPLATE_DIR"
+          find "$RUNNER_TEMP/templates" -type f -exec cp {} "$TEMPLATE_DIR/" \;
+          test -f "$TEMPLATE_DIR/web_nothreads_release.zip"
+          test -f "$TEMPLATE_DIR/web_nothreads_debug.zip"
+          echo "GODOT_EXE=$GODOT_EXE" >> "$GITHUB_ENV"
+
+      - name: Import project with Godot 4.8
+        run: |
+          "$GODOT_EXE" --headless --editor --path . --quit
+
+      - name: Headless startup smoke test
+        shell: bash
+        run: |
+          set -o pipefail
+          "$GODOT_EXE" --headless --path . --quit-after 180 2>&1 | tee "$RUNNER_TEMP/godot-smoke.log"
+          if grep -E 'SCRIPT ERROR:|Parse Error:|ERROR:' "$RUNNER_TEMP/godot-smoke.log"; then
+            echo 'Godot reported an error during startup.' >&2
+            exit 1
+          fi
+
+      - name: Export release Web build and debug QA Web build
+        run: |
+          mkdir -p build/web build/web-qa
+          "$GODOT_EXE" --headless --path . --export-release Web build/web/index.html
+          test -s build/web/index.html
+          "$GODOT_EXE" --headless --path . --export-debug "Web QA" build/web-qa/index.html
+          test -s build/web-qa/index.html
+          echo 'Release export:'
+          find build/web -maxdepth 1 -type f -printf '%f %s bytes\n' | sort
+          echo 'QA export:'
+          find build/web-qa -maxdepth 1 -type f -printf '%f %s bytes\n' | sort
+
+      - name: Package release build for itch.io
+        run: python tools/package_web_release.py
+
+      - name: Install Chromium test dependencies
+        run: |
+          python -m pip install --upgrade pip playwright
+          python -m playwright install --with-deps chromium
+
+      - name: Browser gameplay test on debug Web build
+        run: python qa/browser_smoke.py --web-dir build/web-qa --gameplay --evidence-prefix web_qa --timeout 60
+
+      - name: Browser startup test on release Web build
+        run: python qa/browser_smoke.py --web-dir build/web --evidence-prefix web_release --timeout 60
+
+      - name: Upload Web build and QA evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: SIREN_ZERO_web_html5
+          path: |
+            dist/SIREN_ZERO_web_html5.zip
+            dist/SIREN_ZERO_web_html5.zip.sha256
+            qa/evidence/web_qa_desktop_startup.png
+            qa/evidence/web_qa_desktop_gameplay.png
+            qa/evidence/web_qa_desktop_restored_after_reload.png
+            qa/evidence/web_qa_mobile_gameplay.png
+            qa/evidence/web_qa_smoke.json
+            qa/evidence/web_release_desktop_startup.png
+            qa/evidence/web_release_mobile_startup.png
+            qa/evidence/web_release_smoke.json
+            build/web-qa/**
+          if-no-files-found: warn
+          retention-days: 30

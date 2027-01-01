@@ -1,0 +1,26 @@
+{
+  "scenario_id": "smoke_first_hour",
+  "title": "First hour: start, traverse, interact, collect and save",
+  "persona": "first_time_player",
+  "seed": 41027,
+  "preconditions": ["fresh_user_save", "debug_build", "launched_with_qa_flag"],
+  "actions": [
+    {"type": "command", "action": "checkpoint", "name": "fresh_start", "seed": 41027},
+    {"type": "key_down", "key": "W", "duration_seconds": 1.2},
+    {"type": "key_up", "key": "W"},
+    {"type": "capture", "name": "spawn_and_street"},
+    {"type": "snapshot", "name": "after_traversal"},
+    {"type": "command", "action": "save"},
+    {"type": "snapshot", "name": "after_save"}
+  ],
+  "assertions": [
+    "game_active is true",
+    "player position changes after forward input",
+    "current scene is the main game scene",
+    "mission id is MS01_THE_SIREN",
+    "save file exists after save command"
+  ],
+  "cleanup": ["reset_new_game"],
+  "timeout_seconds": 60,
+  "note": "This is a scenario definition. It is not reported as executed until run in Godot with evidence."
+}

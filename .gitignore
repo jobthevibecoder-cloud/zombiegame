@@ -1,0 +1,9 @@
+.godot/
+.pytest_cache/
+__pycache__/
+*.py[cod]
+build/
+*.log
+qa/runs/
+.git/
+dist/

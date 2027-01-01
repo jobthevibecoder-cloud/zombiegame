@@ -1,0 +1,431 @@
+extends Node3D
+
+var quality_level: String = "balanced"
+var mats: Dictionary = {}
+
+func build() -> void:
+	_create_material_library()
+	_build_environment()
+	_build_ground_and_roads()
+	_build_district_blocks()
+	_build_street_life()
+	_build_landmarks()
+	_build_interactions()
+	_build_supplies()
+
+func _create_material_library() -> void:
+	mats = {
+		"ground": _mat(Color("7d887b")),
+		"road": _mat(Color("343c3d")),
+		"sidewalk": _mat(Color("b4a995")),
+		"concrete": _mat(Color("8b8e83")),
+		"wall_warm": _mat(Color("c4a37f")),
+		"wall_cool": _mat(Color("8d9d98")),
+		"wall_pale": _mat(Color("b7b7a6")),
+		"wall_dark": _mat(Color("5b6866")),
+		"roof": _mat(Color("39484a")),
+		"window": _mat(Color("253a40"), 0.28, 0.12),
+		"window_lit": _mat(Color("d5ad6d"), 0.3, 0.0, true),
+		"wood": _mat(Color("72543c")),
+		"metal": _mat(Color("4b5756"), 0.45, 0.35),
+		"rust": _mat(Color("8a5539")),
+		"leaf": _mat(Color("536b50")),
+		"leaf_light": _mat(Color("81916a")),
+		"trunk": _mat(Color("5b4837")),
+		"paint_blue": _mat(Color("587d82")),
+		"paint_ochre": _mat(Color("c18c53")),
+		"white": _mat(Color("d8d5c6")),
+		"red": _mat(Color("8d493d")),
+		"water": _mat(Color("426e77"), 0.3, 0.12)
+	}
+
+func _mat(color: Color, roughness: float = 0.92, metallic: float = 0.0, emissive: bool = false) -> StandardMaterial3D:
+	var material := StandardMaterial3D.new()
+	material.albedo_color = color
+	material.roughness = roughness
+	material.metallic = metallic
+	if emissive:
+		material.emission_enabled = true
+		material.emission = color * 0.22
+	return material
+
+func _build_environment() -> void:
+	var world_env := WorldEnvironment.new()
+	var environment := Environment.new()
+	environment.background_mode = Environment.BG_SKY
+	var sky := Sky.new()
+	var sky_mat := ProceduralSkyMaterial.new()
+	sky_mat.sky_top_color = Color("253b47")
+	sky_mat.sky_horizon_color = Color("d3a779")
+	sky_mat.ground_bottom_color = Color("25352e")
+	sky_mat.ground_horizon_color = Color("8c8470")
+	sky_mat.sun_angle_max = 18.0
+	sky.sky_material = sky_mat
+	environment.sky = sky
+	environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	environment.ambient_light_color = Color("a6b0a3")
+	environment.ambient_light_energy = 0.62
+	environment.tonemap_mode = Environment.TONE_MAPPER_FILMIC
+	environment.tonemap_exposure = 1.05
+	environment.fog_enabled = true
+	environment.fog_light_color = Color("a9a18a")
+	environment.fog_density = 0.008
+	world_env.environment = environment
+	add_child(world_env)
+	var sun := DirectionalLight3D.new()
+	sun.name = "WarmCoastalSun"
+	sun.rotation_degrees = Vector3(-38, -28, 0)
+	sun.light_color = Color("f3cf9e")
+	sun.light_energy = 1.08
+	sun.shadow_enabled = true
+	sun.directional_shadow_max_distance = 42.0
+	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
+	add_child(sun)
+	var fill := OmniLight3D.new()
+	fill.name = "ShelterBounce"
+	fill.position = Vector3(0, 7, -27)
+	fill.omni_range = 20.0
+	fill.light_color = Color("d19c68")
+	fill.light_energy = 0.22
+	add_child(fill)
+
+func _build_ground_and_roads() -> void:
+	_add_static_box("DistrictGround", Vector3(112, 0.6, 122), Vector3(0, -0.38, 0), mats.ground)
+	_add_static_box("MainRoad", Vector3(10.5, 0.09, 116), Vector3(0, 0.01, 0), mats.road)
+	_add_static_box("WestRoad", Vector3(51, 0.09, 8.5), Vector3(-26, 0.02, -24), mats.road)
+	_add_static_box("EastRoad", Vector3(47, 0.09, 8.5), Vector3(28, 0.02, 19), mats.road)
+	for side in [-1.0, 1.0]:
+		_add_static_box("MainSidewalk", Vector3(4.8, 0.18, 116), Vector3(side * 7.6, 0.05, 0), mats.sidewalk)
+		_add_static_box("RoadEdge", Vector3(0.22, 0.25, 116), Vector3(side * 5.3, 0.08, 0), mats.white)
+	for z in range(-48, 52, 12):
+		_add_visual_box("RoadMark", Vector3(0.12, 0.025, 3.8), Vector3(0, 0.075, float(z)), mats.white)
+	for x in range(-48, 52, 7):
+		_add_static_box("MarketSidewalk", Vector3(6.5, 0.16, 2.8), Vector3(float(x), 0.03, -29), mats.sidewalk)
+	_add_static_box("DrainageChannel", Vector3(2.0, 0.12, 32), Vector3(27.5, -0.08, 29), mats.water)
+	# Low raised strips subtly divide paths, not block the player.
+	for z in [-43.0, -10.0, 20.0, 45.0]:
+		_add_static_box("Curb", Vector3(24, 0.18, 0.25), Vector3(-18, 0.06, z), mats.sidewalk)
+
+func _build_district_blocks() -> void:
+	var building_positions := [
+		Vector3(-15, 0, -42), Vector3(15, 0, -42),
+		Vector3(-16, 0, -15), Vector3(15, 0, -13),
+		Vector3(-16, 0, 14), Vector3(15, 0, 16),
+		Vector3(-15, 0, 42), Vector3(15, 0, 43),
+		Vector3(-39, 0, -39), Vector3(39, 0, -35),
+		Vector3(-39, 0, 2), Vector3(40, 0, 4),
+		Vector3(-39, 0, 40), Vector3(40, 0, 43)
+	]
+	var wall_mats := [mats.wall_warm, mats.wall_cool, mats.wall_pale, mats.wall_dark]
+	for i in range(building_positions.size()):
+		var size := Vector3(7.8 + float(i % 3) * 1.1, 6.2 + float(i % 4) * 1.2, 8.5 + float(i % 2) * 1.0)
+		_add_building("Block_%02d" % i, building_positions[i], size, wall_mats[i % wall_mats.size()], i % 3)
+		if i >= 2 and i <= 5:
+			_add_hero_frontage(building_positions[i], size, i)
+	# Distant skyline silhouettes create depth without expensive geometry.
+	for i in range(12):
+		var x := -52.0 + float(i) * 9.2
+		var z := -58.0 if i % 2 == 0 else 58.0
+		var h := 12.0 + float((i * 7) % 15)
+		_add_visual_box("DistantSilhouette", Vector3(6.0, h, 5.0), Vector3(x, h * 0.5 - 0.1, z), mats.wall_dark)
+
+func _add_building(label: String, position: Vector3, size: Vector3, wall: Material, style: int) -> void:
+	var body := StaticBody3D.new()
+	body.name = label
+	body.position = position + Vector3(0, size.y * 0.5, 0)
+	var mesh_node := MeshInstance3D.new()
+	var mesh := BoxMesh.new()
+	mesh.size = size
+	mesh_node.mesh = mesh
+	mesh_node.material_override = wall
+	body.add_child(mesh_node)
+	var collision := CollisionShape3D.new()
+	var shape := BoxShape3D.new()
+	shape.size = size
+	collision.shape = shape
+	body.add_child(collision)
+	add_child(body)
+	# Flat, inset-looking windows and lintels provide visual texture at low polygon cost.
+	var floors := maxi(1, int(size.y / 3.0))
+	for floor_index in range(floors):
+		for window_index in range(2):
+			var x := (float(window_index) - 0.5) * size.x * 0.42
+			var y := 1.55 + float(floor_index) * 2.45
+			_add_visual_box("Window", Vector3(1.05, 1.0, 0.06), position + Vector3(x, y, size.z * 0.505), mats.window)
+			_add_visual_box("WindowSill", Vector3(1.25, 0.10, 0.13), position + Vector3(x, y - 0.57, size.z * 0.52), mats.sidewalk)
+	var door_mat: Material = mats.wood if style != 1 else mats.metal
+	_add_visual_box("EntranceDoor", Vector3(1.25, 2.2, 0.09), position + Vector3(0, 1.12, size.z * 0.51), door_mat)
+	_add_visual_box("RoofRim", Vector3(size.x + 0.35, 0.22, size.z + 0.35), position + Vector3(0, size.y + 0.11, 0), mats.roof)
+	if style == 0:
+		_add_visual_box("Balcony", Vector3(size.x * 0.62, 0.12, 1.1), position + Vector3(0, 2.0, -size.z * 0.58), mats.metal)
+	elif style == 1:
+		_add_visual_box("Awning", Vector3(size.x * 0.88, 0.18, 1.5), position + Vector3(0, 2.6, -size.z * 0.56), mats.paint_ochre)
+
+func _add_hero_frontage(pos: Vector3, size: Vector3, index: int) -> void:
+	# Street-facing details on the four buildings bordering the hero street.
+	var side := -1.0 if pos.x > 0.0 else 1.0
+	var face_x := pos.x + side * size.x * 0.5
+	var accent := Color("55d9d0") if index % 2 == 0 else Color("d96a9e")
+	var neon := _mat(accent, 0.38, 0.12, true)
+	_add_visual_box("ShopSignBacking", Vector3(0.16, 0.85, size.z * 0.76), Vector3(face_x + side * 0.08, 2.85, pos.z), mats.metal)
+	_add_visual_box("ShopSignTube", Vector3(0.08, 0.055, size.z * 0.70), Vector3(face_x + side * 0.18, 2.48, pos.z), neon)
+	_add_visual_box("ShopCanopy", Vector3(1.05, 0.12, size.z * 0.80), Vector3(face_x + side * 0.48, 2.34, pos.z), mats.paint_blue)
+	var title := Label3D.new()
+	title.text = ["KIJANI REPAIR", "PORT PHARMACY", "COASTAL TEA", "RADIO PARTS"][index - 2]
+	title.font_size = 36
+	title.pixel_size = 0.007
+	title.modulate = Color("f4e5ce")
+	title.rotation.y = side * PI * 0.5
+	title.position = Vector3(face_x + side * 0.18, 2.88, pos.z)
+	add_child(title)
+	for floor_index in range(1, maxi(2, int(size.y / 3.0))):
+		for bay in [-1.0, 1.0]:
+			var window_z: float = pos.z + float(bay) * size.z * 0.24
+			var window_y := 1.5 + float(floor_index) * 2.45
+			_add_visual_box("StreetWindowFrame", Vector3(0.10, 1.18, 1.28), Vector3(face_x + side * 0.04, window_y, window_z), mats.metal)
+			_add_visual_box("StreetWindowGlass", Vector3(0.04, 0.98, 1.08), Vector3(face_x + side * 0.11, window_y, window_z), mats.window_lit if (index + floor_index) % 3 == 0 else mats.window)
+
+func _build_street_life() -> void:
+	for position in [Vector3(-8, 0, -39), Vector3(8, 0, -7), Vector3(-8, 0, 17), Vector3(8, 0, 39), Vector3(-34, 0, -18), Vector3(34, 0, 28)]:
+		_add_tree(position)
+	_add_vehicle(Vector3(-3.7, 0, 15), -0.12, mats.paint_blue)
+	_add_vehicle(Vector3(3.7, 0, -4), 0.08, mats.rust)
+	_add_vehicle(Vector3(-35, 0, -25), 1.45, mats.paint_ochre)
+	for i in range(8):
+		var x := -31.0 + float(i % 4) * 4.2
+		var z := -34.0 + float(i / 4) * 4.0
+		_add_market_stall(Vector3(x, 0, z), i % 2 == 0)
+	for i in range(10):
+		var x := -4.0 + float(i % 5) * 2.0
+		var z := 30.0 + float(i / 5) * 7.0
+		_add_crate(Vector3(x, 0.0, z), i % 3 == 0)
+	_add_lamp(Vector3(-7.0, 0, -21.0))
+	_add_lamp(Vector3(7.0, 0, 21.0))
+	_add_sign("KIJANI WARD", Vector3(0, 3.1, 49), mats.paint_ochre)
+	_add_sign("OLD PORT MARKET", Vector3(-25, 3.3, -39), mats.paint_blue)
+
+func _add_tree(pos: Vector3) -> void:
+	var trunk := MeshInstance3D.new()
+	var trunk_mesh := CylinderMesh.new()
+	trunk_mesh.top_radius = 0.18
+	trunk_mesh.bottom_radius = 0.28
+	trunk_mesh.height = 2.8
+	trunk.mesh = trunk_mesh
+	trunk.position = pos + Vector3(0, 1.4, 0)
+	trunk.material_override = mats.trunk
+	add_child(trunk)
+	for i in range(3):
+		var crown := MeshInstance3D.new()
+		var crown_mesh := PrismMesh.new()
+		crown_mesh.size = Vector3(2.4 - float(i) * 0.22, 2.6, 2.4 - float(i) * 0.22)
+		crown.mesh = crown_mesh
+		crown.position = pos + Vector3(0, 3.35 + float(i) * 0.55, 0)
+		crown.material_override = mats.leaf if i % 2 == 0 else mats.leaf_light
+		add_child(crown)
+
+func _add_vehicle(pos: Vector3, yaw: float, paint: Material) -> void:
+	var root := Node3D.new()
+	root.position = pos
+	root.rotation.y = yaw
+	add_child(root)
+	_add_visual_box("VehicleBody", Vector3(2.0, 0.72, 4.0), Vector3(0, 0.78, 0), paint, root)
+	_add_visual_box("VehicleCabin", Vector3(1.65, 0.72, 1.9), Vector3(0, 1.48, -0.12), mats.wall_dark, root)
+	_add_visual_box("Windshield", Vector3(1.48, 0.48, 0.04), Vector3(0, 1.50, -1.09), mats.window, root)
+	for side in [-1.0, 1.0]:
+		for front_back in [-1.0, 1.0]:
+			var wheel := MeshInstance3D.new()
+			var cylinder := CylinderMesh.new()
+			cylinder.top_radius = 0.38
+			cylinder.bottom_radius = 0.38
+			cylinder.height = 0.22
+			wheel.mesh = cylinder
+			wheel.position = Vector3(side * 1.0, 0.43, front_back * 1.28)
+			wheel.rotation.z = PI * 0.5
+			wheel.material_override = mats.metal
+			root.add_child(wheel)
+
+func _add_market_stall(pos: Vector3, striped: bool) -> void:
+	_add_static_box("MarketCounter", Vector3(2.7, 0.9, 1.25), pos + Vector3(0, 0.45, 0), mats.wood)
+	_add_visual_box("MarketCanopy", Vector3(3.0, 0.16, 1.7), pos + Vector3(0, 2.2, 0), mats.paint_ochre if striped else mats.paint_blue)
+	for side in [-1.0, 1.0]:
+		_add_visual_box("CanopyPost", Vector3(0.12, 2.0, 0.12), pos + Vector3(side * 1.3, 1.0, 0), mats.wood)
+
+func _add_crate(pos: Vector3, stacked: bool) -> void:
+	_add_static_box("SupplyCrate", Vector3(1.1, 0.85, 0.9), pos + Vector3(0, 0.42, 0), mats.wood)
+	if stacked:
+		_add_static_box("SupplyCrateTop", Vector3(0.85, 0.72, 0.85), pos + Vector3(0.12, 1.2, 0), mats.rust)
+
+func _add_lamp(pos: Vector3) -> void:
+	_add_visual_box("LampPost", Vector3(0.12, 5.2, 0.12), pos + Vector3(0, 2.6, 0), mats.metal)
+	_add_visual_box("LampHead", Vector3(0.6, 0.16, 0.34), pos + Vector3(0, 5.15, 0), mats.window_lit)
+
+func _add_sign(label: String, pos: Vector3, material: Material) -> void:
+	_add_visual_box("DistrictSign", Vector3(7.0, 0.8, 0.15), pos, material)
+	var text := Label3D.new()
+	text.text = label
+	text.font_size = 40
+	text.pixel_size = 0.005
+	text.position = pos + Vector3(0, 0, -0.12)
+	text.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	text.modulate = Color("f5e8d2")
+	add_child(text)
+
+func _build_landmarks() -> void:
+	# Radio station is the story's first persistent safe contact.
+	# Hand-built shelter room with an open entrance: the player can physically walk inside.
+	_add_static_box("RadioStationFloor", Vector3(9.2, 0.12, 7.6), Vector3(0, -0.01, -29), mats.sidewalk)
+	_add_static_box("RadioStationLeftWall", Vector3(0.34, 5.8, 7.6), Vector3(-4.55, 2.9, -29), mats.wall_cool)
+	_add_static_box("RadioStationRightWall", Vector3(0.34, 5.8, 7.6), Vector3(4.55, 2.9, -29), mats.wall_cool)
+	_add_static_box("RadioStationBackWall", Vector3(9.2, 5.8, 0.34), Vector3(0, 2.9, -32.7), mats.wall_cool)
+	_add_static_box("RadioStationFrontLeft", Vector3(3.15, 5.8, 0.34), Vector3(-3.0, 2.9, -25.25), mats.wall_cool)
+	_add_static_box("RadioStationFrontRight", Vector3(3.15, 5.8, 0.34), Vector3(3.0, 2.9, -25.25), mats.wall_cool)
+	_add_static_box("RadioStationLintel", Vector3(3.0, 1.0, 0.34), Vector3(0, 5.35, -25.25), mats.wall_cool)
+	_add_visual_box("RadioStationRoof", Vector3(9.8, 0.35, 8.2), Vector3(0, 5.85, -29), mats.roof)
+	_add_visual_box("RadioDesk", Vector3(2.3, 0.92, 0.85), Vector3(0.4, 0.75, -31.2), mats.wood)
+	_add_visual_box("RadioConsole", Vector3(1.45, 0.28, 0.48), Vector3(0.4, 1.32, -31.2), mats.metal)
+	_add_visual_box("EmergencyBoard", Vector3(2.0, 1.25, 0.08), Vector3(-2.2, 2.3, -32.48), mats.paint_ochre)
+	_add_visual_box("RadioAntenna", Vector3(0.18, 5.5, 0.18), Vector3(-2.8, 8.65, -29), mats.metal)
+	_add_visual_box("RadioAntennaArm", Vector3(2.1, 0.12, 0.12), Vector3(-2.8, 9.4, -29), mats.metal)
+	_add_sign("ROOFLINE RADIO", Vector3(0, 4.0, -24.9), mats.paint_blue)
+	_add_survivor("MaraVisual", Vector3(3.0, 0.0, -29.0), mats.paint_ochre, Color("73513d"))
+	_add_survivor("KitoVisual", Vector3(9.0, 0.0, -17.0), mats.paint_blue, Color("805c42"))
+	# Water utility station at the eastern edge of the playable slice.
+	_add_static_box("PumpStation", Vector3(8.0, 4.2, 7.2), Vector3(27, 2.1, 19), mats.wall_dark)
+	_add_visual_box("PumpStationDoor", Vector3(1.8, 2.7, 0.12), Vector3(27, 1.35, 15.35), mats.metal)
+	_add_sign("PUMP STATION 4", Vector3(27, 3.5, 15.25), mats.paint_ochre)
+
+func _build_interactions() -> void:
+	_add_interactable("relay_terminal", "Municipal Relay", Vector3(0, 0, 5.0), "Inspect the damaged relay terminal.")
+	_add_interactable("radio_station", "Roofline Radio", Vector3(0, 0, -24.2), "A community radio shelter.")
+	_add_interactable("mara_npc", "Mara Dube", Vector3(3.0, 0, -28.0), "Community organizer. Press E to speak.")
+	_add_interactable("kito_npc", "Kito Rami", Vector3(9.0, 0, -17.0), "Courier and local scout. Press E to speak.")
+	_add_interactable("safehouse_panel", "Shelter Control Panel", Vector3(-3.1, 0, -28.0), "Secure the shelter's power and doors.")
+	_add_interactable("market_cache", "Market Supply Dispute", Vector3(-25.5, 0, -22.5), "A small crowd is arguing over supplies.")
+	_add_interactable("pump_panel", "Pump Station Controls", Vector3(22.0, 0, 16.0), "The water controls are damaged.")
+	_add_event_window_marker("KijaniWindowMarker", Vector3(-15.0, 0.0, -15.0))
+	_add_event_window_marker("OldPortWindowMarker", Vector3(-27.0, 0.0, -40.0))
+
+func _add_event_window_marker(marker_name: String, position: Vector3) -> void:
+	var marker := Marker3D.new()
+	marker.name = marker_name
+	marker.position = position
+	marker.add_to_group("event_window")
+	add_child(marker)
+
+func _add_interactable(target_id: String, display_name: String, pos: Vector3, _hint: String) -> void:
+	var node := Area3D.new()
+	node.set_script(preload("res://scripts/interactable.gd"))
+	node.target_id = target_id
+	node.display_name = display_name
+	node.position = pos + Vector3(0, 0.05, 0)
+	add_child(node)
+
+func _build_supplies() -> void:
+	_add_pickup("radio_cell", 1, "Radio Cell", Vector3(7.2, 0.0, 0.5))
+	_add_pickup("scrap", 1, "Electrical Scrap", Vector3(-7.3, 0.0, 11.0))
+	_add_pickup("scrap", 1, "Copper Scrap", Vector3(8.1, 0.0, 12.7))
+	_add_pickup("food", 1, "Canned Food", Vector3(-20.5, 0.0, -18.0))
+	_add_pickup("food", 1, "Sealed Rations", Vector3(-30.0, 0.0, -19.0))
+	_add_pickup("medicine", 1, "Medical Supplies", Vector3(19.0, 0.0, 15.5))
+	_add_pickup("water", 1, "Bottled Water", Vector3(4.0, 0.0, 37.0))
+	_add_pickup("food", 1, "Canned Beans", Vector3(33.0, 0.0, 0.0))
+
+func _add_pickup(item_id: String, amount: int, display_name: String, pos: Vector3) -> void:
+	var node := Area3D.new()
+	node.set_script(preload("res://scripts/pickup.gd"))
+	node.item_id = item_id
+	node.amount = amount
+	node.display_name = display_name
+	node.position = pos
+	add_child(node)
+
+func _add_static_box(label: String, size: Vector3, pos: Vector3, material: Material, parent: Node = null) -> StaticBody3D:
+	if parent == null:
+		parent = self
+	var body := StaticBody3D.new()
+	body.name = label
+	body.position = pos
+	var mesh_node := MeshInstance3D.new()
+	var mesh := BoxMesh.new()
+	mesh.size = size
+	mesh_node.mesh = mesh
+	mesh_node.material_override = material
+	body.add_child(mesh_node)
+	var collision := CollisionShape3D.new()
+	var shape := BoxShape3D.new()
+	shape.size = size
+	collision.shape = shape
+	body.add_child(collision)
+	parent.add_child(body)
+	return body
+
+func _add_visual_box(label: String, size: Vector3, pos: Vector3, material: Material, parent: Node = null) -> MeshInstance3D:
+	if parent == null:
+		parent = self
+	var mesh_node := MeshInstance3D.new()
+	mesh_node.name = label
+	var mesh := BoxMesh.new()
+	mesh.size = size
+	mesh_node.mesh = mesh
+	mesh_node.position = pos
+	mesh_node.material_override = material
+	parent.add_child(mesh_node)
+	return mesh_node
+
+func _add_survivor(label: String, pos: Vector3, outfit: Material, skin_color: Color) -> void:
+	var root := Node3D.new()
+	root.name = label
+	root.position = pos
+	add_child(root)
+	var skin := _mat(skin_color)
+	var torso := MeshInstance3D.new()
+	var torso_mesh := CapsuleMesh.new()
+	torso_mesh.radius = 0.30
+	torso_mesh.height = 0.98
+	torso.mesh = torso_mesh
+	torso.position.y = 1.0
+	torso.material_override = outfit
+	root.add_child(torso)
+	var head := MeshInstance3D.new()
+	var head_mesh := SphereMesh.new()
+	head_mesh.radius = 0.22
+	head_mesh.height = 0.44
+	head.mesh = head_mesh
+	head.position.y = 1.68
+	head.material_override = skin
+	root.add_child(head)
+	for side in [-1.0, 1.0]:
+		var arm := MeshInstance3D.new()
+		var arm_mesh := CapsuleMesh.new()
+		arm_mesh.radius = 0.10
+		arm_mesh.height = 0.68
+		arm.mesh = arm_mesh
+		arm.position = Vector3(side * 0.40, 1.0, 0)
+		arm.rotation.z = side * -0.12
+		arm.material_override = outfit
+		root.add_child(arm)
+	var legs := MeshInstance3D.new()
+	var legs_mesh := BoxMesh.new()
+	legs_mesh.size = Vector3(0.46, 0.65, 0.30)
+	legs.mesh = legs_mesh
+	legs.position.y = 0.37
+	legs.material_override = mats.wall_dark
+	root.add_child(legs)
+
+func set_quality(level: String) -> void:
+	quality_level = level if level in ["low", "balanced", "high"] else "balanced"
+	var sun := get_node_or_null("WarmCoastalSun") as DirectionalLight3D
+	if sun:
+		sun.shadow_enabled = quality_level != "low"
+		sun.directional_shadow_max_distance = 30.0 if quality_level == "low" else (42.0 if quality_level == "balanced" else 58.0)
+	var world_environment := get_node_or_null("WorldEnvironment") as WorldEnvironment
+	if world_environment and world_environment.environment:
+		world_environment.environment.fog_density = 0.012 if quality_level == "low" else (0.008 if quality_level == "balanced" else 0.006)
+	var fill := get_node_or_null("ShelterBounce") as OmniLight3D
+	if fill:
+		fill.light_energy = 0.14 if quality_level == "low" else (0.22 if quality_level == "balanced" else 0.28)
+	var player := get_tree().get_first_node_in_group("player")
+	if player:
+		var camera := player.get_node_or_null("CameraPivot/Camera3D") as Camera3D
+		if camera:
+			camera.far = 56.0 if quality_level == "low" else (74.0 if quality_level == "balanced" else 90.0)

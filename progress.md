@@ -129,3 +129,22 @@ The repository is https://github.com/jobthevibecoder-cloud/zombiegame. The initi
 - Do not claim tests, exports, desktop control, repository pushes or visual results that have not actually occurred.
 - Keep progress.md accurate: distinguish implemented, tested, partially tested and planned work.
 - Preserve existing working gameplay while upgrading visuals and performance.
+
+
+## Local recovery and Kijani frontage milestone — 2027-01-01
+
+The GitHub main branch contained only this progress document when inspected. Recovered the local `SIREN_ZERO_WebFirst_0.5.2-hotfix.zip` source into a fresh workspace directory. The archive predates the hero-street work described above, whose source was not available in the repository. Its original progress history is preserved in `docs/PROGRESS_0_5_2.md`.
+
+### Implemented
+- Added street-facing shop signs, canopies and framed upper-floor windows to four central Kijani buildings. Cyan and magenta emissive accents are limited to the signs.
+- Corrected roof placement and removed duplicate coplanar window geometry.
+- Preserved existing gameplay systems and graphics profiles.
+
+### Tested
+- Godot 4.8 stable headless editor import and startup completed with no script errors after correcting an inferred-type parse error. Logs were retained in the local workspace.
+- Static validation passed 8 groups. Python unittest passed all 28 tests after setting TEMP and TMP to a workspace directory.
+
+### Unverified and blocked
+- Web release export was attempted and failed because the matching Godot 4.8 single-threaded Web export templates were absent. Browser gameplay, persistence and mobile tests remain unrun.
+- The frontage has not received visual review or performance measurements. It is an incremental procedural pass. Realistic PBR materials, detailed character art, and the complete hero-street quality gate remain unfinished.
+- No representative low-end or mobile hardware benchmark has been performed in this session.

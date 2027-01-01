@@ -1,0 +1,116 @@
+name: SIREN ZERO Windows x64 build
+
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  windows-export:
+    runs-on: windows-latest
+    timeout-minutes: 35
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+
+      - name: Validate source and narrative contracts
+        shell: pwsh
+        run: |
+          python tools/validate_project.py
+          python -m unittest discover -s tests -v
+
+      - name: Download Godot 4.8 Standard and Windows export templates
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $Release = 'https://github.com/godotengine/godot-builds/releases/download/4.8-stable'
+          Invoke-WebRequest "$Release/SHA512-SUMS.txt" -OutFile "$env:RUNNER_TEMP/SHA512-SUMS.txt"
+          Invoke-WebRequest "$Release/Godot_v4.8-stable_win64.exe.zip" -OutFile "$env:RUNNER_TEMP/godot.zip"
+          Invoke-WebRequest "$Release/Godot_v4.8-stable_export_templates.tpz" -OutFile "$env:RUNNER_TEMP/templates.tpz"
+
+          # Verify both downloaded release assets against Godot's own release checksum manifest.
+          $Checksums = Get-Content "$env:RUNNER_TEMP/SHA512-SUMS.txt"
+          foreach ($Asset in @(
+            @{ Name = 'Godot_v4.8-stable_win64.exe.zip'; Path = "$env:RUNNER_TEMP/godot.zip" },
+            @{ Name = 'Godot_v4.8-stable_export_templates.tpz'; Path = "$env:RUNNER_TEMP/templates.tpz" }
+          )) {
+            $Entry = $Checksums | Where-Object { $_ -match "\s$([regex]::Escape($Asset.Name))$" } | Select-Object -First 1
+            if (-not $Entry) { throw "Godot checksum manifest has no entry for $($Asset.Name)." }
+            $Expected = ($Entry -split '\s+')[0].ToLowerInvariant()
+            $Actual = (Get-FileHash $Asset.Path -Algorithm SHA512).Hash.ToLowerInvariant()
+            if ($Actual -ne $Expected) { throw "SHA512 mismatch for $($Asset.Name)." }
+            Write-Host "Verified SHA512: $($Asset.Name)"
+          }
+
+          Expand-Archive -Path "$env:RUNNER_TEMP/godot.zip" -DestinationPath "$env:RUNNER_TEMP/godot" -Force
+          Copy-Item "$env:RUNNER_TEMP/templates.tpz" "$env:RUNNER_TEMP/templates.zip"
+          Expand-Archive -Path "$env:RUNNER_TEMP/templates.zip" -DestinationPath "$env:RUNNER_TEMP/templates" -Force
+          $Godot = Get-ChildItem "$env:RUNNER_TEMP/godot" -Filter 'Godot_v4.8-stable_win64.exe' -Recurse | Select-Object -First 1
+          if (-not $Godot) { throw 'Godot 4.8 Standard executable not found after extraction.' }
+          $TemplateRoot = Join-Path $env:APPDATA 'Godot/export_templates/4.8.stable'
+          New-Item -ItemType Directory -Force -Path $TemplateRoot | Out-Null
+          Get-ChildItem "$env:RUNNER_TEMP/templates" -File -Recurse | ForEach-Object {
+            Copy-Item $_.FullName (Join-Path $TemplateRoot $_.Name) -Force
+          }
+          if (-not (Test-Path (Join-Path $TemplateRoot 'windows_release_x86_64.exe'))) {
+            throw 'Windows x86_64 release export template is missing.'
+          }
+          "GODOT_EXE=$($Godot.FullName)" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+
+      - name: Import project in Godot 4.8
+        shell: pwsh
+        run: |
+          & $env:GODOT_EXE --headless --editor --path . --quit
+          if ($LASTEXITCODE -ne 0) { throw "Godot import failed with exit code $LASTEXITCODE" }
+
+      - name: Headless startup smoke test
+        shell: pwsh
+        run: |
+          $SmokeLog = Join-Path $env:RUNNER_TEMP 'siren-zero-headless-smoke.log'
+          & $env:GODOT_EXE --headless --path . --quit-after 180 2>&1 | Tee-Object -FilePath $SmokeLog
+          if ($LASTEXITCODE -ne 0) { throw "Headless startup exited with code $LASTEXITCODE" }
+          if (Select-String -Path $SmokeLog -Pattern 'SCRIPT ERROR:|Parse Error:|ERROR:' -Quiet) {
+            throw 'Godot reported an error during headless startup. See the workflow log.'
+          }
+
+      - name: Export Windows standalone runtime and PCK
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path 'build/windows' | Out-Null
+          & $env:GODOT_EXE --headless --path . --export-release 'Windows Desktop' 'build/windows/SIREN_ZERO.exe'
+          if ($LASTEXITCODE -ne 0) { throw "Windows export failed with exit code $LASTEXITCODE" }
+          if (-not (Test-Path 'build/windows/SIREN_ZERO.exe')) { throw 'Windows executable was not created.' }
+          if (-not (Test-Path 'build/windows/SIREN_ZERO.pck')) { throw 'External PCK was not created.' }
+
+      - name: Package player ZIP and checksum
+        shell: pwsh
+        run: .\tools\package_windows_release.ps1
+
+      - name: Upload standalone Windows build
+        uses: actions/upload-artifact@v4
+        with:
+          name: SIREN_ZERO_windows_x64
+          path: |
+            dist/SIREN_ZERO_windows_x64.zip
+            dist/SIREN_ZERO_windows_x64.zip.sha256
+          if-no-files-found: error
+          retention-days: 30
+      - name: Create draft GitHub release for version tags
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with:
+          draft: true
+          prerelease: true
+          generate_release_notes: true
+          files: |
+            dist/SIREN_ZERO_windows_x64.zip
+            dist/SIREN_ZERO_windows_x64.zip.sha256

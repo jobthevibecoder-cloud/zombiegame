@@ -1,0 +1,12 @@
+{
+  "project": "SIREN ZERO",
+  "version": "0.1.0",
+  "characters": [
+    {"id":"imani_ndele","name":"Imani Ndele","age":28,"role":"player","occupation":"Municipal systems technician","personality":["observant","resourceful","reserved","determined"],"goal":"Restore Mawimbi's emergency communications network.","arc":"Learns that a network is only useful when people can trust and use it."},
+    {"id":"kito_rami","name":"Kito Rami","age":23,"role":"companion","occupation":"Motorcycle courier","personality":["energetic","impatient","funny","protective"],"goal":"Find his missing delivery partner.","arc":"Moves from self-preservation toward mutual responsibility."},
+    {"id":"sanaa_kori","name":"Dr. Sanaa Kori","age":39,"role":"researcher","occupation":"Neurological researcher","personality":["analytical","secretive","intelligent","guilt-ridden"],"goal":"Recover and contextualize the original Tideglass research records.","arc":"Must decide whether truth, containment or further research comes first."},
+    {"id":"mara_dube","name":"Mara Dube","age":36,"role":"community_leader","occupation":"Relief organizer","personality":["compassionate","assertive","strategic","stubborn"],"goal":"Keep Kijani Ward's residents alive.","arc":"Learns whether local autonomy can coexist with wider coordination."},
+    {"id":"juma_kade","name":"Juma Kade","age":49,"role":"transport_specialist","occupation":"Ferry mechanic","personality":["practical","cynical","patient","independent"],"goal":"Keep his boat and remaining crew safe.","arc":"Decides whether a route is worth opening to others."},
+    {"id":"elias_rane","name":"Elias Rane","age":55,"role":"emergency_director","occupation":"Emergency response director","personality":["authoritative","calculating","disciplined","pragmatic"],"goal":"Restore centralized emergency command.","arc":"Can become a partner, political opponent or isolated authority figure."}
+  ]
+}

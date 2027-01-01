@@ -1,0 +1,29 @@
+{
+  "scenario_id": "save_reload",
+  "title": "Persistence across a full process restart",
+  "persona": "completionist",
+  "seed": 41027,
+  "preconditions": ["debug_build", "launched_with_qa_flag"],
+  "phases": [
+    {
+      "name": "save_state",
+      "actions": [
+        {"type": "command", "action": "checkpoint", "name": "fresh_start", "seed": 41027},
+        {"type": "command", "action": "save"},
+        {"type": "snapshot", "name": "before_process_exit"}
+      ],
+      "expected": ["save_exists is true", "mission id is MS01_THE_SIREN"]
+    },
+    {
+      "name": "fresh_process_restore",
+      "requires_process_restart": true,
+      "actions": [
+        {"type": "command", "action": "continue_game"},
+        {"type": "snapshot", "name": "after_process_restart"}
+      ],
+      "expected": ["mission id matches pre-exit snapshot", "player position matches pre-exit snapshot", "inventory matches pre-exit snapshot"]
+    }
+  ],
+  "timeout_seconds": 45,
+  "note": "Scenario contract only; run and attach telemetry evidence before marking it passed."
+}
