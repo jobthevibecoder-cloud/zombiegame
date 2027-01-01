@@ -150,7 +150,7 @@ The GitHub main branch contained only this progress document when inspected. Rec
 
 ### Unverified and blocked
 - Web release export was attempted and failed because the matching Godot 4.8 single-threaded Web export templates were absent. Browser gameplay, persistence and mobile tests remain unrun.
-- The frontage has not received visual review or performance measurements. It is an incremental procedural pass. Realistic PBR materials, detailed character art, and the complete hero-street quality gate remain unfinished.
+- The frontage has not received human visual review or representative hardware performance measurements. It is an incremental procedural pass. Realistic PBR materials, detailed character art, and the complete hero-street quality gate remain unfinished.
 - No representative low-end or mobile hardware benchmark has been performed in this session.
 
 ### Browser QA follow-up — 2027-01-01
@@ -175,4 +175,4 @@ Godot 4.8 headless import/startup, eight static validation groups and 29 Python 
 
 ### Street frontage detail pass — 2027-01-01
 
-Added shop glazing, doors, canopy supports, rain pipes, balconies, paving joints, drains and a crossing to the central street. Two selective practical lights run on Balanced and High. Godot 4.8 headless import and startup, eight static checks and 29 Python tests passed. Web verification is pending.
+Added shop glazing, doors, canopy supports, rain pipes, balconies, paving joints, drains and a crossing to the central street. Two selective practical lights run on Balanced and High. Godot 4.8 headless import and startup, eight static checks and 29 Python tests passed. The [Web workflow](https://github.com/jobthevibecoder-cloud/zombiegame/actions/runs/53168964573) passed release and QA export, desktop movement and save/reload, emulated mobile joystick and camera, and release startup.
