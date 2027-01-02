@@ -41,6 +41,17 @@ func _ready() -> void:
 		failures.append("Hero façade details should be flushed through the sector batching path")
 	if world._tree_canopy_count != 6:
 		failures.append("Expected six improved coastal street trees")
+	if world._utility_pole_count != 3:
+		failures.append("Expected three coastal street utility poles")
+	var utility_poles := world.get_node_or_null("CoastalTimberUtilityPoles") as MultiMeshInstance3D
+	var utility_insulators := world.get_node_or_null("UtilityCeramicInsulators") as MultiMeshInstance3D
+	var utility_wires := world.get_node_or_null("SaggedUtilityLines") as MultiMeshInstance3D
+	if utility_poles == null or utility_poles.multimesh == null or utility_poles.multimesh.instance_count != 3:
+		failures.append("Utility poles should be rendered through a three-instance batch")
+	if utility_insulators == null or utility_insulators.multimesh == null or utility_insulators.multimesh.instance_count != 9:
+		failures.append("Utility insulators should be rendered through a nine-instance batch")
+	if utility_wires == null or utility_wires.multimesh == null or utility_wires.multimesh.instance_count != 12:
+		failures.append("Overhead utility wires should use twelve sagged cable segments in one batch")
 	var tree_canopies := get_tree().get_nodes_in_group("tree_canopy")
 	if tree_canopies.size() != 12:
 		failures.append("Expected two batched foliage materials for each street tree")
