@@ -4,6 +4,7 @@ extends Node3D
 var _legs: Array[Node3D] = []
 var _knees: Array[Node3D] = []
 var _arms: Array[Node3D] = []
+var _hands: Array[Node3D] = []
 var _phase: float = 0.0
 var _sphere: SphereMesh
 
@@ -16,8 +17,16 @@ func configure(outfit: Color, skin_color: Color, pack_color: Color) -> void:
 	var pack := _material(pack_color, 0.87)
 	var trim := _material(Color("424947"), 0.85)
 	var boot := _material(Color("39312b"), 0.85)
+	var sole := _material(Color("201f1c"), 0.96)
+	var stitch := _material(outfit.lightened(0.16), 0.94)
 	_oval(self, Vector3(0.39, 0.56, 0.23), Vector3(0, 1.22, 0), cloth)
 	_oval(self, Vector3(0.33, 0.23, 0.21), Vector3(0, 0.94, 0), trousers)
+	# Belt, buckle and workwear pockets give the outfit a readable silhouette.
+	_oval(self, Vector3(0.345, 0.055, 0.225), Vector3(0, 1.025, 0), trim)
+	_oval(self, Vector3(0.055, 0.065, 0.028), Vector3(0, 1.025, -0.118), boot)
+	for pocket_side in [-1.0, 1.0]:
+		_oval(self, Vector3(0.105, 0.12, 0.025), Vector3(pocket_side * 0.105, 1.29, -0.142), trim)
+		_oval(self, Vector3(0.11, 0.018, 0.03), Vector3(pocket_side * 0.105, 1.36, -0.145), stitch)
 	_oval(self, Vector3(0.12, 0.16, 0.12), Vector3(0, 1.49, 0), skin)
 	_oval(self, Vector3(0.22, 0.27, 0.22), Vector3(0, 1.63, -0.012), skin)
 	_oval(self, Vector3(0.225, 0.13, 0.23), Vector3(0, 1.72, 0.005), hair)
@@ -40,6 +49,8 @@ func configure(outfit: Color, skin_color: Color, pack_color: Color) -> void:
 	for side in [-1.0, 1.0]:
 		_oval(self, Vector3(0.018, 0.28, 0.018), Vector3(side * 0.105, 1.23, -0.145), _material(Color("8b8a79"), 0.95))
 	_oval(self, Vector3(0.12, 0.045, 0.035), Vector3(0.13, 1.32, -0.155), trim)
+	for strap_side in [-1.0, 1.0]:
+		_oval(self, Vector3(0.042, 0.42, 0.035), Vector3(strap_side * 0.15, 1.24, -0.13), trim)
 	_oval(self, Vector3(0.29, 0.40, 0.15), Vector3(0, 1.23, 0.16), pack)
 	_oval(self, Vector3(0.23, 0.16, 0.08), Vector3(0, 1.13, 0.23), pack)
 	for side in [-1.0, 1.0]:
@@ -51,12 +62,22 @@ func configure(outfit: Color, skin_color: Color, pack_color: Color) -> void:
 		_knees.append(knee)
 		_oval(knee, Vector3(0.14, 0.40, 0.15), Vector3(0, -0.18, 0), trousers)
 		_oval(knee, Vector3(0.15, 0.14, 0.30), Vector3(0, -0.38, -0.055), boot)
+		_oval(knee, Vector3(0.155, 0.035, 0.31), Vector3(0, -0.445, -0.055), sole)
+		for lace in range(3):
+			_oval(knee, Vector3(0.075, 0.012, 0.018), Vector3(0, -0.325 + float(lace) * 0.035, -0.205), stitch)
 		var shoulder := _pivot(self, Vector3(side * 0.20, 1.43, 0))
 		_arms.append(shoulder)
 		shoulder.rotation.z = side * 0.10
 		_oval(shoulder, Vector3(0.13, 0.31, 0.15), Vector3(0, -0.13, 0), cloth)
 		_oval(shoulder, Vector3(0.11, 0.27, 0.12), Vector3(0, -0.38, 0), cloth)
 		_oval(shoulder, Vector3(0.10, 0.16, 0.09), Vector3(0, -0.54, 0), skin)
+		var palm := _pivot(shoulder, Vector3(0, -0.67, -0.01))
+		_hands.append(palm)
+		_oval(palm, Vector3(0.105, 0.13, 0.075), Vector3(0, -0.045, -0.01), skin)
+		for finger in range(4):
+			var finger_x := (float(finger) - 1.5) * 0.031
+			_oval(palm, Vector3(0.025, 0.085, 0.027), Vector3(finger_x, -0.135, -0.018), skin)
+		_oval(palm, Vector3(0.036, 0.075, 0.032), Vector3(side * 0.075, -0.045, 0.0), skin)
 
 
 func animate(movement: float, delta: float) -> void:
@@ -89,8 +110,8 @@ func _oval(parent: Node3D, dimensions: Vector3, pos: Vector3, material: Material
 		_sphere = SphereMesh.new()
 		_sphere.radius = 0.5
 		_sphere.height = 1.0
-		_sphere.radial_segments = 16
-		_sphere.rings = 8
+		_sphere.radial_segments = 24
+		_sphere.rings = 14
 	node.mesh = _sphere
 	node.scale = dimensions
 	node.position = pos
