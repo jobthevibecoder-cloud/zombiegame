@@ -7,6 +7,7 @@ var mats: Dictionary = {}
 var _visual_batches: Dictionary = {}
 var _hero_facade_detail_count: int = 0
 var _hero_facade_ac_count: int = 0
+var _hero_facade_meter_count: int = 0
 
 func build() -> void:
 	_create_material_library()
@@ -441,6 +442,7 @@ func _add_hero_frontage(pos: Vector3, size: Vector3, index: int) -> void:
 	# apartments a believable service layer without adding dynamic simulation.
 	_add_facade_ac_unit(face_x, side, pos.z - size.z * 0.39, index)
 	_add_facade_ac_unit(face_x, side, pos.z + size.z * 0.39, index + 1)
+	_add_facade_service_meter(face_x, side, pos.z + size.z * 0.34, index)
 	# A compact rooftop service tank gives the mixed-use block a coastal utility detail.
 	if index == 2 or index == 5:
 		var tank_pos := Vector3(pos.x, size.y + 0.86, pos.z - size.z * 0.20)
@@ -471,6 +473,18 @@ func _add_hero_frontage(pos: Vector3, size: Vector3, index: int) -> void:
 			add_child(band)
 		_add_visual_box("TankOutlet", Vector3(0.10, 0.55, 0.10), Vector3(pos.x + 0.52, size.y + 0.35, tank_pos.z), mats.rust)
 
+
+
+func _add_facade_service_meter(face_x: float, side: float, meter_z: float, style_index: int) -> void:
+	_hero_facade_meter_count += 1
+	var meter_x := face_x + side * 0.16
+	_add_visual_box("UtilityMeterCasing", Vector3(0.30, 0.46, 0.20), Vector3(meter_x, 1.22, meter_z), mats.wall_dark)
+	_add_visual_box("UtilityMeterDoor", Vector3(0.035, 0.34, 0.15), Vector3(face_x + side * 0.275, 1.22, meter_z), mats.metal)
+	_add_visual_box("UtilityMeterGlass", Vector3(0.018, 0.12, 0.085), Vector3(face_x + side * 0.298, 1.27, meter_z), mats.window_lit)
+	_add_visual_box("UtilityMeterLabel", Vector3(0.02, 0.055, 0.11), Vector3(face_x + side * 0.298, 1.12, meter_z), mats.white)
+	_add_visual_box("MeterConduit", Vector3(0.045, 0.70, 0.045), Vector3(face_x + side * 0.10, 0.65, meter_z + 0.13), mats.rust)
+	_add_visual_box("MeterCableRun", Vector3(0.04, 0.04, 0.45), Vector3(face_x + side * 0.11, 1.62, meter_z + 0.24), mats.metal)
+	_add_visual_box("MeterJunction", Vector3(0.16, 0.18, 0.15), Vector3(face_x + side * 0.14, 1.66, meter_z + 0.48), mats.wall_pale if style_index % 2 == 0 else mats.wall_cool)
 
 func _add_facade_ac_unit(face_x: float, side: float, unit_z: float, style_index: int) -> void:
 	_hero_facade_ac_count += 1
