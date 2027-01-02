@@ -9,6 +9,12 @@ func _ready() -> void:
 		var material: StandardMaterial3D = world.mats["hero_wall_%d" % index]
 		if material.albedo_texture == null or material.normal_texture == null:
 			failures.append("Missing hero wall maps")
+	var hero_glass: StandardMaterial3D = world.mats.hero_glass
+	var hero_metal: StandardMaterial3D = world.mats.hero_metal
+	if hero_glass.roughness > 0.25 or hero_glass.metallic < 0.25:
+		failures.append("Hero glazing should use a dark, low-roughness PBR finish")
+	if hero_metal.roughness > 0.5 or hero_metal.metallic < 0.5:
+		failures.append("Hero metalwork should use a distinct metallic PBR finish")
 	var water := world.get_node_or_null("DrainageWater") as AudioStreamPlayer3D
 	if water == null or water.stream == null:
 		failures.append("Missing drainage audio")
