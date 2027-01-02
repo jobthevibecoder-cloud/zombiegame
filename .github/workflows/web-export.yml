@@ -3,7 +3,7 @@ name: SIREN ZERO Web build
 on:
   workflow_dispatch:
   push:
-    branches: [main]
+    branches: [main, 'feature/**']
     paths:
       - 'project.godot'
       - 'export_presets.cfg'
