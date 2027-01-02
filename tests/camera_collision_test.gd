@@ -2,7 +2,7 @@ extends Node3D
 
 func _ready() -> void:
 	var failures: Array[String] = []
-	var player := load("res://scenes/player.tscn").instantiate() as CharacterBody3D
+	var player = load("res://scenes/player.tscn").instantiate()
 	add_child(player)
 	player.global_position = Vector3.ZERO
 	await get_tree().physics_frame
