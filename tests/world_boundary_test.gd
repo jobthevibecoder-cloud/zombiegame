@@ -2,7 +2,7 @@ extends Node3D
 
 func _ready() -> void:
 	var failures: Array[String] = []
-	var world := load("res://scripts/world_generator.gd").new()
+	var world = load("res://scripts/world_generator.gd").new()
 	add_child(world)
 	# Build only the four perimeter colliders, not the unrelated district art.
 	world._build_world_bounds()
@@ -18,11 +18,11 @@ func _ready() -> void:
 		{"name": "north", "from": Vector3(0.0, 1.0, -59.0), "to": Vector3(0.0, 1.0, -63.0)}
 	]
 	for route in routes:
-		var query := PhysicsRayQueryParameters3D.create(route.from, route.to, 1)
+		var query := PhysicsRayQueryParameters3D.create(route["from"], route["to"], 1)
 		var hit := space.intersect_ray(query)
 		if hit.is_empty():
 			failures.append("Missing collision at the %s perimeter." % route.name)
-		elif not (hit.collider as Node).is_in_group("world_boundary"):
+		elif not (hit.get("collider") as Node).is_in_group("world_boundary"):
 			failures.append("The %s perimeter ray hit an unexpected collider." % route.name)
 
 	if failures.is_empty():
