@@ -82,6 +82,7 @@ func _ready() -> void:
 	_build_menu()
 	_build_dialogue()
 	_build_pause()
+	_build_credits()
 	_touch_controls_enabled = DisplayServer.is_touchscreen_available() or OS.has_feature("web_android") or OS.has_feature("web_ios")
 	if _touch_controls_enabled:
 		_build_touch_controls()
@@ -268,7 +269,7 @@ func _build_menu() -> void:
 	var subtitle := _label("MAWIMBI  /  DAY THREE\nA living-world survival story", 17, TEXT_MUTED)
 	left.add_child(subtitle)
 	menu_right_panel = PanelContainer.new()
-	menu_right_panel.custom_minimum_size = Vector2(330, 300)
+	menu_right_panel.custom_minimum_size = Vector2(330, 360)
 	_style_panel(menu_right_panel, Color(0.07, 0.105, 0.11, 0.96))
 	menu_right_panel.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	left.add_child(menu_right_panel)
@@ -281,6 +282,7 @@ func _build_menu() -> void:
 	menu_continue_button = _button("CONTINUE", func(): menu_continue.emit())
 	menu_box.add_child(menu_continue_button)
 	menu_box.add_child(_button("SETTINGS", func(): _show_settings(false)))
+	menu_box.add_child(_button("CREDITS & LICENCES", func(): _show_credits()))
 	menu_box.add_child(_button("QUIT", func(): menu_quit.emit()))
 	menu_box.add_child(_label("WASD to move  ·  E to interact\nMouse / arrows to look  ·  Right-drag to look", 12, TEXT_MUTED))
 
@@ -333,6 +335,35 @@ func _build_pause() -> void:
 	box.add_child(_button("SAVE GAME", func(): save_requested.emit()))
 	box.add_child(_button("SETTINGS", func(): _show_settings(true)))
 	box.add_child(_button("MAIN MENU", func(): _ask_main_menu()))
+
+func _build_credits() -> void:
+	var shade := ColorRect.new()
+	shade.name = "ThirdPartyCreditsOverlay"
+	shade.color = Color(0.01, 0.02, 0.025, 0.88)
+	shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	shade.visible = false
+	shade.mouse_filter = Control.MOUSE_FILTER_STOP
+	root_ui.add_child(shade)
+	var center := CenterContainer.new()
+	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	shade.add_child(center)
+	var panel := PanelContainer.new()
+	panel.custom_minimum_size = Vector2(560, 260)
+	_style_panel(panel, Color(0.045, 0.072, 0.077, 0.99))
+	center.add_child(panel)
+	var box := VBoxContainer.new()
+	box.add_theme_constant_override("separation", 12)
+	panel.add_child(box)
+	box.add_child(_label("THIRD-PARTY CREDITS", 21, ACCENT))
+	var credit := _label("Character pilot: “Base Bodies” by vinish.dev.\nLicensed under Creative Commons Attribution 4.0 International (CC BY 4.0).\nhttps://vinish.dev/free-3d-models/base-bodies\nhttps://creativecommons.org/licenses/by/4.0/\n\nThis is a temporary player visual pilot; the final survivor outfit is still in production.", 14, TEXT_MAIN)
+	credit.custom_minimum_size = Vector2(500, 118)
+	box.add_child(credit)
+	box.add_child(_button("CLOSE", func(): shade.visible = false))
+
+func _show_credits() -> void:
+	var panel := root_ui.get_node_or_null("ThirdPartyCreditsOverlay")
+	if panel:
+		panel.visible = true
 
 func _build_touch_controls() -> void:
 	touch_stick = PanelContainer.new()

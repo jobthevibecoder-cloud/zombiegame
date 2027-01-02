@@ -1,6 +1,7 @@
 extends CharacterBody3D
 
 const HUMAN_VISUAL := preload("res://scripts/human_visual.gd")
+const CHARACTER_PILOT_RELATIVE_PATH := "assets/characters/job_pilot.glb"
 const FOOTSTEP_SOUNDS := [preload("res://assets/audio/concrete_step_166509.mp3"), preload("res://assets/audio/concrete_step_166507.mp3")]
 
 signal stats_changed(health: float, stamina: float, hunger: float, thirst: float)
@@ -28,6 +29,8 @@ var attack_cooldown: float = 0.0
 var noise_timer: float = 0.0
 var _last_stats_emit: float = 0.0
 var _visual_root: Node3D
+var _animation_player: AnimationPlayer
+var _visual_yaw_offset: float = 0.0
 var _touch_move: Vector2 = Vector2.ZERO
 var _touch_sprint: bool = false
 var _focus_timer := 0.0
@@ -51,10 +54,48 @@ func _ready() -> void:
 	set_physics_process(false)
 
 func _build_character() -> void:
+	# The rigged GLB is fetched from its licensed source during cloud builds.
+	# A procedural fallback keeps source checkouts playable before the fetch step.
+	var pilot_path := "res://" + CHARACTER_PILOT_RELATIVE_PATH
+	if ResourceLoader.exists(pilot_path):
+		var pilot_scene := ResourceLoader.load(pilot_path) as PackedScene
+		if pilot_scene:
+			var model_instance := pilot_scene.instantiate() as Node3D
+			if model_instance:
+				var animation_nodes := model_instance.find_children("*", "AnimationPlayer", true, false)
+				if not animation_nodes.is_empty():
+					var candidate_player := animation_nodes[0] as AnimationPlayer
+					var required_clips := ["Idle", "Walk", "Run", "Wave"]
+					var clips_ready := candidate_player != null
+					if candidate_player:
+						for clip_name in required_clips:
+							clips_ready = clips_ready and candidate_player.has_animation(clip_name)
+					if clips_ready:
+						_visual_root = model_instance
+						_visual_root.name = "CharacterVisual"
+						_visual_yaw_offset = PI
+						_visual_root.rotation.y = _visual_yaw_offset
+						add_child(_visual_root)
+						_animation_player = candidate_player
+						_animation_player.play("Idle")
+						return
+				model_instance.free()
 	_visual_root = HUMAN_VISUAL.new()
 	_visual_root.name = "CharacterVisual"
 	add_child(_visual_root)
 	_visual_root.call("configure", Color("354e50"), Color("73513d"), Color("665039"))
+
+func _update_visual_animation(movement: float, delta: float) -> void:
+	if _animation_player:
+		var next_animation := "Idle"
+		if movement > 0.08:
+			next_animation = "Run" if is_sprinting else "Walk"
+		if not _animation_player.has_animation(next_animation):
+			next_animation = "Idle"
+		if _animation_player.current_animation != next_animation or not _animation_player.is_playing():
+			_animation_player.play(next_animation, 0.16)
+	elif _visual_root and _visual_root.has_method("animate"):
+		_visual_root.call("animate", movement, delta)
 
 func activate(saved_position: Variant = null) -> void:
 	camera.make_current()
@@ -141,7 +182,7 @@ func _physics_process(delta: float) -> void:
 	if direction.length() > 0.08:
 		velocity.x = direction.x * speed
 		velocity.z = direction.z * speed
-		_visual_root.rotation.y = lerp_angle(_visual_root.rotation.y, atan2(-direction.x, -direction.z), 10.0 * delta)
+		_visual_root.rotation.y = lerp_angle(_visual_root.rotation.y, atan2(-direction.x, -direction.z) + _visual_yaw_offset, 10.0 * delta)
 	else:
 		velocity.x = move_toward(velocity.x, 0.0, 16.0 * delta)
 		velocity.z = move_toward(velocity.z, 0.0, 16.0 * delta)
@@ -162,7 +203,7 @@ func _physics_process(delta: float) -> void:
 	if _focus_timer >= 0.12:
 		_focus_timer = 0.0
 		_update_interaction_focus()
-	_visual_root.call("animate", direction.length(), delta)
+	_update_visual_animation(direction.length(), delta)
 	if is_sprinting:
 		stamina = maxf(0.0, stamina - 20.0 * delta)
 	else:

@@ -349,3 +349,75 @@ The latest known pushed gameplay commit is `b77cd7ddbd9d0705063027db4a3b89e60cc3
 ### Regression coverage added
 - Extended `tests/art_slice_test.gd` to instantiate/configure the survivor visual, assert the expected detail-node floor and both articulated arm/leg pivot sets, and execute an animation tick.
 - Test source committed as `6a7f60fb8a3e68ae191eea1c5bcbe800c4ab376f`. CI is still the authority for parser and runtime validation; the result is pending.
+
+
+## 2027-01-02 — Isolated hero-street visual production branch
+
+### Branch discipline
+- Created `feature/hero-street-visuals-2027-01-02` from main at `232fc5f060682dc708531e6a0dd462422a209103`.
+- All work in this production slice is isolated on that branch. It has not been merged into main and does not replace the live Pages deployment.
+- Enabled the Web build workflow for `feature/**` branches. The Pages deployment job remains restricted to main.
+
+### Implemented on the feature branch
+- Expanded the hero-frontage procedural architecture with corner pilasters, horizontal string courses, balcony corbels and lower rain-pipe offsets.
+- Added upper-floor window recesses, lintels, deeper sills, jambs, transoms, central mullions, selected painted shutters and planters.
+- Added rooftop utility water tanks to two landmark buildings to reinforce the coastal mixed-use setting.
+- Routed all added small box details through the existing sector-based MultiMesh batching system; no new collision bodies were introduced for decorative pieces.
+- Extended the art-slice test to require at least ten detailed upper-floor window assemblies and confirm visual batches are flushed.
+
+### Feature branch commits
+- `21a0a10` — layered architectural detail on hero street façades.
+- `96e8c21` — art-slice test coverage for façade detail and batching.
+- `d0c3e58` — enable Web QA for feature branches.
+
+### Verification status
+- The feature-branch workflow configuration has been pushed. CI execution and visual appearance remain pending; do not merge until validation, Godot 4.8 import, Web export, browser QA and visual review have been checked.
+- This is a procedural architecture refinement, not yet the final realistic-asset pass. The character models remain procedural prototypes; source/license review and a realistic rigged-character pilot are still open.
+- Do not merge this branch until the user approves the visual review build and the full required checks pass.
+
+
+### Hero-street façade pilot — branch update
+
+- Added four-frontage architectural layers: corner pilasters, plinths/caps, horizontal string courses, recessed upper windows, deeper lintels/sills/jambs, transoms, mullions, painted partial shutters, selected planter boxes, balcony corbels and rainwater offsets.
+- Added two compact wall-mounted condenser units per frontage, including vent slats, mounting feet and drain runs; added electrical meter housings, display windows, labels, conduit and cable runs.
+- Added cylindrical rooftop water tanks with steel bands to the Kijani Repair and Job Home buildings.
+- All small box-shaped trim and utility details use the existing sector MultiMesh batching path; decorative details do not add collision bodies.
+- The art-slice test now checks the façade detail counters, tank count/mesh type, batching flush and the existing survivor articulation.
+
+### Tank regression correction
+- The Web workflow on commit `f5833ed` exposed a faulty test lookup: the tank nodes were being constructed, but the test's recursive child lookup returned none. The world generator now retains explicit references to the two created tank MeshInstances and the test checks those references directly.
+- The failing run's prior steps had passed Godot import, headless startup, opening/restart/navigation/supermarket/footstep tests. The hero art test then failed only at the tank lookup assertion; later Web export and browser steps were skipped.
+- The explicit-reference correction is committed in `15e8f7a` and `edb079d`. Validation and Web build runs for the latest commit are queued; do not mark the correction passed until those runs complete.
+
+
+## 2027-01-02 — Hero street, rigged Job pilot and browser release gate
+
+### Production branch
+- Branch: `feature/hero-street-visuals-2027-01-02`.
+- Verified feature head before merge review: `1f89b3fc16ad41618383c40c1d104b0c112d229d`.
+- The branch was created from `main` at `232fc5f060682dc708531e6a0dd462422a209103`; at the time of this entry, it is 56 commits ahead and 0 behind. No merge had yet been performed.
+- Work remains isolated until the user-requested merge. The Pages deployment workflow is restricted to `main`.
+
+### Implemented
+- Built out the Kijani hero block: layered façade trims and recessed window assemblies, shutters, selected planters, balconies, service tanks, paired AC condensers, electrical meters and conduit/cable runs.
+- Replaced the stack-of-prisms tree crowns with tapered trunks, batched branches and paired MultiMesh foliage groups; added the coastal timber pole, transformer, insulator and sagged utility-wire network.
+- Improved the procedural player and infected character prototypes with articulated hands/arms/legs, garment wear details and multiple infected palettes.
+- Added a CC BY 4.0 rigged character pilot for Job from [Base Bodies by vinish.dev](https://vinish.dev/free-3d-models/base-bodies). The GLB is fetched during CI rather than committed; `tools/fetch_character_pilot.py` validates the GLB header, rig, required animation names and triangle budget, writes SHA-256 and a JSON provenance report. The old procedural player visual remains the fallback. Required in-game attribution is available from the menu's **Credits & Licences** page.
+- Added art-slice regression coverage for the new environment batches, infected model and rigged player animation selection; added asset-fetcher/attribution contract tests.
+
+### Latest verified CI evidence
+- Web workflow run: [53243290002](https://github.com/jobthevibecoder-cloud/zombiegame/actions/runs/53243290002) on `1f89b3fc16ad41618383c40c1d104b0c112d229d` — **SUCCESS**.
+- All steps passed: Python/static contracts, Godot 4.8 checksum-verified import, licensed pilot fetch/audit, Godot headless startup, mission progression, restart, roadside navigation, supermarket searches, grounded footsteps, hero art/spatial audio, jumping/furnished homes, release/debug Web exports, itch.io ZIP packaging, Chromium desktop/mobile gameplay QA, and release browser-startup smoke.
+- Uploaded artifact: `SIREN_ZERO_web_html5`, artifact ID `18442883994`, 49,785,981 bytes; includes the release ZIP/checksum, browser QA screenshots/JSON and character pilot audit. Retention expires 2027-02-01.
+- The Pages upload/deploy steps were correctly skipped for the feature branch. The live Pages build still came from `main` at this point.
+
+### Remaining after merge request
+1. Open and merge a pull request into `main` after the successful branch checks.
+2. Verify the `main` Web workflow and GitHub Pages deployment on the merge commit.
+3. Browser-test the deployed Pages URL, not only the branch export: check initial load, start/play, movement and camera, HUD, interaction, save/reload and mobile-emulated touch. Keep screenshots/evidence and distinguish CI Chromium checks from physical-device performance.
+4. Offer the deployed build for the user's own visual review. The current character is a pilot with a plain base-layer outfit; it is not the final Job outfit, and Mara/Kito remain procedural. Hero-street details are still a high-quality procedural pass, not the final complete authored asset set.
+
+### Current limitations
+- No local Godot run or user's hardware inspection has been performed. GitHub-hosted Godot and Chromium results do not certify FPS on the user's laptop or physical mobile devices.
+- The CC BY 4.0 pilot is currently for Job only; don't replicate it across NPCs until art direction, cloth fit, triangle/skinning cost and on-device performance are reviewed.
+- Keep the main Pages deployment as the only public URL; don't describe the feature branch artifact as already live.
