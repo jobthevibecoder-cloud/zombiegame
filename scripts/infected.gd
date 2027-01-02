@@ -99,16 +99,16 @@ func _build_visual() -> void:
 	# Two leg pivots, knees and worn boots give the infected a proper walk cycle.
 	for side in [-1.0, 1.0]:
 		var hip := Node3D.new()
-		hip.position = Vector3(side * 0.17, 0.76, 0)
+		hip.position = Vector3(side * 0.17, 0.96, 0)
 		add_child(hip)
 		_leg_pivots.append(hip)
-		_add_capsule(hip, 0.16, 0.62, Vector3(0, -0.28, 0), torn_cloth)
+		_add_capsule(hip, 0.16, 0.70, Vector3(0, -0.18, 0), torn_cloth)
 		var knee := Node3D.new()
-		knee.position = Vector3(0, -0.53, 0)
+		knee.position = Vector3(0, -0.42, 0)
 		hip.add_child(knee)
-		_add_capsule(knee, 0.13, 0.56, Vector3(0, -0.25, 0.015), exposed)
-		_add_box(knee, Vector3(0.25, 0.14, 0.38), Vector3(0, -0.53, -0.09), boot_mat)
-		_add_oval_local(knee, Vector3(0.13, 0.07, 0.20), Vector3(0, -0.54, -0.17), boot_mat)
+		_add_capsule(knee, 0.13, 0.52, Vector3(0, -0.18, 0.015), exposed)
+		_add_box(knee, Vector3(0.25, 0.14, 0.38), Vector3(0, -0.43, -0.09), boot_mat)
+		_add_oval_local(knee, Vector3(0.13, 0.07, 0.20), Vector3(0, -0.45, -0.17), boot_mat)
 
 	var collision := CollisionShape3D.new()
 	var capsule := CapsuleShape3D.new()
