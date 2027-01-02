@@ -436,12 +436,29 @@ func _add_hero_frontage(pos: Vector3, size: Vector3, index: int) -> void:
 			_add_visual_box("StreetWindowFrame", Vector3(0.10, 1.18, 1.28), Vector3(face_x + side * 0.04, window_y, window_z), mats.metal)
 			_add_visual_box("StreetWindowGlass", Vector3(0.04, 0.98, 1.08), Vector3(face_x + side * 0.11, window_y, window_z), mats.window_lit if (index + floor_index) % 3 == 0 else mats.window)
 			_add_hero_window_trim(face_x, side, window_y, window_z, index, floor_index)
+	# Wall-mounted condenser units and visible refrigerant drains give the
+	# apartments a believable service layer without adding dynamic simulation.
+	_add_facade_ac_unit(face_x, side, pos.z - size.z * 0.39, index)
+	_add_facade_ac_unit(face_x, side, pos.z + size.z * 0.39, index + 1)
 	# A compact rooftop service tank gives the mixed-use block a coastal utility detail.
 	if index == 2 or index == 5:
 		_add_visual_box("RoofTankBase", Vector3(1.35, 0.18, 1.20), Vector3(pos.x, size.y + 0.10, pos.z - size.z * 0.20), mats.metal)
 		_add_visual_box("RoofWaterTank", Vector3(1.10, 1.35, 1.00), Vector3(pos.x, size.y + 0.86, pos.z - size.z * 0.20), mats.wall_pale)
 		_add_visual_box("RoofTankRim", Vector3(1.17, 0.10, 1.07), Vector3(pos.x, size.y + 1.56, pos.z - size.z * 0.20), mats.metal)
 		_add_visual_box("TankOutlet", Vector3(0.10, 0.55, 0.10), Vector3(pos.x + 0.52, size.y + 0.35, pos.z - size.z * 0.20), mats.rust)
+
+
+func _add_facade_ac_unit(face_x: float, side: float, unit_z: float, style_index: int) -> void:
+	var unit_x := face_x + side * 0.22
+	var unit_y := 2.92
+	var casing: Material = mats.wall_pale if style_index % 2 == 0 else mats.wall_cool
+	_add_visual_box("ACCondenserCasing", Vector3(0.36, 0.48, 0.68), Vector3(unit_x, unit_y, unit_z), casing)
+	_add_visual_box("ACCondenserFace", Vector3(0.045, 0.34, 0.54), Vector3(face_x + side * 0.415, unit_y, unit_z), mats.metal)
+	for vent in range(6):
+		_add_visual_box("ACVent", Vector3(0.025, 0.025, 0.48), Vector3(face_x + side * 0.444, unit_y - 0.135 + float(vent) * 0.054, unit_z), mats.wall_dark)
+	for bracket_side in [-1.0, 1.0]:
+		_add_visual_box("ACMount", Vector3(0.22, 0.055, 0.11), Vector3(unit_x, 2.64, unit_z + bracket_side * 0.22), mats.rust)
+	_add_visual_box("ACDrain", Vector3(0.035, 0.56, 0.035), Vector3(face_x + side * 0.18, 2.36, unit_z + 0.34), mats.rust)
 
 func _add_hero_window_trim(face_x: float, side: float, window_y: float, window_z: float, building_index: int, floor_index: int) -> void:
 	var trim_x := face_x + side * 0.19
