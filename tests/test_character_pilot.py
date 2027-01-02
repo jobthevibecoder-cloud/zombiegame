@@ -44,13 +44,13 @@ class CharacterPilotAssetTests(unittest.TestCase):
 
     def test_glb_parser_rejects_bad_magic(self):
         with self.assertRaisesRegex(ValueError, "GLB header"):
-            FETCHER.parse_glb_metadata(b"not-a-glb-file")
+            FETCHER.parse_glb_metadata(b"not-a-glb-file" + bytes(6))
 
     def test_player_uses_rigged_pilot_when_present_and_keeps_procedural_fallback(self):
         player = (ROOT / "scripts" / "player_controller.gd").read_text(encoding="utf-8")
         self.assertIn('CHARACTER_PILOT_RELATIVE_PATH := "assets/characters/job_pilot.glb"', player)
         self.assertIn("ResourceLoader.exists(pilot_path)", player)
-        self.assertIn('candidate_player.play("Idle")', player)
+        self.assertIn('_animation_player.play("Idle")', player)
         self.assertIn("next_animation = \"Run\" if is_sprinting else \"Walk\"", player)
         self.assertIn("HUMAN_VISUAL.new()", player)
 
