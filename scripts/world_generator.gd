@@ -612,9 +612,9 @@ func _add_tree(pos: Vector3) -> void:
 	branch_batch.mesh = branch_mesh
 	branch_batch.instance_count = 3
 	var branch_transforms := [
-		Transform3D(Basis.from_euler(Vector3(0, 0, -0.78)) * Basis.from_scale(Vector3.ONE * Vector3(1.0, 1.65, 1.0)), pos + Vector3(0, 2.25, 0)),
+		Transform3D(Basis.from_euler(Vector3(0, 0, -0.78)) * Basis.from_scale(Vector3(1.0, 1.65, 1.0)), pos + Vector3(0, 2.25, 0)),
 		Transform3D(Basis.from_euler(Vector3(0, 0, 0.78)) * Basis.from_scale(Vector3.ONE * Vector3(1.0, 1.65, 1.0)), pos + Vector3(0, 2.25, 0)),
-		Transform3D(Basis.from_euler(Vector3(0.78, 0.0, 0.0)) * Basis.from_scale(Vector3.ONE * Vector3(1.0, 1.45, 1.0)), pos + Vector3(0, 2.35, 0))
+		Transform3D(Basis.from_euler(Vector3(0.78, 0.0, 0.0)) * Basis.from_scale(Vector3(1.0, 1.45, 1.0)), pos + Vector3(0, 2.35, 0))
 	]
 	for index in range(branch_transforms.size()):
 		branch_batch.set_instance_transform(index, branch_transforms[index])
