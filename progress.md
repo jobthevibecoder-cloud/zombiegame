@@ -332,3 +332,15 @@ The next implementation slice remains intentionally narrow: improve one represen
 ### Current constraints and honesty
 
 The latest known pushed gameplay commit is `b77cd7ddbd9d0705063027db4a3b89e60cc38c19`; follow-up documentation commits reconcile the README and performance notes. The latest verified workflow evidence is recorded above and in the linked GitHub Actions runs. This session has not inspected an actual local working tree or run Godot on the user's PC. Do not imply that unpushed local changes have been recovered or that new 3D assets have been integrated. The GitHub Pages build is suitable for the user's ongoing visual review, but it is not yet certified for real low-end hardware or physical mobile devices.
+
+
+## 2027-01-02 — Survivor visual pilot refinement
+
+### Implemented
+- Refined the original procedural human visual in `scripts/human_visual.gd`: added small eye whites and pupils, brows, ears, nose and mouth, plus a layered collar/torso panel and restrained garment seam details.
+- Kept the existing articulated limb pivots, animation API, outfit palette inputs and lightweight shared sphere mesh approach. No imported character asset or external license dependency was introduced.
+
+### Validation status
+- Change committed to `main` as `573dd963ac1a168a089e71dbf3e97e025b2939a6`.
+- The commit has just been pushed; its GitHub Actions workflow run has not yet appeared in the run lookup. Godot import, scene startup, browser export, gameplay QA and visual appearance are therefore **pending**, not passed.
+- This is a modest procedural character-detail pass, not a replacement for a realistic rigged character asset. It needs in-game visual review before being accepted.
