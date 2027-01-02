@@ -38,6 +38,14 @@ func _ready() -> void:
 		failures.append("Balanced profile should disable the reflection probe")
 	if not world.mats["hero_wall_0"].normal_enabled:
 		failures.append("Balanced profile should restore normal mapping")
+	var human := preload("res://scripts/human_visual.gd").new()
+	human.configure(Color("526f75"), Color("9a694e"), Color("394c45"))
+	add_child(human)
+	if human.get_child_count() < 20:
+		failures.append("Human visual is missing expected face and garment detail")
+	if human._legs.size() != 2 or human._arms.size() != 2:
+		failures.append("Human visual lost articulated limb pivots")
+	human.animate(0.8, 1.0 / 60.0)
 	if failures.is_empty():
 		print("[PASS] Hero materials, quality profiles and spatial audio")
 		get_tree().quit(0)
