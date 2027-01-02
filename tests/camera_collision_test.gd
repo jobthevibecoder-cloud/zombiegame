@@ -21,7 +21,7 @@ func _ready() -> void:
 	add_child(wall)
 	await get_tree().physics_frame
 	player._update_camera_distance()
-	var blocked_distance := player.camera.position.z
+	var blocked_distance: float = float(player.camera.position.z)
 	if blocked_distance >= 2.3 or blocked_distance <= 0.65:
 		failures.append("Camera did not maintain safe clearance from a wall: %s" % blocked_distance)
 
