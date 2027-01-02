@@ -49,7 +49,14 @@ func _create_material_library() -> void:
 		"paint_ochre": _mat(Color("c18c53")),
 		"white": _mat(Color("d8d5c6")),
 		"red": _mat(Color("8d493d")),
-		"water": _mat(Color("426e77"), 0.3, 0.12)
+		"water": _mat(Color("426e77"), 0.3, 0.12),
+		# Hero-street finishes are kept separate from the district-wide blockout palette.
+		"hero_trim": _mat(Color("c5b7a1"), 0.78, 0.04),
+		"hero_metal": _mat(Color("526266"), 0.38, 0.72),
+		"hero_glass": _mat(Color("193341"), 0.16, 0.48),
+		"hero_canopy": _mat(Color("496e73"), 0.62, 0.02),
+		"hero_paint_ochre": _mat(Color("a87348"), 0.76, 0.0),
+		"hero_paint_blue": _mat(Color("456c72"), 0.74, 0.0)
 	}
 
 	# World-space mapping keeps the surface scale consistent across façades.
@@ -374,9 +381,9 @@ func _add_hero_frontage(pos: Vector3, size: Vector3, index: int) -> void:
 	var accent := Color("55d9d0") if index % 2 == 0 else Color("d96a9e")
 	var neon := _mat(accent, 0.38, 0.12, true)
 	neon.emission_energy_multiplier = 1.8
-	_add_visual_box("ShopSignBacking", Vector3(0.16, 0.85, size.z * 0.76), Vector3(face_x + side * 0.08, 2.85, pos.z), mats.metal)
+	_add_visual_box("ShopSignBacking", Vector3(0.16, 0.85, size.z * 0.76), Vector3(face_x + side * 0.08, 2.85, pos.z), mats.hero_metal)
 	_add_visual_box("ShopSignTube", Vector3(0.08, 0.055, size.z * 0.70), Vector3(face_x + side * 0.18, 2.48, pos.z), neon)
-	_add_visual_box("ShopCanopy", Vector3(1.05, 0.12, size.z * 0.80), Vector3(face_x + side * 0.48, 2.34, pos.z), mats.paint_blue)
+	_add_visual_box("ShopCanopy", Vector3(1.05, 0.12, size.z * 0.80), Vector3(face_x + side * 0.48, 2.34, pos.z), mats.hero_canopy)
 	var title := Label3D.new()
 	title.text = ["KIJANI REPAIR", "PORT PHARMACY", "JOB HOME", "SUPERMARKET"][index - 2]
 	title.font_size = 36
@@ -390,9 +397,9 @@ func _add_hero_frontage(pos: Vector3, size: Vector3, index: int) -> void:
 	# a built façade rather than a flat box, without adding collision bodies.
 	for edge in [-1.0, 1.0]:
 		var edge_z := pos.z + float(edge) * (size.z * 0.5 - 0.14)
-		_add_visual_box("FacadePilaster", Vector3(0.18, size.y, 0.20), Vector3(face_x + side * 0.08, size.y * 0.5, edge_z), mats.concrete)
-		_add_visual_box("PilasterBase", Vector3(0.28, 0.20, 0.30), Vector3(face_x + side * 0.13, 0.20, edge_z), mats.sidewalk)
-		_add_visual_box("PilasterCap", Vector3(0.28, 0.16, 0.30), Vector3(face_x + side * 0.13, size.y - 0.20, edge_z), mats.sidewalk)
+		_add_visual_box("FacadePilaster", Vector3(0.18, size.y, 0.20), Vector3(face_x + side * 0.08, size.y * 0.5, edge_z), mats.hero_trim)
+		_add_visual_box("PilasterBase", Vector3(0.28, 0.20, 0.30), Vector3(face_x + side * 0.13, 0.20, edge_z), mats.hero_trim)
+		_add_visual_box("PilasterCap", Vector3(0.28, 0.16, 0.30), Vector3(face_x + side * 0.13, size.y - 0.20, edge_z), mats.hero_trim)
 	for course_y in [3.15, 5.95]:
 		if course_y < size.y - 0.35:
 			_add_visual_box("FacadeStringCourse", Vector3(0.16, 0.075, size.z - 0.12), Vector3(face_x + side * 0.12, course_y, pos.z), mats.wall_pale)
@@ -400,27 +407,27 @@ func _add_hero_frontage(pos: Vector3, size: Vector3, index: int) -> void:
 		# Ground-floor glazing and a recessed service door face the street.
 		for bay in [-1.0, 1.0]:
 			var bay_z: float = pos.z + float(bay) * size.z * 0.23
-			_add_visual_box("ShopFrame", Vector3(0.12, 1.72, 1.65), Vector3(face_x + side * 0.06, 1.08, bay_z), mats.metal)
-			_add_visual_box("ShopGlass", Vector3(0.05, 1.47, 1.43), Vector3(face_x + side * 0.14, 1.10, bay_z), mats.window)
-			_add_visual_box("ShopMullion", Vector3(0.07, 1.48, 0.045), Vector3(face_x + side * 0.18, 1.10, bay_z), mats.metal)
+			_add_visual_box("ShopFrame", Vector3(0.12, 1.72, 1.65), Vector3(face_x + side * 0.06, 1.08, bay_z), mats.hero_metal)
+			_add_visual_box("ShopGlass", Vector3(0.05, 1.47, 1.43), Vector3(face_x + side * 0.14, 1.10, bay_z), mats.hero_glass)
+			_add_visual_box("ShopMullion", Vector3(0.07, 1.48, 0.045), Vector3(face_x + side * 0.18, 1.10, bay_z), mats.hero_metal)
 			_add_visual_box("CanopyBracket", Vector3(0.68, 0.07, 0.07), Vector3(face_x + side * 0.35, 2.18, bay_z), mats.rust)
 	# Rainwater pipes, gutter outlets and balcony structure follow the façades.
 	_add_visual_box("RainPipe", Vector3(0.12, size.y, 0.12), Vector3(face_x + side * 0.12, size.y * 0.5, pos.z + size.z * 0.46), mats.rust)
 	_add_visual_box("RainPipeOffset", Vector3(0.24, 0.12, 0.12), Vector3(face_x + side * 0.18, 0.28, pos.z + size.z * 0.46), mats.rust)
-	_add_visual_box("BalconyDeck", Vector3(0.85, 0.14, size.z * 0.72), Vector3(face_x + side * 0.40, 3.78, pos.z), mats.concrete)
-	_add_visual_box("BalconyRail", Vector3(0.065, 0.065, size.z * 0.72), Vector3(face_x + side * 0.79, 4.68, pos.z), mats.metal)
+	_add_visual_box("BalconyDeck", Vector3(0.85, 0.14, size.z * 0.72), Vector3(face_x + side * 0.40, 3.78, pos.z), mats.hero_trim)
+	_add_visual_box("BalconyRail", Vector3(0.065, 0.065, size.z * 0.72), Vector3(face_x + side * 0.79, 4.68, pos.z), mats.hero_metal)
 	for rail_index in range(7):
 		var rail_z := pos.z + (float(rail_index) / 6.0 - 0.5) * size.z * 0.70
-		_add_visual_box("BalconyPost", Vector3(0.055, 0.86, 0.055), Vector3(face_x + side * 0.79, 4.23, rail_z), mats.metal)
+		_add_visual_box("BalconyPost", Vector3(0.055, 0.86, 0.055), Vector3(face_x + side * 0.79, 4.23, rail_z), mats.hero_metal)
 	for support_index in range(3):
 		var support_z := pos.z + (float(support_index) - 1.0) * size.z * 0.22
-		_add_visual_box("BalconyCorbel", Vector3(0.32, 0.34, 0.30), Vector3(face_x + side * 0.32, 3.51, support_z), mats.concrete)
+		_add_visual_box("BalconyCorbel", Vector3(0.32, 0.34, 0.30), Vector3(face_x + side * 0.32, 3.51, support_z), mats.hero_trim)
 	# Shallow cornices and canopy seams catch the warm street light.
-	_add_visual_box("FacadeCornice", Vector3(0.24, 0.16, size.z + 0.12), Vector3(face_x + side * 0.10, size.y - 0.30, pos.z), mats.concrete)
-	_add_visual_box("CanopyGutter", Vector3(0.12, 0.12, size.z * 0.80), Vector3(face_x + side * 0.98, 2.29, pos.z), mats.metal)
+	_add_visual_box("FacadeCornice", Vector3(0.24, 0.16, size.z + 0.12), Vector3(face_x + side * 0.10, size.y - 0.30, pos.z), mats.hero_trim)
+	_add_visual_box("CanopyGutter", Vector3(0.12, 0.12, size.z * 0.80), Vector3(face_x + side * 0.98, 2.29, pos.z), mats.hero_metal)
 	for seam in range(8):
 		var seam_z := pos.z + (float(seam) / 7.0 - 0.5) * size.z * 0.76
-		_add_visual_box("CanopySeam", Vector3(0.94, 0.025, 0.025), Vector3(face_x + side * 0.48, 2.41, seam_z), mats.metal)
+		_add_visual_box("CanopySeam", Vector3(0.94, 0.025, 0.025), Vector3(face_x + side * 0.48, 2.41, seam_z), mats.hero_metal)
 	if index == 2 or index == 3:
 		var light := OmniLight3D.new()
 		light.name = "ShopPractical"
@@ -436,8 +443,8 @@ func _add_hero_frontage(pos: Vector3, size: Vector3, index: int) -> void:
 			var window_z: float = pos.z + float(bay) * size.z * 0.24
 			var window_y := 1.5 + float(floor_index) * 2.45
 			_add_visual_box("WindowRecess", Vector3(0.06, 1.10, 1.42), Vector3(face_x + side * 0.035, window_y, window_z), mats.wall_dark)
-			_add_visual_box("StreetWindowFrame", Vector3(0.10, 1.18, 1.28), Vector3(face_x + side * 0.04, window_y, window_z), mats.metal)
-			_add_visual_box("StreetWindowGlass", Vector3(0.04, 0.98, 1.08), Vector3(face_x + side * 0.11, window_y, window_z), mats.window_lit if (index + floor_index) % 3 == 0 else mats.window)
+			_add_visual_box("StreetWindowFrame", Vector3(0.10, 1.18, 1.28), Vector3(face_x + side * 0.04, window_y, window_z), mats.hero_metal)
+			_add_visual_box("StreetWindowGlass", Vector3(0.04, 0.98, 1.08), Vector3(face_x + side * 0.11, window_y, window_z), mats.window_lit if (index + floor_index) % 3 == 0 else mats.hero_glass)
 			_add_hero_window_trim(face_x, side, window_y, window_z, index, floor_index)
 	# Wall-mounted condenser units and visible refrigerant drains give the
 	# apartments a believable service layer without adding dynamic simulation.
@@ -447,7 +454,7 @@ func _add_hero_frontage(pos: Vector3, size: Vector3, index: int) -> void:
 	# A compact rooftop service tank gives the mixed-use block a coastal utility detail.
 	if index == 2 or index == 5:
 		var tank_pos := Vector3(pos.x, size.y + 0.86, pos.z - size.z * 0.20)
-		_add_visual_box("RoofTankBase", Vector3(1.35, 0.18, 1.20), Vector3(pos.x, size.y + 0.10, tank_pos.z), mats.metal)
+		_add_visual_box("RoofTankBase", Vector3(1.35, 0.18, 1.20), Vector3(pos.x, size.y + 0.10, tank_pos.z), mats.hero_metal)
 		var tank_mesh := CylinderMesh.new()
 		tank_mesh.top_radius = 0.55
 		tank_mesh.bottom_radius = 0.55
@@ -481,11 +488,11 @@ func _add_facade_service_meter(face_x: float, side: float, meter_z: float, style
 	_hero_facade_meter_count += 1
 	var meter_x := face_x + side * 0.16
 	_add_visual_box("UtilityMeterCasing", Vector3(0.30, 0.46, 0.20), Vector3(meter_x, 1.22, meter_z), mats.wall_dark)
-	_add_visual_box("UtilityMeterDoor", Vector3(0.035, 0.34, 0.15), Vector3(face_x + side * 0.275, 1.22, meter_z), mats.metal)
+	_add_visual_box("UtilityMeterDoor", Vector3(0.035, 0.34, 0.15), Vector3(face_x + side * 0.275, 1.22, meter_z), mats.hero_metal)
 	_add_visual_box("UtilityMeterGlass", Vector3(0.018, 0.12, 0.085), Vector3(face_x + side * 0.298, 1.27, meter_z), mats.window_lit)
 	_add_visual_box("UtilityMeterLabel", Vector3(0.02, 0.055, 0.11), Vector3(face_x + side * 0.298, 1.12, meter_z), mats.white)
 	_add_visual_box("MeterConduit", Vector3(0.045, 0.70, 0.045), Vector3(face_x + side * 0.10, 0.65, meter_z + 0.13), mats.rust)
-	_add_visual_box("MeterCableRun", Vector3(0.04, 0.04, 0.45), Vector3(face_x + side * 0.11, 1.62, meter_z + 0.24), mats.metal)
+	_add_visual_box("MeterCableRun", Vector3(0.04, 0.04, 0.45), Vector3(face_x + side * 0.11, 1.62, meter_z + 0.24), mats.hero_metal)
 	_add_visual_box("MeterJunction", Vector3(0.16, 0.18, 0.15), Vector3(face_x + side * 0.14, 1.66, meter_z + 0.48), mats.wall_pale if style_index % 2 == 0 else mats.wall_cool)
 
 func _add_facade_ac_unit(face_x: float, side: float, unit_z: float, style_index: int) -> void:
@@ -494,7 +501,7 @@ func _add_facade_ac_unit(face_x: float, side: float, unit_z: float, style_index:
 	var unit_y := 2.92
 	var casing: Material = mats.wall_pale if style_index % 2 == 0 else mats.wall_cool
 	_add_visual_box("ACCondenserCasing", Vector3(0.36, 0.48, 0.68), Vector3(unit_x, unit_y, unit_z), casing)
-	_add_visual_box("ACCondenserFace", Vector3(0.045, 0.34, 0.54), Vector3(face_x + side * 0.415, unit_y, unit_z), mats.metal)
+	_add_visual_box("ACCondenserFace", Vector3(0.045, 0.34, 0.54), Vector3(face_x + side * 0.415, unit_y, unit_z), mats.hero_metal)
 	for vent in range(6):
 		_add_visual_box("ACVent", Vector3(0.025, 0.025, 0.48), Vector3(face_x + side * 0.444, unit_y - 0.135 + float(vent) * 0.054, unit_z), mats.wall_dark)
 	for bracket_side in [-1.0, 1.0]:
@@ -509,15 +516,15 @@ func _add_hero_window_trim(face_x: float, side: float, window_y: float, window_z
 	for jamb_side in [-1.0, 1.0]:
 		_add_visual_box("WindowJamb", Vector3(0.22, 1.20, 0.11), Vector3(trim_x, window_y, window_z + float(jamb_side) * 0.72), mats.concrete)
 	# A metal transom and central mullion add subdivisions to the glazing.
-	_add_visual_box("WindowTransom", Vector3(0.07, 0.045, 1.08), Vector3(face_x + side * 0.165, window_y + 0.13, window_z), mats.metal)
-	_add_visual_box("WindowMullion", Vector3(0.07, 0.96, 0.045), Vector3(face_x + side * 0.165, window_y, window_z), mats.metal)
+	_add_visual_box("WindowTransom", Vector3(0.07, 0.045, 1.08), Vector3(face_x + side * 0.165, window_y + 0.13, window_z), mats.hero_metal)
+	_add_visual_box("WindowMullion", Vector3(0.07, 0.96, 0.045), Vector3(face_x + side * 0.165, window_y, window_z), mats.hero_metal)
 	# One painted timber shutter is kept partly open; the opposite reveal stays clear.
 	var shutter_side := -1.0 if (building_index + floor_index) % 2 == 0 else 1.0
 	var shutter_z := window_z + shutter_side * 0.88
 	var shutter_material: Material = mats.paint_blue if building_index % 2 == 0 else mats.paint_ochre
 	_add_visual_box("TimberShutter", Vector3(0.10, 0.92, 0.17), Vector3(face_x + side * 0.23, window_y, shutter_z), shutter_material)
 	for slat in range(5):
-		_add_visual_box("ShutterSlat", Vector3(0.035, 0.035, 0.18), Vector3(face_x + side * 0.29, window_y - 0.34 + float(slat) * 0.17, shutter_z), mats.metal)
+		_add_visual_box("ShutterSlat", Vector3(0.035, 0.035, 0.18), Vector3(face_x + side * 0.29, window_y - 0.34 + float(slat) * 0.17, shutter_z), mats.hero_metal)
 	# Selected windows carry a shallow planter, not every bay.
 	if (building_index + floor_index) % 3 == 0:
 		_add_visual_box("WindowPlanter", Vector3(0.24, 0.18, 0.78), Vector3(face_x + side * 0.26, window_y - 0.84, window_z + shutter_side * 0.23), mats.wood)
@@ -609,7 +616,7 @@ func _add_crate(pos: Vector3, stacked: bool) -> void:
 		_add_static_box("SupplyCrateTop", Vector3(0.85, 0.72, 0.85), pos + Vector3(0.12, 1.2, 0), mats.rust)
 
 func _add_lamp(pos: Vector3) -> void:
-	_add_visual_box("LampPost", Vector3(0.12, 5.2, 0.12), pos + Vector3(0, 2.6, 0), mats.metal)
+	_add_visual_box("LampPost", Vector3(0.12, 5.2, 0.12), pos + Vector3(0, 2.6, 0), mats.hero_metal)
 	_add_visual_box("LampHead", Vector3(0.6, 0.16, 0.34), pos + Vector3(0, 5.15, 0), mats.window_lit)
 
 func _add_sign(label: String, pos: Vector3, material: Material) -> void:
@@ -635,16 +642,16 @@ func _build_landmarks() -> void:
 	_add_static_box("RadioStationLintel", Vector3(3.0, 1.0, 0.34), Vector3(0, 5.35, -25.25), mats.wall_cool)
 	_add_visual_box("RadioStationRoof", Vector3(9.8, 0.35, 8.2), Vector3(0, 5.85, -29), mats.roof)
 	_add_visual_box("RadioDesk", Vector3(2.3, 0.92, 0.85), Vector3(0.4, 0.75, -31.2), mats.wood)
-	_add_visual_box("RadioConsole", Vector3(1.45, 0.28, 0.48), Vector3(0.4, 1.32, -31.2), mats.metal)
+	_add_visual_box("RadioConsole", Vector3(1.45, 0.28, 0.48), Vector3(0.4, 1.32, -31.2), mats.hero_metal)
 	_add_visual_box("EmergencyBoard", Vector3(2.0, 1.25, 0.08), Vector3(-2.2, 2.3, -32.48), mats.paint_ochre)
-	_add_visual_box("RadioAntenna", Vector3(0.18, 5.5, 0.18), Vector3(-2.8, 8.65, -29), mats.metal)
-	_add_visual_box("RadioAntennaArm", Vector3(2.1, 0.12, 0.12), Vector3(-2.8, 9.4, -29), mats.metal)
+	_add_visual_box("RadioAntenna", Vector3(0.18, 5.5, 0.18), Vector3(-2.8, 8.65, -29), mats.hero_metal)
+	_add_visual_box("RadioAntennaArm", Vector3(2.1, 0.12, 0.12), Vector3(-2.8, 9.4, -29), mats.hero_metal)
 	_add_sign("ROOFLINE RADIO", Vector3(0, 4.0, -24.9), mats.paint_blue)
 	_add_survivor("MaraVisual", Vector3(3.0, 0.0, -29.0), mats.paint_ochre, Color("73513d"))
 	_add_survivor("KitoVisual", Vector3(9.0, 0.0, -17.0), mats.paint_blue, Color("805c42"))
 	# Water utility station at the eastern edge of the playable slice.
 	_add_static_box("PumpStation", Vector3(8.0, 4.2, 7.2), Vector3(27, 2.1, 19), mats.wall_dark)
-	_add_visual_box("PumpStationDoor", Vector3(1.8, 2.7, 0.12), Vector3(27, 1.35, 15.35), mats.metal)
+	_add_visual_box("PumpStationDoor", Vector3(1.8, 2.7, 0.12), Vector3(27, 1.35, 15.35), mats.hero_metal)
 	_add_sign("PUMP STATION 4", Vector3(27, 3.5, 15.25), mats.paint_ochre)
 
 func _build_interactions() -> void:
