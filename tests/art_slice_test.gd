@@ -18,6 +18,14 @@ func _ready() -> void:
 		failures.append("Expected layered upper-floor façade windows across the hero block")
 	if world._hero_facade_ac_count < 8:
 		failures.append("Expected paired wall-mounted condenser units on each hero frontage")
+	var roof_tanks := world.find_children("RoofWaterTank", "MeshInstance3D", false, false)
+	if roof_tanks.size() != 2:
+		failures.append("Expected two rooftop water tanks on the hero block")
+	else:
+		for tank_node in roof_tanks:
+			var tank_mesh := (tank_node as MeshInstance3D).mesh
+			if not (tank_mesh is CylinderMesh):
+				failures.append("Rooftop water tanks should use cylindrical geometry")
 	if not world._visual_batches.is_empty():
 		failures.append("Hero façade details should be flushed through the sector batching path")
 	var shelf := Node3D.new()
