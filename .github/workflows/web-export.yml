@@ -86,6 +86,9 @@ jobs:
           test -f "$TEMPLATE_DIR/web_nothreads_debug.zip"
           echo "GODOT_EXE=$GODOT_EXE" >> "$GITHUB_ENV"
 
+      - name: Fetch and audit the licensed player character pilot
+        run: python tools/fetch_character_pilot.py --report qa/evidence/character_pilot_asset.json
+
       - name: Import project with Godot 4.8
         run: |
           "$GODOT_EXE" --headless --editor --path . --quit
@@ -175,6 +178,7 @@ jobs:
             qa/evidence/web_release_desktop_startup.png
             qa/evidence/web_release_mobile_startup.png
             qa/evidence/web_release_smoke.json
+            qa/evidence/character_pilot_asset.json
             build/web-qa/**
           if-no-files-found: warn
           retention-days: 30
