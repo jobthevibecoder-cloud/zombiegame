@@ -10,6 +10,7 @@ var _hero_facade_ac_count: int = 0
 var _hero_facade_meter_count: int = 0
 var _hero_facade_tanks: Array[MeshInstance3D] = []
 var _hero_window_dressing_count: int = 0
+var _tree_canopy_count: int = 0
 
 func build() -> void:
 	_create_material_library()
@@ -586,23 +587,75 @@ func _build_street_life() -> void:
 	_add_sign("OLD PORT MARKET", Vector3(-25, 3.3, -39), mats.paint_blue)
 
 func _add_tree(pos: Vector3) -> void:
+	_tree_canopy_count += 1
+	# Tapered trunk and grouped branches preserve the street silhouette with
+	# fewer separate render submissions than the old stack of prism crowns.
 	var trunk := MeshInstance3D.new()
 	var trunk_mesh := CylinderMesh.new()
-	trunk_mesh.top_radius = 0.18
-	trunk_mesh.bottom_radius = 0.28
-	trunk_mesh.height = 2.8
+	trunk_mesh.top_radius = 0.14
+	trunk_mesh.bottom_radius = 0.27
+	trunk_mesh.height = 3.2
+	trunk_mesh.radial_segments = 14
+	trunk_mesh.rings = 3
 	trunk.mesh = trunk_mesh
-	trunk.position = pos + Vector3(0, 1.4, 0)
+	trunk.position = pos + Vector3(0, 1.6, 0)
 	trunk.material_override = mats.trunk
 	add_child(trunk)
-	for i in range(3):
-		var crown := MeshInstance3D.new()
-		var crown_mesh := PrismMesh.new()
-		crown_mesh.size = Vector3(2.4 - float(i) * 0.22, 2.6, 2.4 - float(i) * 0.22)
-		crown.mesh = crown_mesh
-		crown.position = pos + Vector3(0, 3.35 + float(i) * 0.55, 0)
-		crown.material_override = mats.leaf if i % 2 == 0 else mats.leaf_light
-		add_child(crown)
+
+	var branch_mesh := CylinderMesh.new()
+	branch_mesh.top_radius = 0.055
+	branch_mesh.bottom_radius = 0.09
+	branch_mesh.height = 1.0
+	branch_mesh.radial_segments = 8
+	var branch_batch := MultiMesh.new()
+	branch_batch.transform_format = MultiMesh.TRANSFORM_3D
+	branch_batch.mesh = branch_mesh
+	branch_batch.instance_count = 3
+	var branch_transforms := [
+		Transform3D(Basis.from_euler(Vector3(0, 0, -0.78)) * Basis.from_scale(Vector3.ONE * Vector3(1.0, 1.65, 1.0)), pos + Vector3(0, 2.25, 0)),
+		Transform3D(Basis.from_euler(Vector3(0, 0, 0.78)) * Basis.from_scale(Vector3.ONE * Vector3(1.0, 1.65, 1.0)), pos + Vector3(0, 2.25, 0)),
+		Transform3D(Basis.from_euler(Vector3(0.78, 0.0, 0.0)) * Basis.from_scale(Vector3.ONE * Vector3(1.0, 1.45, 1.0)), pos + Vector3(0, 2.35, 0))
+	]
+	for index in range(branch_transforms.size()):
+		branch_batch.set_instance_transform(index, branch_transforms[index])
+	var branches := MultiMeshInstance3D.new()
+	branches.multimesh = branch_batch
+	branches.material_override = mats.trunk
+	branches.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(branches)
+
+	var crown_mesh := SphereMesh.new()
+	crown_mesh.radius = 0.5
+	crown_mesh.height = 1.0
+	crown_mesh.radial_segments = 14
+	crown_mesh.rings = 8
+	var dark_leaf_transforms := [
+		Transform3D(Basis.from_scale(Vector3(2.7, 1.10, 2.5)), pos + Vector3(0.0, 3.35, 0.0)),
+		Transform3D(Basis.from_scale(Vector3(2.1, 1.25, 2.0)), pos + Vector3(-0.72, 3.78, 0.18)),
+		Transform3D(Basis.from_scale(Vector3(2.15, 1.16, 2.05)), pos + Vector3(0.74, 3.70, -0.12))
+	]
+	var light_leaf_transforms := [
+		Transform3D(Basis.from_scale(Vector3(1.65, 1.03, 1.55)), pos + Vector3(-0.12, 4.12, 0.30)),
+		Transform3D(Basis.from_scale(Vector3(1.55, 0.92, 1.48)), pos + Vector3(0.55, 3.34, 0.62))
+	]
+	_add_tree_canopy_batch("TreeCanopyDark", crown_mesh, dark_leaf_transforms, mats.leaf)
+	_add_tree_canopy_batch("TreeCanopyLight", crown_mesh, light_leaf_transforms, mats.leaf_light)
+
+
+func _add_tree_canopy_batch(label: String, mesh: Mesh, transforms: Array, material: Material) -> void:
+	var instances := MultiMesh.new()
+	instances.transform_format = MultiMesh.TRANSFORM_3D
+	instances.mesh = mesh
+	instances.instance_count = transforms.size()
+	for index in range(transforms.size()):
+		instances.set_instance_transform(index, transforms[index])
+	var canopy := MultiMeshInstance3D.new()
+	canopy.name = label
+	canopy.multimesh = instances
+	canopy.material_override = material
+	canopy.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	canopy.add_to_group("tree_canopy")
+	add_child(canopy)
 
 func _add_vehicle(pos: Vector3, yaw: float, paint: Material) -> void:
 	var root := Node3D.new()
