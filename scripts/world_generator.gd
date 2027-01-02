@@ -11,6 +11,7 @@ var _hero_facade_meter_count: int = 0
 var _hero_facade_tanks: Array[MeshInstance3D] = []
 var _hero_window_dressing_count: int = 0
 var _tree_canopy_count: int = 0
+var _utility_pole_count: int = 0
 
 func build() -> void:
 	_create_material_library()
@@ -19,6 +20,7 @@ func build() -> void:
 	_build_ground_and_roads()
 	_build_drainage_ambience()
 	_build_hero_street_details()
+	_build_utility_network()
 	_build_wet_street()
 	_build_district_blocks()
 	_build_street_life()
@@ -566,6 +568,100 @@ func _build_drainage_ambience() -> void:
 	water_audio.volume_db = -16.0
 	water_audio.autoplay = DisplayServer.get_name() != "headless"
 	add_child(water_audio)
+
+ 
+func _build_utility_network() -> void:
+	# Three timber poles and one batched cable assembly establish the familiar
+	# overhead service silhouette without scattering individual wire objects.
+	var pole_positions := [Vector3(-9.6, 0.0, -38.0), Vector3(-9.6, 0.0, 0.0), Vector3(-9.6, 0.0, 38.0)]
+	var pole_mesh := CylinderMesh.new()
+	pole_mesh.top_radius = 0.095
+	pole_mesh.bottom_radius = 0.17
+	pole_mesh.height = 7.2
+	pole_mesh.radial_segments = 10
+	var poles := MultiMesh.new()
+	poles.transform_format = MultiMesh.TRANSFORM_3D
+	poles.mesh = pole_mesh
+	poles.instance_count = pole_positions.size()
+	for index in range(pole_positions.size()):
+		poles.set_instance_transform(index, Transform3D(Basis.IDENTITY, pole_positions[index] + Vector3(0, 3.6, 0)))
+	var pole_batch := MultiMeshInstance3D.new()
+	pole_batch.name = "CoastalTimberUtilityPoles"
+	pole_batch.multimesh = poles
+	pole_batch.material_override = mats.trunk
+	pole_batch.add_to_group("utility_poles")
+	add_child(pole_batch)
+	_utility_pole_count = pole_positions.size()
+
+	# Crossarms, pole steps and service boxes share the existing box-sector batches.
+	for position in pole_positions:
+		_add_visual_box("UtilityCrossarm", Vector3(2.45, 0.16, 0.18), position + Vector3(0, 6.42, 0), mats.hero_metal)
+		for step in range(4):
+			_add_visual_box("PoleStep", Vector3(0.42, 0.07, 0.07), position + Vector3(0.19, 1.0 + float(step) * 0.48, 0), mats.hero_metal)
+	_add_visual_box("StreetTransformer", Vector3(0.78, 0.92, 0.64), pole_positions[1] + Vector3(0.0, 5.25, 0.0), mats.hero_metal)
+	_add_visual_box("TransformerCoolingRib", Vector3(0.12, 0.68, 0.58), pole_positions[1] + Vector3(0.45, 5.25, 0.0), mats.metal)
+
+	var insulator_mesh := CylinderMesh.new()
+	insulator_mesh.top_radius = 0.045
+	insulator_mesh.bottom_radius = 0.075
+	insulator_mesh.height = 0.24
+	insulator_mesh.radial_segments = 8
+	var insulators := MultiMesh.new()
+	insulators.transform_format = MultiMesh.TRANSFORM_3D
+	insulators.mesh = insulator_mesh
+	insulators.instance_count = pole_positions.size() * 3
+	var insulator_index := 0
+	for position in pole_positions:
+		for offset in [-0.88, 0.0, 0.88]:
+			var insulator_pos := position + Vector3(float(offset), 6.60, 0.0)
+			insulators.set_instance_transform(insulator_index, Transform3D(Basis.IDENTITY, insulator_pos))
+			insulator_index += 1
+	var insulator_batch := MultiMeshInstance3D.new()
+	insulator_batch.name = "UtilityCeramicInsulators"
+	insulator_batch.multimesh = insulators
+	insulator_batch.material_override = mats.white
+	add_child(insulator_batch)
+
+	var wire_mesh := CylinderMesh.new()
+	wire_mesh.top_radius = 0.016
+	wire_mesh.bottom_radius = 0.022
+	wire_mesh.height = 1.0
+	wire_mesh.radial_segments = 6
+	var wires := MultiMesh.new()
+	wires.transform_format = MultiMesh.TRANSFORM_3D
+	wires.mesh = wire_mesh
+	wires.instance_count = 12
+	var wire_index := 0
+	for span_index in range(pole_positions.size() - 1):
+		var start_z := pole_positions[span_index].z
+		var end_z := pole_positions[span_index + 1].z
+		for wire_offset in [-0.88, 0.0, 0.88]:
+			var start := Vector3(-9.6 + float(wire_offset), 6.74, start_z)
+			var end := Vector3(-9.6 + float(wire_offset), 6.74, end_z)
+			var sag := (start + end) * 0.5 + Vector3(0, -0.52, 0)
+			wires.set_instance_transform(wire_index, _utility_wire_transform(start, sag))
+			wire_index += 1
+			wires.set_instance_transform(wire_index, _utility_wire_transform(sag, end))
+			wire_index += 1
+	var wire_batch := MultiMeshInstance3D.new()
+	wire_batch.name = "SaggedUtilityLines"
+	wire_batch.multimesh = wires
+	wire_batch.material_override = mats.hero_metal
+	wire_batch.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	wire_batch.add_to_group("utility_lines")
+	add_child(wire_batch)
+
+
+func _utility_wire_transform(start: Vector3, end: Vector3) -> Transform3D:
+	var axis := (end - start).normalized()
+	var right := axis.cross(Vector3.UP).normalized()
+	if right.length_squared() < 0.001:
+		right = Vector3.RIGHT
+	var forward := right.cross(axis).normalized()
+	var basis := Basis(right, axis, forward)
+	basis = basis.scaled(Vector3(1.0, start.distance_to(end), 1.0))
+	return Transform3D(basis, (start + end) * 0.5)
+
 
 func _build_street_life() -> void:
 	for position in [Vector3(-8, 0, -39), Vector3(8, 0, -7), Vector3(-8, 0, 17), Vector3(8, 0, 39), Vector3(-34, 0, -18), Vector3(34, 0, 28)]:
