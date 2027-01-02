@@ -54,6 +54,14 @@ class CharacterPilotAssetTests(unittest.TestCase):
         self.assertIn("next_animation = \"Run\" if is_sprinting else \"Walk\"", player)
         self.assertIn("HUMAN_VISUAL.new()", player)
 
+    def test_player_menu_exposes_required_asset_credit(self):
+        hud = (ROOT / "scripts" / "hud.gd").read_text(encoding="utf-8")
+        self.assertIn('CREDITS & LICENCES', hud)
+        self.assertIn('func _show_credits()', hud)
+        self.assertIn('“Base Bodies” by vinish.dev.', hud)
+        self.assertIn('Creative Commons Attribution 4.0 International (CC BY 4.0)', hud)
+        self.assertIn('https://creativecommons.org/licenses/by/4.0/', hud)
+
     def test_web_workflow_fetches_the_model_before_godot_import(self):
         workflow = (ROOT / ".github" / "workflows" / "web-export.yml").read_text(encoding="utf-8")
         fetch_position = workflow.index("python tools/fetch_character_pilot.py")
