@@ -521,7 +521,7 @@ func _add_hero_window_trim(face_x: float, side: float, window_y: float, window_z
 	# One painted timber shutter is kept partly open; the opposite reveal stays clear.
 	var shutter_side := -1.0 if (building_index + floor_index) % 2 == 0 else 1.0
 	var shutter_z := window_z + shutter_side * 0.88
-	var shutter_material: Material = mats.paint_blue if building_index % 2 == 0 else mats.paint_ochre
+	var shutter_material: Material = mats.hero_paint_blue if building_index % 2 == 0 else mats.hero_paint_ochre
 	_add_visual_box("TimberShutter", Vector3(0.10, 0.92, 0.17), Vector3(face_x + side * 0.23, window_y, shutter_z), shutter_material)
 	for slat in range(5):
 		_add_visual_box("ShutterSlat", Vector3(0.035, 0.035, 0.18), Vector3(face_x + side * 0.29, window_y - 0.34 + float(slat) * 0.17, shutter_z), mats.hero_metal)
@@ -616,7 +616,7 @@ func _add_crate(pos: Vector3, stacked: bool) -> void:
 		_add_static_box("SupplyCrateTop", Vector3(0.85, 0.72, 0.85), pos + Vector3(0.12, 1.2, 0), mats.rust)
 
 func _add_lamp(pos: Vector3) -> void:
-	_add_visual_box("LampPost", Vector3(0.12, 5.2, 0.12), pos + Vector3(0, 2.6, 0), mats.hero_metal)
+	_add_visual_box("LampPost", Vector3(0.12, 5.2, 0.12), pos + Vector3(0, 2.6, 0), mats.metal)
 	_add_visual_box("LampHead", Vector3(0.6, 0.16, 0.34), pos + Vector3(0, 5.15, 0), mats.window_lit)
 
 func _add_sign(label: String, pos: Vector3, material: Material) -> void:
@@ -642,16 +642,16 @@ func _build_landmarks() -> void:
 	_add_static_box("RadioStationLintel", Vector3(3.0, 1.0, 0.34), Vector3(0, 5.35, -25.25), mats.wall_cool)
 	_add_visual_box("RadioStationRoof", Vector3(9.8, 0.35, 8.2), Vector3(0, 5.85, -29), mats.roof)
 	_add_visual_box("RadioDesk", Vector3(2.3, 0.92, 0.85), Vector3(0.4, 0.75, -31.2), mats.wood)
-	_add_visual_box("RadioConsole", Vector3(1.45, 0.28, 0.48), Vector3(0.4, 1.32, -31.2), mats.hero_metal)
+	_add_visual_box("RadioConsole", Vector3(1.45, 0.28, 0.48), Vector3(0.4, 1.32, -31.2), mats.metal)
 	_add_visual_box("EmergencyBoard", Vector3(2.0, 1.25, 0.08), Vector3(-2.2, 2.3, -32.48), mats.paint_ochre)
-	_add_visual_box("RadioAntenna", Vector3(0.18, 5.5, 0.18), Vector3(-2.8, 8.65, -29), mats.hero_metal)
-	_add_visual_box("RadioAntennaArm", Vector3(2.1, 0.12, 0.12), Vector3(-2.8, 9.4, -29), mats.hero_metal)
+	_add_visual_box("RadioAntenna", Vector3(0.18, 5.5, 0.18), Vector3(-2.8, 8.65, -29), mats.metal)
+	_add_visual_box("RadioAntennaArm", Vector3(2.1, 0.12, 0.12), Vector3(-2.8, 9.4, -29), mats.metal)
 	_add_sign("ROOFLINE RADIO", Vector3(0, 4.0, -24.9), mats.paint_blue)
 	_add_survivor("MaraVisual", Vector3(3.0, 0.0, -29.0), mats.paint_ochre, Color("73513d"))
 	_add_survivor("KitoVisual", Vector3(9.0, 0.0, -17.0), mats.paint_blue, Color("805c42"))
 	# Water utility station at the eastern edge of the playable slice.
 	_add_static_box("PumpStation", Vector3(8.0, 4.2, 7.2), Vector3(27, 2.1, 19), mats.wall_dark)
-	_add_visual_box("PumpStationDoor", Vector3(1.8, 2.7, 0.12), Vector3(27, 1.35, 15.35), mats.hero_metal)
+	_add_visual_box("PumpStationDoor", Vector3(1.8, 2.7, 0.12), Vector3(27, 1.35, 15.35), mats.metal)
 	_add_sign("PUMP STATION 4", Vector3(27, 3.5, 15.25), mats.paint_ochre)
 
 func _build_interactions() -> void:
