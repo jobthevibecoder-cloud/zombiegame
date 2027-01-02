@@ -70,6 +70,10 @@ func _ready() -> void:
 		failures.append("Human visual is missing expected face and garment detail")
 	if human._legs.size() != 2 or human._arms.size() != 2:
 		failures.append("Human visual lost articulated limb pivots")
+	if human._hands.size() != 2:
+		failures.append("Human visual should retain two articulated hand pivots")
+	if human._sphere == null or human._sphere.radial_segments < 20:
+		failures.append("Human visual should use a smooth shared body mesh")
 	human.animate(0.8, 1.0 / 60.0)
 	if failures.is_empty():
 		print("[PASS] Hero materials, quality profiles and spatial audio")
