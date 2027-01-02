@@ -86,7 +86,10 @@ func _ready() -> void:
 
 	var infected := CharacterBody3D.new()
 	infected.set_script(preload("res://scripts/infected.gd"))
+	infected.set("visual_variant", 1)
 	add_child(infected)
+	if infected.body_material.albedo_color != Color("454044"):
+		failures.append("Infected visual variant should change clothing palette")
 	if infected._leg_pivots.size() != 2 or infected._arm_pivots.size() != 2:
 		failures.append("Infected visual should have two articulated legs and arms")
 	var infected_collision := infected.get_node_or_null("InfectedBodyCollider") as CollisionShape3D
