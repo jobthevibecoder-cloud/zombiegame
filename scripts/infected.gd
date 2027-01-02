@@ -4,6 +4,7 @@ extends CharacterBody3D
 @export var health: float = 55.0
 @export var detection_range: float = 16.0
 @export var attack_damage: float = 9.0
+@export_range(0, 3, 1) var visual_variant: int = 0
 var attack_cooldown: float = 0.0
 var wander_target: Vector3
 var wander_timer: float = 0.0
@@ -49,6 +50,12 @@ func _build_visual() -> void:
 	var pale_eye := StandardMaterial3D.new()
 	pale_eye.albedo_color = Color("c3bda4")
 	pale_eye.roughness = 0.72
+	var cloth_variants := [Color("303734"), Color("454044"), Color("373d45"), Color("4a4237")]
+	var skin_variants := [Color("777d68"), Color("8b765e"), Color("697a73"), Color("87745f")]
+	var variant_index := posmod(visual_variant, cloth_variants.size())
+	body_material.albedo_color = cloth_variants[variant_index]
+	torn_cloth.albedo_color = cloth_variants[(variant_index + 1) % cloth_variants.size()]
+	exposed.albedo_color = skin_variants[variant_index]
 	var boot_mat := StandardMaterial3D.new()
 	boot_mat.albedo_color = Color("282a27")
 	boot_mat.roughness = 1.0
@@ -65,7 +72,7 @@ func _build_visual() -> void:
 	head.position = Vector3(0, 1.91, -0.025)
 	head.rotation.z = -0.08
 	var head_mat := StandardMaterial3D.new()
-	head_mat.albedo_color = Color(0.43, 0.49, 0.42)
+	head_mat.albedo_color = skin_variants[variant_index].lightened(0.06)
 	head_mat.roughness = 0.95
 	head.material_override = head_mat
 	add_child(head)
