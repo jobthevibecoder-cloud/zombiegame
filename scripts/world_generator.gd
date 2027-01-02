@@ -9,6 +9,7 @@ var _hero_facade_detail_count: int = 0
 var _hero_facade_ac_count: int = 0
 var _hero_facade_meter_count: int = 0
 var _hero_facade_tanks: Array[MeshInstance3D] = []
+var _hero_window_dressing_count: int = 0
 
 func build() -> void:
 	_create_material_library()
@@ -56,7 +57,8 @@ func _create_material_library() -> void:
 		"hero_glass": _mat(Color("193341"), 0.16, 0.48),
 		"hero_canopy": _mat(Color("496e73"), 0.62, 0.02),
 		"hero_paint_ochre": _mat(Color("a87348"), 0.76, 0.0),
-		"hero_paint_blue": _mat(Color("456c72"), 0.74, 0.0)
+		"hero_paint_blue": _mat(Color("456c72"), 0.74, 0.0),
+		"hero_curtain": _mat(Color("c4b69a"), 0.92, 0.0)
 	}
 
 	# World-space mapping keeps the surface scale consistent across façades.
@@ -520,6 +522,23 @@ func _add_hero_window_trim(face_x: float, side: float, window_y: float, window_z
 	# A metal transom and central mullion add subdivisions to the glazing.
 	_add_visual_box("WindowTransom", Vector3(0.07, 0.045, 1.08), Vector3(face_x + side * 0.165, window_y + 0.13, window_z), mats.hero_metal)
 	_add_visual_box("WindowMullion", Vector3(0.07, 0.96, 0.045), Vector3(face_x + side * 0.165, window_y, window_z), mats.hero_metal)
+	# Curtains and blinds sit just behind the glazing. Alternating the treatment
+	# keeps repeated window bays from reading as copy-pasted empty rectangles.
+	if (building_index + floor_index) % 2 == 0:
+		for panel_side in [-1.0, 1.0]:
+			var panel_z := window_z + float(panel_side) * 0.34
+			_add_visual_box("WindowCurtainPanel", Vector3(0.018, 0.78, 0.29), Vector3(face_x + side * 0.082, window_y, panel_z), mats.hero_curtain)
+			for fold in range(3):
+				var fold_z := panel_z - 0.09 + float(fold) * 0.09
+				_add_visual_box("CurtainFold", Vector3(0.022, 0.70, 0.022), Vector3(face_x + side * 0.088, window_y, fold_z), mats.hero_trim)
+		_add_visual_box("CurtainRod", Vector3(0.035, 0.035, 1.12), Vector3(face_x + side * 0.085, window_y + 0.43, window_z), mats.hero_metal)
+	else:
+		_add_visual_box("BlindHeadRail", Vector3(0.04, 0.075, 1.02), Vector3(face_x + side * 0.082, window_y + 0.40, window_z), mats.hero_metal)
+		for blind_index in range(5):
+			var blind_y := window_y + 0.28 - float(blind_index) * 0.14
+			_add_visual_box("BlindSlat", Vector3(0.025, 0.035, 0.96), Vector3(face_x + side * 0.086, blind_y, window_z), mats.hero_curtain)
+		_add_visual_box("BlindCord", Vector3(0.018, 0.62, 0.018), Vector3(face_x + side * 0.10, window_y + 0.02, window_z + 0.39), mats.hero_metal)
+	_hero_window_dressing_count += 1
 	# One painted timber shutter is kept partly open; the opposite reveal stays clear.
 	var shutter_side := -1.0 if (building_index + floor_index) % 2 == 0 else 1.0
 	var shutter_z := window_z + shutter_side * 0.88
