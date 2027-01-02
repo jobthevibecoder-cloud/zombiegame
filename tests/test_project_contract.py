@@ -190,6 +190,41 @@ class ProjectContractTests(unittest.TestCase):
         self.assertIn("actions/upload-artifact@v4", workflow)
         self.assertIn("softprops/action-gh-release@v2", workflow)
 
+    def test_camera_uses_multi_ray_wall_clearance(self):
+        player = (ROOT / "scripts/player_controller.gd").read_text(encoding="utf-8")
+        self.assertIn("var ray_offsets := [", player)
+        self.assertIn("Vector3(-0.22, 0.0, 0.0)", player)
+        self.assertIn("Vector3(0.22, 0.0, 0.0)", player)
+        self.assertIn("maxf(0.65, clearance)", player)
+        self.assertIn("PhysicsRayQueryParameters3D.create(ray_origin, ray_end, 1, [get_rid()])", player)
+
+    def test_damage_grace_and_player_hit_feedback_are_connected(self):
+        player = (ROOT / "scripts/player_controller.gd").read_text(encoding="utf-8")
+        main = (ROOT / "scripts/main.gd").read_text(encoding="utf-8")
+        hud = (ROOT / "scripts/hud.gd").read_text(encoding="utf-8")
+        self.assertIn("damage_grace_period: float = 0.45", player)
+        self.assertIn("damage_taken.emit(applied_damage, health)", player)
+        self.assertIn("player.damage_taken.connect(_on_player_damage_taken)", main)
+        self.assertIn("func show_damage_feedback(amount: float, health_remaining: float)", hud)
+        self.assertIn("UNDER ATTACK", hud)
+
+    def test_current_map_has_invisible_world_perimeter_colliders(self):
+        world = (ROOT / "scripts/world_generator.gd").read_text(encoding="utf-8")
+        self.assertIn("func _build_world_bounds() -> void:", world)
+        for edge in ("West", "East", "North", "South"):
+            self.assertIn(f'"WorldBoundary{edge}"', world)
+        self.assertIn('body.add_to_group("world_boundary")', world)
+        for relative in (
+            "tests/world_boundary_test.gd",
+            "tests/world_boundary_test.tscn",
+            "tests/camera_collision_test.gd",
+            "tests/camera_collision_test.tscn",
+            "tests/survival_feedback_test.gd",
+            "tests/survival_feedback_test.tscn",
+        ):
+            with self.subTest(path=relative):
+                self.assertTrue((ROOT / relative).is_file())
+
     def test_core_gameplay_systems_exist(self):
         paths = [
             "scripts/player_controller.gd", "scripts/infected.gd", "scripts/world_generator.gd",

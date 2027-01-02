@@ -55,6 +55,7 @@ func _build_player() -> void:
 	add_child(player)
 	player.global_position = Vector3(0, 0.12, 23)
 	player.died.connect(_on_player_died)
+	player.damage_taken.connect(_on_player_damage_taken)
 	player.stats_changed.connect(_on_player_stats_changed)
 	player.interaction_focus_changed.connect(_on_interaction_focus_changed)
 	var saved_values: Dictionary = WorldState.player_state
@@ -388,6 +389,10 @@ func _on_touch_interact_requested() -> void:
 func _on_touch_sprint_changed(active: bool) -> void:
 	if player and is_instance_valid(player):
 		player.set_touch_sprint(active)
+
+func _on_player_damage_taken(amount: float, health_remaining: float) -> void:
+	if hud and hud.has_method("show_damage_feedback"):
+		hud.show_damage_feedback(amount, health_remaining)
 
 func _on_player_stats_changed(health: float, stamina: float, hunger: float, thirst: float) -> void:
 	if hud:

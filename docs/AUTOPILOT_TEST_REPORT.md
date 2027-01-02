@@ -1,95 +1,100 @@
-# SIREN ZERO — Autopilot QA Report
+# SIREN ZERO — Godot Autopilot QA report
 
-**Build:** 0.5.2-web-hotfix
-**Date:** 2027-01-01
-**Engine target:** Godot 4.8 stable
-**Renderer:** Compatibility / GL Compatibility
-**Target delivery:** Single-threaded HTML5 for itch.io
-**Report discipline:** Python/static checks are not described as Godot runtime or browser gameplay tests.
+**Updated:** 2027-01-02  
+**Scope:** Sprint 1 stability fixes on `feature/sprint-1-camera-survival-2027-01-02`  
+**Latest code commit:** `5237caf0733c9677f94fcce749c986e0da5e3a95`  
+**Pull request:** [#2 — Sprint 1: camera collision and survival feedback](https://github.com/jobthevibecoder-cloud/zombiegame/pull/2)  
+**Current status:** CI verified; awaiting merge and main/Pages deployment.
 
-## Environment observed
+## Sprint 1 implementation
 
-- Current build workspace: Linux container, Python 3.13.5, approximately 5.8 GiB memory visible to the container.
-- Godot executable: not installed (`godot` and `godot4` commands unavailable).
-- Godot export templates: unavailable.
-- Outbound GitHub download access: unavailable from this workspace.
-- Playwright Python package is present; no exported game directory exists to launch in Chromium.
-- Target PC from prior user report: HP EliteBook 840 G4, Core i7-7600U, 8 GB RAM, Intel integrated graphics, 256 GB SSD, Windows 11. It was not connected or benchmarked during this run.
-- User reports an earlier Web test allowed movement and the scenes looked nice. This is user-provided qualitative feedback about that earlier build; it is not evidence for the current source revision.
-
-## Verified in this source workspace
-
-| Check | Result | Evidence |
+| Area | Change | Runtime coverage |
 |---|---|---|
-| Main scene and Compatibility renderer configuration | PASS | Static validator |
-| Narrative records: 8 main / 8 side / 12 events / 6 characters | PASS | JSON contract tests |
-| Unique mission/event/character IDs and graph references | PASS | Python tests |
-| Static `res://` references resolve | PASS: 17 unique paths | Static validator |
-| Required scenes/autoloads/gameplay/QA scripts exist | PASS | Static validator |
-| Web export preset: adaptive, single-threaded, no COI headers | PASS | Static validator/tests |
-| Separate debug Web QA preset exists | PASS | Static validator/tests |
-| Responsive HUD and touch input code contracts | PASS | Python tests |
-| HUD viewport-size API regression | PASS | Python regression test; Godot parser confirmation pending |
-| JavaScript QA bridge is debug-only by build gate | PARTIAL | Source inspection; no Godot parse/run yet |
-| itch.io packager: root index, checksum and limit checks | PASS | Python packager unit tests using fixture files |
-| Python static validation | PASS: 8 groups | `python tools/validate_project.py` |
-| Python unit/contract suite | PASS: 28 tests | `python -m unittest discover -s tests -v` |
-| Pytest suite | PASS: 28 tests / 84 subtests | `pytest -q` |
-| Python source compilation | PASS | `python -m py_compile ...` |
-| GitHub Actions YAML syntax | PASS: 3 workflows | PyYAML parse |
+| World limits | Four invisible perimeter StaticBody3D collision barriers around the current finite ward | Ray checks confirm east, west, north and south barriers exist in physics space |
+| Third-person camera | Five obstruction rays (centre, left, right, upper and lower samples) with a safe clearance margin | Camera remains extended in open space, pulls in near a wall and restores after the wall is removed |
+| Player damage | 0.45-second grace period; non-positive and overlapping rapid hits are ignored | First hit applies, rapid second hit is blocked, later hit is accepted |
+| Damage readability | Damage signal drives a brief red screen flash and HP-loss/remaining-health text | HUD feedback appears on accepted damage |
 
-## Defects found and fixed during this review
+These are mechanical stability changes. They do not constitute a final art pass or a full combat/mission redesign.
 
-- **HUD viewport size (user-reported Godot parse error):** `CanvasLayer` was calling the nonexistent `get_viewport_rect()` method. Both sites now use `get_viewport().get_visible_rect().size` with explicit `Vector2` typing. Static regression test passes; the user's next engine import must confirm parser recovery.
-- **QA bridge directory setup:** the default `user://` QA path used `DirAccess.make_dir_recursive()` as if it were a static method. Godot 4.8 documents that `make_dir_recursive()` is an instance method, while `make_dir_recursive_absolute()` is static. Both the bridge and world-state QA path setup now normalize the directory to an absolute path and use the documented static method. A regression test asserts this contract. This is a source-level correction; Godot parsing and runtime execution remain outstanding.
+## Verified GitHub Actions evidence
 
-## Partially verified / source present but not executed
+- [Validation run 53248641033](https://github.com/jobthevibecoder-cloud/zombiegame/actions/runs/53248641033) — **PASS**. Python/static contract checks and Godot 4.8 import.
+- [Web workflow run 53248637356](https://github.com/jobthevibecoder-cloud/zombiegame/actions/runs/53248637356) — **PASS**. Godot 4.8 import, headless startup, mission and restart scenes, existing gameplay regression scenes, all new Sprint 1 scenes, release/debug Web exports, itch.io ZIP packaging, Chromium gameplay/startup tests and artifact upload.
+- QA artifact: [SIREN_ZERO_web_html5 (18444973665)](https://github.com/jobthevibecoder-cloud/zombiegame/actions/runs/53248637356/artifacts/18444973665), 49,763,494 bytes. Includes browser QA screenshots/JSON, release package/checksum, Web build files and licensed character audit evidence.
 
-- Responsive desktop/mobile HUD, touch movement, touch look, action controls and mouse capture handling are implemented in GDScript. They have not been parsed or exercised by Godot.
-- Web export preset and the cloud workflow are present. The workflow is designed to verify Godot 4.8 editor and export-template archives against the official SHA-512 manifest, import the project, build both release and QA Web exports, run Chromium tests and upload an itch.io ZIP plus screenshots. The workflow itself has not run.
-- The debug Web QA bridge uses Godot's JavaScriptBridge through the engine singleton, stores callbacks, dispatches normal input events and publishes approved state to the browser. It is source-inspected but not Godot-parsed or executed.
-- Playwright browser tests are written to verify release startup; fresh QA start; player movement via W key; save creation; save persistence across a browser reload; Continue restoring the saved mission and player position; mobile joystick movement; mobile camera look; and desktop/mobile screenshot capture. No actual exported build exists to run these assertions.
-- User visual review card is complete. The user has not been asked to review the current revision because there is no verified exported build or screenshot set yet.
+### Godot headless scene tests — PASS
 
-## Not tested
+- Project import and headless startup.
+- Opening mission progression and restart progression.
+- Roadside entrances and camera navigation.
+- New finite-world boundary collision checks.
+- New multi-ray camera obstruction and recovery check.
+- New damage cue and hit-grace check.
+- Supermarket searches and item depletion.
+- Grounded footstep cadence.
+- Hero art and spatial audio.
+- Jumping and furnished-home checks.
 
-- Godot 4.8 editor import, GDScript parser, resource import and startup.
-- Release Web export and debug Web QA export.
-- Chromium desktop/mobile canvas load, JavaScript errors and browser input tests.
-- Actual touch input on a phone/tablet browser.
-- Actual game visual composition, lighting, materials, UI placement, animations, clipping, pop-in, camera comfort or mobile readability in the current revision.
-- Main/side mission progression, infected AI, melee/collision, interaction, event resolution and survival balance through runtime input.
-- Save/load after browser refresh or process restart.
-- FPS/frame-time distribution, download-to-interactive time, memory, stutters, crashes, long-session stability or battery/thermal impact on real devices.
-- Itch.io upload/embedding and browser compatibility outside Chromium.
-- GitHub push and itch.io page creation.
+### Chromium debug gameplay — PASS
 
-## Current defects / risks
+The QA browser exercised the debug Web export at desktop 1280×720 and a mobile-emulated 390×844 viewport. Assertions passed for:
 
-| ID | Severity | Item | Status |
-|---|---|---|---|
-| QA-001 | Blocker for release | No Godot import or Web export evidence available in this workspace | Open / environment blocker |
-| QA-002 | Major | Touch layout, joystick coordinate conversion and browser pointer behaviour need actual runtime/device tests | Source implemented / unverified |
-| QA-003 | Major | Infected use direct steering rather than navigation meshes; occlusion and indoor movement may fail | Open |
-| QA-004 | Major | Only first three main mission flows are implemented in gameplay | Open / planned scope |
-| QA-005 | Major | No final rigged character animation or authored audio | Open / planned scope |
-| QA-006 | Blocker for publication | Dedicated GitHub repository and itch.io page are not created | Open / access/publishing step |
-| QA-007 | Major | Weather-transition event requires a weather simulation/transition caller; current project initializes clear weather only | Open / future system dependency |
-| QA-008 | Major | Web save persistence across refresh and browser storage eviction behaviour have not been tested | Open |
+- Fresh game start and player activation.
+- Pause and resume.
+- Ordinary keyboard movement.
+- Save creation, browser reload, mission persistence and exact player-position restoration.
+- Continue after reload and checkpoint restart.
+- Jumping, camera rotation and market shelf search/depletion.
+- Mobile touch controls: joystick movement, right-side camera look and jump.
+- No browser JavaScript errors were reported.
 
-## Regression plan
+Selected test values from the run:
+- Desktop movement delta: 2.1974 world units.
+- Desktop camera yaw delta: 0.3227 radians.
+- Restored player-position delta after reload: 0.0.
+- Mobile joystick movement delta: 5.5908 world units.
+- Mobile camera yaw delta: 0.352 radians.
 
-1. Run `python tools/validate_project.py` (8 static groups).
-2. Run `python -m unittest discover -s tests -v` (28 tests) and `pytest -q` (28 tests / 84 subtests).
-3. Run Godot 4.8 headless import: `godot --headless --editor --path . --quit`.
-4. Export release Web: `godot --headless --path . --export-release Web build/web/index.html`.
-5. Export debug Web QA: `godot --headless --path . --export-debug "Web QA" build/web-qa/index.html`.
-6. Run browser gameplay QA on debug Web build; inspect desktop/mobile screenshots and JSON telemetry.
-7. Run release Web startup tests; verify the QA bridge is absent from release build.
-8. Test mission progression, combat/interactions, event choices, save/refresh/reload and pause/menu paths.
-9. Run on a named low-end desktop and at least one real mobile browser; record FPS/frame time, memory, load time and stability.
-10. Fix defects and rerun the failing scenario plus full regression suite.
+### Chromium release startup — PASS
 
-## Release gate
+The release Web export rendered its canvas at desktop 1280×720 and mobile-emulated 390×844 with no JavaScript errors. The release startup test does not assert the debug-only QA bridge or full gameplay.
 
-This remains a **source prototype / Web-first vertical-slice candidate**, not a verified player release. Do not upload to itch.io as a finished game until Godot import, both exports, browser gameplay, touch controls, visual review, save/load and target-device performance tests are recorded. The user is only responsible for the visual-review card; technical QA remains with the development workflow.
+## Performance caution — not a hardware benchmark
+
+The QA browser reported **Chromium / SwiftShader**, which uses software rendering in this CI environment. A mobile-emulated game snapshot reported:
+
+| Metric | CI snapshot |
+|---|---:|
+| Godot-reported FPS | 7 |
+| Godot frame time | 126.6 ms |
+| Draw calls | 541 |
+| Scene nodes | 1,362 |
+| Primitives | 137,125 |
+| Static memory | 56,312,452 bytes (~56.3 MB) |
+| Video memory | 69,105,714 bytes (~69.1 MB) |
+| Physics frame time | 3.2 ms |
+
+These figures are a **CI software-rendering warning** and justify a dedicated draw-call, geometry, material and node-count optimisation pass. They are not a measurement of a real Android phone or the user's Windows laptop. Browser callback cadence reported by the same software-renderer run is not GPU frame time and must not be used as target-device FPS.
+
+## Deployment state
+
+- The Sprint 1 Web workflow ran on a feature branch. Its Pages upload step was **skipped by design**.
+- The public Pages site continues to serve the existing `main` build until PR #2 is merged and the main Web workflow deploys.
+- No claim is made that a separate remote interactive-browser session or a physical-device test was performed.
+
+## Remaining risks / next work
+
+| Priority | Item | Status |
+|---|---|---|
+| High | Profile and optimise rendering for low-end PC/mobile budgets | Next milestone; CI software-renderer snapshot is slow |
+| High | Test frame time, memory and stability on real low-end Windows and Android devices | Not yet performed |
+| Medium | Expand full combat/infected interactions and longer mission scenarios | Not covered by this Sprint 1 gameplay pass |
+| Medium | Build final Job survivor outfit and authored NPC models | Current rig is a character pilot; final outfit/art remains |
+| Medium | Continue realistic authored street/supermarket dressing | Existing environment remains a procedural vertical-slice pass |
+| Medium | Test long-session stability, browser compatibility outside Chromium and thermal behaviour | Not yet performed |
+| Release gate | Publish as a finished game | Not approved; physical-device checks and visual review still needed |
+
+## Release position
+
+Sprint 1 is **CI-verified and ready for merge**. It is not a final-game release. Merge/deployment must be followed by a successful main Web workflow and Pages deploy; performance and visual acceptance on actual target devices remain outstanding.

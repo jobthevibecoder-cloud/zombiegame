@@ -62,6 +62,9 @@ var _look_touch_indices: Dictionary = {}
 var _compact_layout: bool = false
 var _is_paused_panel: bool = false
 var _event_responses: Array = []
+var damage_flash_overlay: ColorRect
+var damage_feedback_label: Label
+var _damage_feedback_tween: Tween
 
 const TEXT_MAIN := Color("f1eadb")
 const TEXT_MUTED := Color("b6b5a7")
@@ -79,6 +82,7 @@ func _ready() -> void:
 	var ward_map := WARD_MAP.new()
 	hud_root.add_child(ward_map)
 	ward_map.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_build_damage_feedback()
 	_build_menu()
 	_build_dialogue()
 	_build_pause()
@@ -232,6 +236,48 @@ func _build_hud() -> void:
 	notification_label.offset_bottom = 150
 	notification_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	hud_root.add_child(notification_label)
+
+func _build_damage_feedback() -> void:
+	damage_flash_overlay = ColorRect.new()
+	damage_flash_overlay.name = "DamageFlash"
+	damage_flash_overlay.color = Color(0.62, 0.035, 0.025, 0.0)
+	damage_flash_overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	damage_flash_overlay.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	damage_flash_overlay.visible = false
+	damage_flash_overlay.z_index = 40
+	hud_root.add_child(damage_flash_overlay)
+
+	damage_feedback_label = _label("", 16, Color("ffd0c4"))
+	damage_feedback_label.name = "DamageFeedback"
+	damage_feedback_label.anchor_left = 0.5
+	damage_feedback_label.anchor_right = 0.5
+	damage_feedback_label.offset_left = -220
+	damage_feedback_label.offset_right = 220
+	damage_feedback_label.offset_top = 86
+	damage_feedback_label.offset_bottom = 116
+	damage_feedback_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	damage_feedback_label.visible = false
+	damage_feedback_label.z_index = 41
+	hud_root.add_child(damage_feedback_label)
+
+func show_damage_feedback(amount: float, health_remaining: float) -> void:
+	if not is_instance_valid(damage_flash_overlay) or not is_instance_valid(damage_feedback_label):
+		return
+	if _damage_feedback_tween and _damage_feedback_tween.is_running():
+		_damage_feedback_tween.kill()
+	damage_flash_overlay.visible = true
+	damage_flash_overlay.color = Color(0.62, 0.035, 0.025, 0.20)
+	damage_feedback_label.text = "UNDER ATTACK   /   -%d HP   /   %d REMAINING" % [int(round(amount)), int(round(health_remaining))]
+	damage_feedback_label.modulate = Color.WHITE
+	damage_feedback_label.visible = true
+	_damage_feedback_tween = create_tween()
+	_damage_feedback_tween.tween_property(damage_flash_overlay, "color", Color(0.62, 0.035, 0.025, 0.0), 0.34)
+	_damage_feedback_tween.parallel().tween_property(damage_feedback_label, "modulate:a", 0.0, 0.78)
+	_damage_feedback_tween.tween_callback(func():
+		damage_flash_overlay.visible = false
+		damage_feedback_label.visible = false
+		damage_feedback_label.modulate = Color.WHITE
+	)
 
 func _build_menu() -> void:
 	menu_overlay = ColorRect.new()
