@@ -272,3 +272,33 @@ Godot 4.8 search, depletion, save restoration, entrance navigation and restart t
 Added grounded jumping with a short input buffer, edge grace and stamina cost. Space and the mobile JUMP button share the same action. Furnished Job’s living room and bedroom with a partition doorway, sofa, kitchen, bed, desk, radio and family photograph. Two additional residences have furniture.
 
 Godot 4.8 tests passed for jumping, landing, no midair double jump, walking through the home and reading the family note. Supermarket and restart tests also passed. Browser keyboard and touch checks and deployment are pending.
+
+## 2027-01-02 — Codex handoff reconciliation
+
+The latest reported repository work was inspected against the GitHub commit history. The default branch head is `b77cd7ddbd9d0705063027db4a3b89e60cc38c19` (message: reduce Low Web render scale and record renderer metrics). The two workflows associated with that commit completed successfully: SIREN ZERO validation and SIREN ZERO Web build. This confirms the latest changes described below are pushed and CI workflows succeeded; it does not establish real-device performance.
+
+### Latest pushed work
+
+- Grocery models and stock cartons are integrated into the supermarket.
+- Two CC0 concrete footstep effects are connected to grounded movement, alternating with slight pitch variation.
+- Browser QA reports optional desktop and emulated-mobile animation callback cadence.
+- Debug QA telemetry records draw calls, primitive counts and video-memory counters.
+- Low-profile Web 3D render scale was reduced to 0.60 while the UI remains full resolution.
+- The Web validation and Web build workflows for the latest commit completed successfully.
+
+### Interpretation of performance evidence
+
+The software-rendered browser sample previously recorded only four callbacks with a 466.6 ms median. This is a test-runner/browser callback observation, not a GPU frame-time measurement and not a representative real-device benchmark. Treat it as a warning that needs investigation on actual integrated-GPU hardware. Emulated mobile tests are not substitutes for physical phones.
+
+### Next production slice
+
+1. Review the current deployed hero street and supermarket visually, capturing comparable desktop screenshots.
+2. Inspect the latest browser performance evidence and verify the meaning/units of each renderer counter.
+3. Source and license-check a suitable rigged realistic human character; record provenance and permitted use in the asset register.
+4. Trial a low-cost lighting setup on one representative hero-street scene and compare visual quality, draw calls and memory.
+5. Run regression browser QA after each integration.
+6. Do not expand the map until the hero street meets the approved realistic 3D + restrained neon-retro visual target.
+
+### User review boundary
+
+The user reviews visual quality and creative direction only. Ask for feedback when there is a meaningful new visual build; do not ask the user to diagnose scripts, inspect logs or perform technical QA.
