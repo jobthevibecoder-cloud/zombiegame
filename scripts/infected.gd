@@ -111,6 +111,7 @@ func _build_visual() -> void:
 		_add_oval_local(knee, Vector3(0.13, 0.07, 0.20), Vector3(0, -0.45, -0.17), boot_mat)
 
 	var collision := CollisionShape3D.new()
+	collision.name = "InfectedBodyCollider"
 	var capsule := CapsuleShape3D.new()
 	capsule.radius = 0.34
 	capsule.height = 1.95
