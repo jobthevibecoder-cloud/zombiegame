@@ -109,6 +109,7 @@ func _spawn_infected() -> void:
 		var infected := CharacterBody3D.new()
 		infected.name = "Recalled_%02d" % index
 		infected.set_script(INFECTED_SCRIPT)
+		infected.set("visual_variant", index % 4)
 		infected.position = positions[index]
 		add_child(infected)
 
