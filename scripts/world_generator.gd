@@ -443,10 +443,33 @@ func _add_hero_frontage(pos: Vector3, size: Vector3, index: int) -> void:
 	_add_facade_ac_unit(face_x, side, pos.z + size.z * 0.39, index + 1)
 	# A compact rooftop service tank gives the mixed-use block a coastal utility detail.
 	if index == 2 or index == 5:
-		_add_visual_box("RoofTankBase", Vector3(1.35, 0.18, 1.20), Vector3(pos.x, size.y + 0.10, pos.z - size.z * 0.20), mats.metal)
-		_add_visual_box("RoofWaterTank", Vector3(1.10, 1.35, 1.00), Vector3(pos.x, size.y + 0.86, pos.z - size.z * 0.20), mats.wall_pale)
-		_add_visual_box("RoofTankRim", Vector3(1.17, 0.10, 1.07), Vector3(pos.x, size.y + 1.56, pos.z - size.z * 0.20), mats.metal)
-		_add_visual_box("TankOutlet", Vector3(0.10, 0.55, 0.10), Vector3(pos.x + 0.52, size.y + 0.35, pos.z - size.z * 0.20), mats.rust)
+		var tank_pos := Vector3(pos.x, size.y + 0.86, pos.z - size.z * 0.20)
+		_add_visual_box("RoofTankBase", Vector3(1.35, 0.18, 1.20), Vector3(pos.x, size.y + 0.10, tank_pos.z), mats.metal)
+		var tank_mesh := CylinderMesh.new()
+		tank_mesh.top_radius = 0.55
+		tank_mesh.bottom_radius = 0.55
+		tank_mesh.height = 1.32
+		tank_mesh.radial_segments = 20
+		tank_mesh.rings = 3
+		var tank_body := MeshInstance3D.new()
+		tank_body.name = "RoofWaterTank"
+		tank_body.mesh = tank_mesh
+		tank_body.position = tank_pos
+		tank_body.material_override = mats.wall_pale
+		add_child(tank_body)
+		for band_y in [0.28, 1.42]:
+			var band_mesh := CylinderMesh.new()
+			band_mesh.top_radius = 0.57
+			band_mesh.bottom_radius = 0.57
+			band_mesh.height = 0.055
+			band_mesh.radial_segments = 20
+			var band := MeshInstance3D.new()
+			band.name = "TankSteelBand"
+			band.mesh = band_mesh
+			band.position = tank_pos + Vector3(0, float(band_y) - 0.86, 0)
+			band.material_override = mats.metal
+			add_child(band)
+		_add_visual_box("TankOutlet", Vector3(0.10, 0.55, 0.10), Vector3(pos.x + 0.52, size.y + 0.35, tank_pos.z), mats.rust)
 
 
 func _add_facade_ac_unit(face_x: float, side: float, unit_z: float, style_index: int) -> void:
