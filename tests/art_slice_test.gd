@@ -18,6 +18,8 @@ func _ready() -> void:
 		failures.append("Expected layered upper-floor façade windows across the hero block")
 	if world._hero_facade_ac_count < 8:
 		failures.append("Expected paired wall-mounted condenser units on each hero frontage")
+	if world._hero_facade_meter_count < 4:
+		failures.append("Expected electrical meters and conduit on all hero-frontage buildings")
 	var roof_tanks := world.find_children("RoofWaterTank", "MeshInstance3D", false, false)
 	if roof_tanks.size() != 2:
 		failures.append("Expected two rooftop water tanks on the hero block")
