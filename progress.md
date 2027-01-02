@@ -1,6 +1,6 @@
 # SIREN ZERO — Project progress
 
-**Updated** 2027-01-01
+**Updated** 2027-01-02
 **Baseline** Godot 4.8, browser-first Compatibility build
 **Current milestone** [M2 — Kijani art and sound](milestones.md)
 **Creative reference** [context.md](context.md)
@@ -309,3 +309,26 @@ The user reviews visual quality and creative direction only. Ask for feedback wh
 - `70a6beb`: updated the Low profile to 0.60 and documented the limitations of callback-cadence and renderer-counter evidence.
 
 These are documentation-only commits after the gameplay commit `b77cd7d`; they do not claim new gameplay or art implementation.
+
+## 2027-01-02 — Active production handoff
+
+The user is currently reviewing the deployed GitHub Pages build locally for visual/gameplay feedback. The review target is the currently deployed build, not an uncommitted local build. No additional user-side setup is required for this review.
+
+### Production focus: M2 hero-street art validation
+
+The next implementation slice remains intentionally narrow: improve one representative Kijani Ward street and its adjacent supermarket frontage before expanding the map. The approved target is realistic 3D coastal-city materials and architecture with restrained neon-retro accents; the existing low-poly blockout is not the final art direction.
+
+### Work sequence
+
+1. Establish a repeatable screenshot route and capture baseline views from the deployed build (street approach, supermarket frontage/interior, survivor interaction).
+2. Audit existing procedural human visual implementation and scene instancing before selecting a replacement character asset.
+3. Select one original or explicitly licensed rigged human asset with a license permitting redistribution in the game; record source, author, license, modifications and file hashes in the asset register.
+4. Integrate one character as a visual pilot, preserving existing interaction and animation hooks. Do not replace all survivors at once.
+5. Build a small modular façade/material kit for the hero street, using texture atlases or shared materials and bounded texture sizes.
+6. Trial a baked/static lighting composition with a small number of motivated neon practicals. Avoid expensive real-time shadow-casting lights on every sign.
+7. Run the existing Godot import, Web export, browser traversal, interaction, save/reload and emulated-touch workflows.
+8. Publish a review deployment only after CI passes; ask the user for visual feedback on named views.
+
+### Current constraints and honesty
+
+The latest known pushed gameplay commit is `b77cd7ddbd9d0705063027db4a3b89e60cc38c19`; follow-up documentation commits reconcile the README and performance notes. The latest verified workflow evidence is recorded above and in the linked GitHub Actions runs. This session has not inspected an actual local working tree or run Godot on the user's PC. Do not imply that unpushed local changes have been recovered or that new 3D assets have been integrated. The GitHub Pages build is suitable for the user's ongoing visual review, but it is not yet certified for real low-end hardware or physical mobile devices.
