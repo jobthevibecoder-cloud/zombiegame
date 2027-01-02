@@ -112,6 +112,24 @@ func _ready() -> void:
 	infected._animate_visual(0.25, 0.8)
 	if infected._leg_pivots.size() == 2 and absf(infected._leg_pivots[0].rotation.x) < 0.1:
 		failures.append("Infected gait should animate the leg pivots while moving")
+
+	# The player pilot is a fetched, licensed GLB with a humanoid rig and four clips.
+	var player_pilot := preload("res://scenes/player.tscn").instantiate() as CharacterBody3D
+	add_child(player_pilot)
+	if player_pilot._animation_player == null:
+		failures.append("Player should load the rigged character pilot and its animation player")
+	else:
+		if not player_pilot._animation_player.has_animation("Idle") or not player_pilot._animation_player.has_animation("Walk") or not player_pilot._animation_player.has_animation("Run") or not player_pilot._animation_player.has_animation("Wave"):
+			failures.append("Rigged character pilot should expose Idle, Walk, Run and Wave clips")
+		player_pilot._update_visual_animation(0.8, 1.0 / 60.0)
+		if player_pilot._animation_player.current_animation != "Walk":
+			failures.append("Player should switch to Walk while moving")
+		player_pilot.is_sprinting = true
+		player_pilot._update_visual_animation(0.8, 1.0 / 60.0)
+		if player_pilot._animation_player.current_animation != "Run":
+			failures.append("Player should switch to Run while sprinting")
+	player_pilot.queue_free()
+
 	if failures.is_empty():
 		print("[PASS] Hero materials, quality profiles and spatial audio")
 		get_tree().quit(0)
