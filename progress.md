@@ -349,3 +349,28 @@ The latest known pushed gameplay commit is `b77cd7ddbd9d0705063027db4a3b89e60cc3
 ### Regression coverage added
 - Extended `tests/art_slice_test.gd` to instantiate/configure the survivor visual, assert the expected detail-node floor and both articulated arm/leg pivot sets, and execute an animation tick.
 - Test source committed as `6a7f60fb8a3e68ae191eea1c5bcbe800c4ab376f`. CI is still the authority for parser and runtime validation; the result is pending.
+
+
+## 2027-01-02 — Isolated hero-street visual production branch
+
+### Branch discipline
+- Created `feature/hero-street-visuals-2027-01-02` from main at `232fc5f060682dc708531e6a0dd462422a209103`.
+- All work in this production slice is isolated on that branch. It has not been merged into main and does not replace the live Pages deployment.
+- Enabled the Web build workflow for `feature/**` branches. The Pages deployment job remains restricted to main.
+
+### Implemented on the feature branch
+- Expanded the hero-frontage procedural architecture with corner pilasters, horizontal string courses, balcony corbels and lower rain-pipe offsets.
+- Added upper-floor window recesses, lintels, deeper sills, jambs, transoms, central mullions, selected painted shutters and planters.
+- Added rooftop utility water tanks to two landmark buildings to reinforce the coastal mixed-use setting.
+- Routed all added small box details through the existing sector-based MultiMesh batching system; no new collision bodies were introduced for decorative pieces.
+- Extended the art-slice test to require at least ten detailed upper-floor window assemblies and confirm visual batches are flushed.
+
+### Feature branch commits
+- `21a0a10` — layered architectural detail on hero street façades.
+- `96e8c21` — art-slice test coverage for façade detail and batching.
+- `d0c3e58` — enable Web QA for feature branches.
+
+### Verification status
+- The feature-branch workflow configuration has been pushed. CI execution and visual appearance remain pending; do not merge until validation, Godot 4.8 import, Web export, browser QA and visual review have been checked.
+- This is a procedural architecture refinement, not yet the final realistic-asset pass. The character models remain procedural prototypes; source/license review and a realistic rigged-character pilot are still open.
+- Do not merge this branch until the user approves the visual review build and the full required checks pass.
