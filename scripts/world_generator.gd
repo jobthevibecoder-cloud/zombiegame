@@ -594,10 +594,10 @@ func _build_utility_network() -> void:
 	_utility_pole_count = pole_positions.size()
 
 	# Crossarms, pole steps and service boxes share the existing box-sector batches.
-	for position in pole_positions:
-		_add_visual_box("UtilityCrossarm", Vector3(2.45, 0.16, 0.18), position + Vector3(0, 6.42, 0), mats.hero_metal)
+	for pole_position: Vector3 in pole_positions:
+		_add_visual_box("UtilityCrossarm", Vector3(2.45, 0.16, 0.18), pole_position + Vector3(0, 6.42, 0), mats.hero_metal)
 		for step in range(4):
-			_add_visual_box("PoleStep", Vector3(0.42, 0.07, 0.07), position + Vector3(0.19, 1.0 + float(step) * 0.48, 0), mats.hero_metal)
+			_add_visual_box("PoleStep", Vector3(0.42, 0.07, 0.07), pole_position + Vector3(0.19, 1.0 + float(step) * 0.48, 0), mats.hero_metal)
 	_add_visual_box("StreetTransformer", Vector3(0.78, 0.92, 0.64), pole_positions[1] + Vector3(0.0, 5.25, 0.0), mats.hero_metal)
 	_add_visual_box("TransformerCoolingRib", Vector3(0.12, 0.68, 0.58), pole_positions[1] + Vector3(0.45, 5.25, 0.0), mats.metal)
 
@@ -611,9 +611,9 @@ func _build_utility_network() -> void:
 	insulators.mesh = insulator_mesh
 	insulators.instance_count = pole_positions.size() * 3
 	var insulator_index := 0
-	for position in pole_positions:
+	for pole_position: Vector3 in pole_positions:
 		for offset in [-0.88, 0.0, 0.88]:
-			var insulator_pos := position + Vector3(float(offset), 6.60, 0.0)
+			var insulator_pos: Vector3 = pole_position + Vector3(float(offset), 6.60, 0.0)
 			insulators.set_instance_transform(insulator_index, Transform3D(Basis.IDENTITY, insulator_pos))
 			insulator_index += 1
 	var insulator_batch := MultiMeshInstance3D.new()
@@ -633,8 +633,8 @@ func _build_utility_network() -> void:
 	wires.instance_count = 12
 	var wire_index := 0
 	for span_index in range(pole_positions.size() - 1):
-		var start_z := pole_positions[span_index].z
-		var end_z := pole_positions[span_index + 1].z
+		var start_z: float = pole_positions[span_index].z
+		var end_z: float = pole_positions[span_index + 1].z
 		for wire_offset in [-0.88, 0.0, 0.88]:
 			var start := Vector3(-9.6 + float(wire_offset), 6.74, start_z)
 			var end := Vector3(-9.6 + float(wire_offset), 6.74, end_z)
