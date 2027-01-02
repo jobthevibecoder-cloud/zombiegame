@@ -66,6 +66,10 @@ jobs:
           }
           "GODOT_EXE=$($Godot.FullName)" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
 
+      - name: Fetch and audit the licensed player character pilot
+        shell: pwsh
+        run: python tools/fetch_character_pilot.py --report qa/evidence/character_pilot_asset.json
+
       - name: Import project in Godot 4.8
         shell: pwsh
         run: |
