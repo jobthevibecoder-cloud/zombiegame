@@ -344,3 +344,8 @@ The latest known pushed gameplay commit is `b77cd7ddbd9d0705063027db4a3b89e60cc3
 - Change committed to `main` as `573dd963ac1a168a089e71dbf3e97e025b2939a6`.
 - The commit has just been pushed; its GitHub Actions workflow run has not yet appeared in the run lookup. Godot import, scene startup, browser export, gameplay QA and visual appearance are therefore **pending**, not passed.
 - This is a modest procedural character-detail pass, not a replacement for a realistic rigged character asset. It needs in-game visual review before being accepted.
+
+
+### Regression coverage added
+- Extended `tests/art_slice_test.gd` to instantiate/configure the survivor visual, assert the expected detail-node floor and both articulated arm/leg pivot sets, and execute an animation tick.
+- Test source committed as `6a7f60fb8a3e68ae191eea1c5bcbe800c4ab376f`. CI is still the authority for parser and runtime validation; the result is pending.
