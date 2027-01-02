@@ -2,7 +2,7 @@
 
 SIREN ZERO is an original 3D zombie-survival project set in the fictional coastal city of Mawimbi. The first player-facing delivery is an HTML5 browser build on itch.io. Low-end PCs and mobile browsers are explicit design targets; standalone Windows and native mobile builds are later options.
 
-> **Current status:** Web export preset, responsive HUD, mobile touch controls, low-cost Web defaults, itch.io packager, debug-only browser QA bridge and cloud Web export workflow are present in source. A Godot 4.8 Web export has **not yet been produced or runtime-tested**. This source package is not itself the playable browser build.
+> **Current status:** A Godot 4.8 single-threaded Web build has been exported, browser-tested in CI, and deployed to [GitHub Pages](https://jobthevibecoder-cloud.github.io/zombiegame/). The latest pushed commit is `b77cd7ddbd9d0705063027db4a3b89e60cc38c19`; its validation and Web build workflows completed successfully. Real low-end PC and physical-mobile performance, visual approval, and itch.io publication remain outstanding.
 
 ## First Web playtest scope
 
@@ -108,7 +108,7 @@ The debug Web test verifies a deterministic fresh start, player movement via ord
 6. Run Chromium QA for desktop movement and mobile touch controls.
 7. Upload the Web ZIP, checksum, screenshots and JSON evidence as a GitHub Actions artifact.
 
-The workflow is configured but has not run; the project must first be pushed to the dedicated GitHub repository.
+The workflow has run successfully on the current repository. The latest recorded run for commit `b77cd7ddbd9d0705063027db4a3b89e60cc38c19` completed validation, Web export and browser QA, and the Pages build is deployed. Check `progress.md` for the latest evidence and limitations.
 
 ## itch.io publishing shape
 
@@ -127,15 +127,15 @@ Create an itch.io project with **Kind of project: HTML** and upload the generate
 - `.github/workflows/web-export.yml` — cloud Godot Web export, itch.io ZIP packaging and browser QA.
 - `.github/workflows/windows-release.yml` — optional later Windows standalone export.
 
-## Current source-test results
+## Current verification status
 
-- `python tools/validate_project.py`: 8 static validation groups passed.
-- `python -m unittest discover -s tests -v`: 28 tests passed.
-- `pytest -q`: 28 tests / 84 subtests passed.
-- HUD viewport-size API regression: fixed after user-reported Godot 4.8 parser error; static regression test passes.
-- Python compilation checks and YAML parsing passed.
+- Latest commit `b77cd7ddbd9d0705063027db4a3b89e60cc38c19` has successful GitHub Actions validation and Web-build workflows.
+- The Web workflow performs Godot 4.8 import/startup, export, browser QA and deployment; see the linked run evidence in `progress.md`.
+- Browser QA includes desktop traversal/save-reload and emulated touch-control scenarios, plus optional callback-cadence and renderer-counter evidence.
+- Low-profile Web 3D render scale is currently 0.60; UI remains full resolution.
+- Concrete footstep effects are connected to grounded movement.
 
-These checks validate data/source contracts and packaging code; they do **not** parse GDScript or replace Godot/browser gameplay tests. Godot import/export, Playwright runs on an exported build, actual visual inspection and real-device performance measurements remain outstanding.
+These CI results do not establish real low-end PC or physical-mobile performance. A software-rendered browser sample had only four callbacks and a 466.6 ms median; treat that as a test-runner warning, not a representative GPU benchmark. Real-device profiling, user visual approval, long-session stability and itch.io publication remain outstanding. See `progress.md` for the current evidence and next work slice.
 
 ## Visual review responsibilities
 
