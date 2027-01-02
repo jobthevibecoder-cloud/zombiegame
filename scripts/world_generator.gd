@@ -6,6 +6,7 @@ var quality_level: String = "balanced"
 var mats: Dictionary = {}
 var _visual_batches: Dictionary = {}
 var _hero_facade_detail_count: int = 0
+var _hero_facade_ac_count: int = 0
 
 func build() -> void:
 	_create_material_library()
@@ -449,6 +450,7 @@ func _add_hero_frontage(pos: Vector3, size: Vector3, index: int) -> void:
 
 
 func _add_facade_ac_unit(face_x: float, side: float, unit_z: float, style_index: int) -> void:
+	_hero_facade_ac_count += 1
 	var unit_x := face_x + side * 0.22
 	var unit_y := 2.92
 	var casing: Material = mats.wall_pale if style_index % 2 == 0 else mats.wall_cool
