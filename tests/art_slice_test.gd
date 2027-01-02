@@ -16,6 +16,8 @@ func _ready() -> void:
 		failures.append("Drainage audio should loop")
 	if world._hero_facade_detail_count < 10:
 		failures.append("Expected layered upper-floor façade windows across the hero block")
+	if world._hero_facade_ac_count < 8:
+		failures.append("Expected paired wall-mounted condenser units on each hero frontage")
 	if not world._visual_batches.is_empty():
 		failures.append("Hero façade details should be flushed through the sector batching path")
 	var shelf := Node3D.new()
