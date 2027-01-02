@@ -39,6 +39,14 @@ func _ready() -> void:
 				failures.append("Rooftop water tanks should use cylindrical geometry")
 	if not world._visual_batches.is_empty():
 		failures.append("Hero façade details should be flushed through the sector batching path")
+	if world._tree_canopy_count != 6:
+		failures.append("Expected six improved coastal street trees")
+	var tree_canopies := get_tree().get_nodes_in_group("tree_canopy")
+	if tree_canopies.size() != 12:
+		failures.append("Expected two batched foliage materials for each street tree")
+	for canopy_node in tree_canopies:
+		if not (canopy_node is MultiMeshInstance3D) or (canopy_node as MultiMeshInstance3D).multimesh == null:
+			failures.append("Tree foliage should use batched MultiMesh instances")
 	var shelf := Node3D.new()
 	shelf.set_script(preload("res://scripts/market_shelf.gd"))
 	shelf.category = "food"
