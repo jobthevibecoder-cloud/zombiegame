@@ -52,8 +52,8 @@ func _ready() -> void:
 	if get_tree().get_nodes_in_group("market_stock_cartons").size() != 2:
 		failures.append("Expected two stock cartons")
 	world.set_quality("low")
-	if world.mats["hero_wall_0"].normal_enabled:
-		failures.append("Low profile should disable normal mapping")
+	if world.mats["hero_wall_0"].normal_enabled or world.mats.hero_trim.normal_enabled:
+		failures.append("Low profile should disable normal mapping on all hero plaster surfaces")
 	world.set_quality("high")
 	var probe := world.get_node_or_null("HeroReflectionProbe") as ReflectionProbe
 	if probe == null or not probe.visible or probe.update_mode != ReflectionProbe.UPDATE_ONCE:
@@ -61,8 +61,8 @@ func _ready() -> void:
 	world.set_quality("balanced")
 	if probe and probe.visible:
 		failures.append("Balanced profile should disable the reflection probe")
-	if not world.mats["hero_wall_0"].normal_enabled:
-		failures.append("Balanced profile should restore normal mapping")
+	if not world.mats["hero_wall_0"].normal_enabled or not world.mats.hero_trim.normal_enabled:
+		failures.append("Balanced profile should restore normal mapping on hero plaster surfaces")
 	var human := preload("res://scripts/human_visual.gd").new()
 	human.configure(Color("526f75"), Color("9a694e"), Color("394c45"))
 	add_child(human)
