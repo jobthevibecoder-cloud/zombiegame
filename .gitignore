@@ -7,3 +7,8 @@ build/
 qa/runs/
 .git/
 dist/
+
+# Build-time character asset (fetched by tools/fetch_character_pilot.py)
+assets/characters/job_pilot.glb
+assets/characters/job_pilot.glb.sha256
+qa/evidence/character_pilot_asset.json
