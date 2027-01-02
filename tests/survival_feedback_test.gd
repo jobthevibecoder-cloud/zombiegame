@@ -2,9 +2,9 @@ extends Node
 
 func _ready() -> void:
 	var failures: Array[String] = []
-	var player := load("res://scenes/player.tscn").instantiate() as CharacterBody3D
+	var player = load("res://scenes/player.tscn").instantiate()
 	add_child(player)
-	var hud := load("res://scripts/hud.gd").new()
+	var hud = load("res://scripts/hud.gd").new()
 	add_child(hud)
 	hud.show_game()
 	var damage_events: Array[Dictionary] = []
