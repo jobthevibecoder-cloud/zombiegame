@@ -21,11 +21,11 @@ Keep the art direction, scene composition, palette, landmark identity, mission c
 
 | Profile | FPS cap | 3D resolution scale | Shadows | View distance | Intended use |
 |---|---:|---:|---|---|---|
-| Low | 30 | 0.72 | Off | 56 m | Older integrated graphics and mobile web |
+| Low | 30 | 0.60 | Off | 56 m | Older integrated graphics and mobile web |
 | Balanced | 45 | 0.86 | On | 74 m | Mainstream integrated graphics |
 | High | 60 | 1.00 | On | 90 m | Strong desktop hardware |
 
-The Compatibility renderer uses bilinear 3D resolution scaling. Lower scales reduce the 3D render buffer but soften the image; they do not replace profiling or optimization. All profiles retain the same mission and world logic.
+The Compatibility renderer uses bilinear 3D resolution scaling. The Low profile was reduced to 0.60 in the latest Web rendering trial; UI remains full resolution. Lower scales reduce the 3D render buffer but soften the image; they do not replace profiling or optimization. All profiles retain the same mission and world logic. The 0.60 value is a trial setting, not a proven optimum; compare image clarity and frame pacing on representative hardware before treating it as final.
 
 ## Content and loading budgets
 
@@ -47,3 +47,19 @@ For each real browser/device run, record:
 - Save, reload, and browser refresh behaviour.
 
 Do not claim “runs on low-end PCs” or “mobile ready” until a named low-end desktop and at least one real mobile browser have been exercised. Web exports are generally slower than native builds on mobile; the web version prioritizes reach and convenient access.
+
+
+## Latest browser instrumentation — 2027-01-02
+
+The browser QA harness can optionally record `requestAnimationFrame` callback cadence on desktop and emulated-mobile contexts, and debug QA telemetry can report draw calls, primitive counts and video-memory counters.
+
+Interpretation limits:
+
+- `requestAnimationFrame` cadence is browser callback timing, not GPU frame time and not a direct measurement of game rendering cost.
+- Headless Chromium may use software rendering; callback timing from that environment is not representative of a physical integrated GPU.
+- Emulated mobile tests validate viewport and input paths, not the CPU/GPU, thermal, battery or memory behaviour of a real phone.
+- Renderer counters must be interpreted according to their engine/API units and availability; do not compare unlike counters across browsers without validation.
+
+The previously observed software-rendered desktop sample contained only four callbacks with a 466.6 ms median. Treat it as a low-confidence warning requiring a repeat on actual hardware, not as a claim that the game runs at that frame rate on user devices.
+
+Latest pushed commit: `b77cd7ddbd9d0705063027db4a3b89e60cc38c19`. Its validation and Web-build workflows completed successfully. This is CI evidence for the build and browser test environment, not real-device performance certification.
