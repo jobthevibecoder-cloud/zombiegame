@@ -269,7 +269,7 @@ func _build_menu() -> void:
 	var subtitle := _label("MAWIMBI  /  DAY THREE\nA living-world survival story", 17, TEXT_MUTED)
 	left.add_child(subtitle)
 	menu_right_panel = PanelContainer.new()
-	menu_right_panel.custom_minimum_size = Vector2(330, 300)
+	menu_right_panel.custom_minimum_size = Vector2(330, 360)
 	_style_panel(menu_right_panel, Color(0.07, 0.105, 0.11, 0.96))
 	menu_right_panel.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	left.add_child(menu_right_panel)
