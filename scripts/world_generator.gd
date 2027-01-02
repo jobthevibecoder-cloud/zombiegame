@@ -63,6 +63,8 @@ func _create_material_library() -> void:
 	for key in ["concrete", "sidewalk", "wall_warm", "wall_cool", "wall_pale", "wall_dark"]:
 		_apply_surface_maps(mats[key], preload("res://assets/materials/concrete_color.png"), preload("res://assets/materials/concrete_normal.png"), 0.32)
 	_apply_surface_maps(mats.road, preload("res://assets/materials/asphalt_color.png"), preload("res://assets/materials/asphalt_normal.png"), 0.65)
+	_apply_surface_maps(mats.hero_trim, preload("res://assets/materials/concrete_color.png"), preload("res://assets/materials/concrete_normal.png"), 0.28)
+	mats.hero_trim.normal_scale = 0.32
 	# The hero block uses a licensed, scanned plaster surface.
 	for index in range(4):
 		var plaster := _mat([Color("f1d6b7"), Color("c0d6d1"), Color("e2ddc9"), Color("a2b3ae")][index])
