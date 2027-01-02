@@ -18,6 +18,7 @@ func build() -> void:
 	_build_environment()
 	_build_hero_reflection_probe()
 	_build_ground_and_roads()
+	_build_world_bounds()
 	_build_drainage_ambience()
 	_build_hero_street_details()
 	_build_utility_network()
@@ -165,6 +166,27 @@ func _build_ground_and_roads() -> void:
 	# Low raised strips subtly divide paths, not block the player.
 	for z in [-43.0, -10.0, 20.0, 45.0]:
 		_add_static_box("Curb", Vector3(24, 0.18, 0.25), Vector3(-18, 0.06, z), mats.sidewalk)
+
+func _build_world_bounds() -> void:
+	# The current district is a finite vertical-slice map; invisible perimeter
+	# colliders keep the player on the walkable block until adjoining streets exist.
+	var bounds := [
+		{"name": "WorldBoundaryWest", "size": Vector3(0.8, 14.0, 122.0), "position": Vector3(-55.6, 6.75, 0.0)},
+		{"name": "WorldBoundaryEast", "size": Vector3(0.8, 14.0, 122.0), "position": Vector3(55.6, 6.75, 0.0)},
+		{"name": "WorldBoundaryNorth", "size": Vector3(112.0, 14.0, 0.8), "position": Vector3(0.0, 6.75, -60.6)},
+		{"name": "WorldBoundarySouth", "size": Vector3(112.0, 14.0, 0.8), "position": Vector3(0.0, 6.75, 60.6)}
+	]
+	for boundary in bounds:
+		var body := StaticBody3D.new()
+		body.name = str(boundary.name)
+		body.position = boundary.position
+		body.add_to_group("world_boundary")
+		var collision := CollisionShape3D.new()
+		var shape := BoxShape3D.new()
+		shape.size = boundary.size
+		collision.shape = shape
+		body.add_child(collision)
+		add_child(body)
 
 func _build_wet_street() -> void:
 	# Soft, static reflections remain visible in the Web renderer.

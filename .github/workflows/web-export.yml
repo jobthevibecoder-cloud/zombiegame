@@ -118,6 +118,15 @@ jobs:
       - name: Test roadside entrances and camera
         run: '"$GODOT_EXE" --headless --path . res://tests/entrance_navigation_test.tscn -- --qa-dir="$RUNNER_TEMP/navigation-test"'
 
+      - name: Test finite world boundaries and player collision
+        run: '"$GODOT_EXE" --headless --fixed-fps 60 --path . res://tests/world_boundary_test.tscn -- --qa-dir="$RUNNER_TEMP/world-boundary-test"'
+
+      - name: Test camera wall clearance
+        run: '"$GODOT_EXE" --headless --path . res://tests/camera_collision_test.tscn -- --qa-dir="$RUNNER_TEMP/camera-test"'
+
+      - name: Test survival damage feedback and hit grace
+        run: '"$GODOT_EXE" --headless --fixed-fps 60 --path . res://tests/survival_feedback_test.tscn -- --qa-dir="$RUNNER_TEMP/survival-feedback-test"'
+
       - name: Test supermarket searches
         run: '"$GODOT_EXE" --headless --fixed-fps 60 --path . res://tests/market_search_test.tscn -- --qa-dir="$RUNNER_TEMP/market-test"'
 
