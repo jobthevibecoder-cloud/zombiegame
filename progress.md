@@ -302,3 +302,10 @@ The software-rendered browser sample previously recorded only four callbacks wit
 ### User review boundary
 
 The user reviews visual quality and creative direction only. Ask for feedback when there is a meaningful new visual build; do not ask the user to diagnose scripts, inspect logs or perform technical QA.
+### Documentation reconciliation commits
+
+- `4d7cb66`: recorded the Jan 2 handoff, latest pushed gameplay/audio/rendering work, CI evidence and next production slice.
+- `c847dc5`: corrected README claims that the Web export and browser QA had not yet run.
+- `70a6beb`: updated the Low profile to 0.60 and documented the limitations of callback-cadence and renderer-counter evidence.
+
+These are documentation-only commits after the gameplay commit `b77cd7d`; they do not claim new gameplay or art implementation.
