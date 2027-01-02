@@ -450,3 +450,35 @@ The latest known pushed gameplay commit is `b77cd7ddbd9d0705063027db4a3b89e60cc3
 
 ### Production branch state
 - The feature branch `feature/hero-street-visuals-2027-01-02` remains in the repository as a record of the reviewed work. Its merged changes are now on `main`; GitHub Pages serves `main`.
+
+## 2027-01-02 — Sprint 1: world boundaries, camera collision and damage feedback
+
+### Implementation
+- Added four invisible perimeter colliders to keep the player inside the current finite Kijani Ward prototype until adjoining streets are built.
+- Replaced the single third-person camera obstruction ray with five centre/edge samples. The camera now keeps a safer wall margin and returns to its full follow distance after an obstruction clears.
+- Added a short 0.45-second player damage grace period to avoid stacked rapid hits, and a visible red damage flash plus HP-loss feedback connected to the player's accepted damage event.
+- Added three Godot integration scenes for world-boundary ray checks, camera occlusion/recovery, and damage feedback/grace-period behaviour.
+- Added Python contract checks and wired all three scenes into the Web CI workflow.
+
+### Pull request and verified CI
+- Sprint 1 branch: `feature/sprint-1-camera-survival-2027-01-02`.
+- Latest branch commit: `5237caf0733c9677f94fcce749c986e0da5e3a95`.
+- Pull request [#2 — Sprint 1: camera collision and survival feedback](https://github.com/jobthevibecoder-cloud/zombiegame/pull/2) is open against `main); it has not yet been merged.
+- [Validation run 53248641033](https://github.com/jobthevibecoder-cloud/zombiegame/actions/runs/53248641033) — **SUCCESS**: Python/static contract validation and Godot 4.8 project import.
+- [Web build run 53248637356](https://github.com/jobthevibecoder-cloud/zombiegame/actions/runs/53248637356) — **SUCCESS**: Godot headless startup and gameplay scenes, the three new regression scenes, release/debug Web exports, itch.io package creation, Chromium desktop/mobile gameplay, release browser startup and QA artifact upload.
+- New Godot regressions passed: four boundary rays, camera wall pull-in/recovery, and damage cue plus hit-grace behaviour.
+- Existing Godot regressions also passed: mission progression, restart, roadside navigation, supermarket search, footstep cadence, hero art/spatial audio, jumping and furnished-home checks.
+- Chromium debug QA passed desktop movement, pause/resume, save creation, browser reload persistence, mission/player-position restore, checkpoint restart, jump, market search/depletion, and mobile joystick/camera-look/jump input. Browser JavaScript error list was empty.
+- Browser artifact [SIREN_ZERO_web_html5, artifact 18444973665](https://github.com/jobthevibecoder-cloud/zombiegame/actions/runs/53248637356/artifacts/18444973665) — 49,763,494 bytes. Release and debug Web exports and QA screenshots/JSON are included.
+
+### Performance caution and remaining work
+- The mobile-sized Chromium run used **Chromium / SwiftShader software rendering**, not a physical mobile GPU. Its Godot snapshot reported about 7 FPS, 126.6 ms/frame, 541 draw calls, 1,362 nodes, 137,125 primitives, 56.3 MB static memory and 69.1 MB video memory. Treat this as a signal for a focused rendering/scene-complexity optimisation pass, **not** as a measured physical-phone frame rate.
+- Browser callback cadence in the same CI environment is also software-renderer data and must not be presented as target-device FPS.
+- The latest feature-branch workflow intentionally skipped the Pages upload because the branch is not `main`. The public Pages deployment remains on the current main build until this PR is merged and the main workflow succeeds.
+- Still unverified on actual hardware: low-end Windows laptop frame time/memory, physical Android browser performance, thermal/long-session behaviour and compatibility outside Chromium.
+- Still planned: authored final survivor outfit, final character/NPC art, fuller supermarket/world dressing, more complete combat/mission playtesting and the next realistic-asset pass.
+
+### Next development milestone
+1. Complete the Sprint 1 merge and verify the resulting `main` Web workflow and Pages deployment.
+2. Use the next development slice for performance profiling/optimisation, especially draw-call reduction, material/shader cost, scene node count and geometry budgets.
+3. Only then widen the playable neighbourhood and advance the final character/environment art pass. Keep actual-device performance claims separate from CI emulation.
