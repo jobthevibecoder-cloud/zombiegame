@@ -9,6 +9,9 @@ func _ready() -> void:
 		var material: StandardMaterial3D = world.mats["hero_wall_%d" % index]
 		if material.albedo_texture == null or material.normal_texture == null:
 			failures.append("Missing hero wall maps")
+	var hero_trim: StandardMaterial3D = world.mats.hero_trim
+	if hero_trim.albedo_texture == null or hero_trim.normal_texture == null:
+		failures.append("Hero plaster trim should use textured color and normal maps")
 	var hero_glass: StandardMaterial3D = world.mats.hero_glass
 	var hero_metal: StandardMaterial3D = world.mats.hero_metal
 	if hero_glass.roughness > 0.25 or hero_glass.metallic < 0.25:
