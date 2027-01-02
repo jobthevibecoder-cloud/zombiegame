@@ -25,6 +25,8 @@ func _ready() -> void:
 		failures.append("Drainage audio should loop")
 	if world._hero_facade_detail_count < 10:
 		failures.append("Expected layered upper-floor façade windows across the hero block")
+	if world._hero_window_dressing_count < 10:
+		failures.append("Expected curtains or blinds behind most hero-street upper windows")
 	if world._hero_facade_ac_count < 8:
 		failures.append("Expected paired wall-mounted condenser units on each hero frontage")
 	if world._hero_facade_meter_count < 4:
