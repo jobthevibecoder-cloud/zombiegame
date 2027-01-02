@@ -8,6 +8,7 @@ var _visual_batches: Dictionary = {}
 var _hero_facade_detail_count: int = 0
 var _hero_facade_ac_count: int = 0
 var _hero_facade_meter_count: int = 0
+var _hero_facade_tanks: Array[MeshInstance3D] = []
 
 func build() -> void:
 	_create_material_library()
@@ -459,6 +460,7 @@ func _add_hero_frontage(pos: Vector3, size: Vector3, index: int) -> void:
 		tank_body.position = tank_pos
 		tank_body.material_override = mats.wall_pale
 		add_child(tank_body)
+		_hero_facade_tanks.append(tank_body)
 		for band_y in [0.28, 1.42]:
 			var band_mesh := CylinderMesh.new()
 			band_mesh.top_radius = 0.57
