@@ -21,6 +21,25 @@ func configure(outfit: Color, skin_color: Color, pack_color: Color) -> void:
 	_oval(self, Vector3(0.12, 0.16, 0.12), Vector3(0, 1.49, 0), skin)
 	_oval(self, Vector3(0.22, 0.27, 0.22), Vector3(0, 1.63, -0.012), skin)
 	_oval(self, Vector3(0.225, 0.13, 0.23), Vector3(0, 1.72, 0.005), hair)
+	# Face reads from the front (-Z): small features add human scale without
+	# introducing high-cost imported textures or a dense facial rig.
+	var eye_white := _material(Color("d8d0bd"), 0.52)
+	var eye_dark := _material(Color("211f20"), 0.42)
+	var lip := _material(Color("76534b"), 0.82)
+	var collar := _material(Color("303b3b"), 0.88)
+	for side in [-1.0, 1.0]:
+		_oval(self, Vector3(0.045, 0.055, 0.025), Vector3(side * 0.092, 1.65, -0.204), eye_white)
+		_oval(self, Vector3(0.022, 0.032, 0.014), Vector3(side * 0.092, 1.65, -0.225), eye_dark)
+		_oval(self, Vector3(0.075, 0.025, 0.025), Vector3(side * 0.092, 1.715, -0.205), hair)
+		_oval(self, Vector3(0.055, 0.09, 0.07), Vector3(side * 0.225, 1.62, -0.005), skin)
+	_oval(self, Vector3(0.055, 0.075, 0.055), Vector3(0, 1.59, -0.225), skin)
+	_oval(self, Vector3(0.085, 0.018, 0.025), Vector3(0, 1.535, -0.211), lip)
+	_oval(self, Vector3(0.25, 0.075, 0.18), Vector3(0, 1.47, -0.015), collar)
+	# Layered garment panels and restrained stitching break up the torso silhouette.
+	_oval(self, Vector3(0.30, 0.34, 0.025), Vector3(0, 1.23, -0.119), trim)
+	for side in [-1.0, 1.0]:
+		_oval(self, Vector3(0.018, 0.28, 0.018), Vector3(side * 0.105, 1.23, -0.145), _material(Color("8b8a79"), 0.95))
+	_oval(self, Vector3(0.12, 0.045, 0.035), Vector3(0.13, 1.32, -0.155), trim)
 	_oval(self, Vector3(0.29, 0.40, 0.15), Vector3(0, 1.23, 0.16), pack)
 	_oval(self, Vector3(0.23, 0.16, 0.08), Vector3(0, 1.13, 0.23), pack)
 	for side in [-1.0, 1.0]:
