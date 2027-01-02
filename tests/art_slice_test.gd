@@ -96,6 +96,8 @@ func _ready() -> void:
 		if infected_collision.position.y < 0.9:
 			failures.append("Infected collision collider should align with its full-body silhouette")
 	infected._animate_visual(0.25, 0.8)
+	if infected._leg_pivots.size() == 2 and absf(infected._leg_pivots[0].rotation.x) < 0.1:
+		failures.append("Infected gait should animate the leg pivots while moving")
 	if failures.is_empty():
 		print("[PASS] Hero materials, quality profiles and spatial audio")
 		get_tree().quit(0)
