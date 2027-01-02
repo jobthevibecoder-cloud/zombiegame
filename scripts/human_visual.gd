@@ -110,8 +110,8 @@ func _oval(parent: Node3D, dimensions: Vector3, pos: Vector3, material: Material
 		_sphere = SphereMesh.new()
 		_sphere.radius = 0.5
 		_sphere.height = 1.0
-		_sphere.radial_segments = 24
-		_sphere.rings = 14
+		_sphere.radial_segments = 20
+		_sphere.rings = 12
 	node.mesh = _sphere
 	node.scale = dimensions
 	node.position = pos
