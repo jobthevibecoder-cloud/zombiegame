@@ -815,7 +815,7 @@ func _add_survivor(label: String, pos: Vector3, outfit: Material, skin_color: Co
 
 func set_quality(level: String) -> void:
 	quality_level = level if level in ["low", "balanced", "high"] else "balanced"
-	for key in ["concrete", "sidewalk", "wall_warm", "wall_cool", "wall_pale", "wall_dark", "road", "hero_wall_0", "hero_wall_1", "hero_wall_2", "hero_wall_3"]:
+	for key in ["concrete", "sidewalk", "wall_warm", "wall_cool", "wall_pale", "wall_dark", "road", "hero_trim", "hero_wall_0", "hero_wall_1", "hero_wall_2", "hero_wall_3"]:
 		var surface: StandardMaterial3D = mats[key]
 		surface.normal_enabled = quality_level != "low"
 	var probe := get_node_or_null("HeroReflectionProbe") as ReflectionProbe
