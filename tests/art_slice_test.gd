@@ -81,7 +81,7 @@ func _ready() -> void:
 	add_child(infected)
 	if infected._leg_pivots.size() != 2 or infected._arm_pivots.size() != 2:
 		failures.append("Infected visual should have two articulated legs and arms")
-	var infected_collision := infected.get_node_or_null("CollisionShape3D") as CollisionShape3D
+	var infected_collision := infected.get_node_or_null("InfectedBodyCollider") as CollisionShape3D
 	if infected_collision == null or not (infected_collision.shape is CapsuleShape3D):
 		failures.append("Infected visual should retain a capsule gameplay collider")
 	else:
