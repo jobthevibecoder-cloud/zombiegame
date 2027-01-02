@@ -75,6 +75,19 @@ func _ready() -> void:
 	if human._sphere == null or human._sphere.radial_segments < 20:
 		failures.append("Human visual should use a smooth shared body mesh")
 	human.animate(0.8, 1.0 / 60.0)
+
+	var infected := CharacterBody3D.new()
+	infected.set_script(preload("res://scripts/infected.gd"))
+	add_child(infected)
+	if infected._leg_pivots.size() != 2 or infected._arm_pivots.size() != 2:
+		failures.append("Infected visual should have two articulated legs and arms")
+	var infected_collision := infected.get_node_or_null("CollisionShape3D") as CollisionShape3D
+	if infected_collision == null or not (infected_collision.shape is CapsuleShape3D):
+		failures.append("Infected visual should retain a capsule gameplay collider")
+	else:
+		if infected_collision.position.y < 0.9:
+			failures.append("Infected collision collider should align with its full-body silhouette")
+	infected._animate_visual(0.25, 0.8)
 	if failures.is_empty():
 		print("[PASS] Hero materials, quality profiles and spatial audio")
 		get_tree().quit(0)
