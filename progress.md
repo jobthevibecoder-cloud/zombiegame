@@ -374,3 +374,17 @@ The latest known pushed gameplay commit is `b77cd7ddbd9d0705063027db4a3b89e60cc3
 - The feature-branch workflow configuration has been pushed. CI execution and visual appearance remain pending; do not merge until validation, Godot 4.8 import, Web export, browser QA and visual review have been checked.
 - This is a procedural architecture refinement, not yet the final realistic-asset pass. The character models remain procedural prototypes; source/license review and a realistic rigged-character pilot are still open.
 - Do not merge this branch until the user approves the visual review build and the full required checks pass.
+
+
+### Hero-street façade pilot — branch update
+
+- Added four-frontage architectural layers: corner pilasters, plinths/caps, horizontal string courses, recessed upper windows, deeper lintels/sills/jambs, transoms, mullions, painted partial shutters, selected planter boxes, balcony corbels and rainwater offsets.
+- Added two compact wall-mounted condenser units per frontage, including vent slats, mounting feet and drain runs; added electrical meter housings, display windows, labels, conduit and cable runs.
+- Added cylindrical rooftop water tanks with steel bands to the Kijani Repair and Job Home buildings.
+- All small box-shaped trim and utility details use the existing sector MultiMesh batching path; decorative details do not add collision bodies.
+- The art-slice test now checks the façade detail counters, tank count/mesh type, batching flush and the existing survivor articulation.
+
+### Tank regression correction
+- The Web workflow on commit `f5833ed` exposed a faulty test lookup: the tank nodes were being constructed, but the test's recursive child lookup returned none. The world generator now retains explicit references to the two created tank MeshInstances and the test checks those references directly.
+- The failing run's prior steps had passed Godot import, headless startup, opening/restart/navigation/supermarket/footstep tests. The hero art test then failed only at the tank lookup assertion; later Web export and browser steps were skipped.
+- The explicit-reference correction is committed in `15e8f7a` and `edb079d`. Validation and Web build runs for the latest commit are queued; do not mark the correction passed until those runs complete.
