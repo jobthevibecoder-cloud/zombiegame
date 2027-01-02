@@ -6,9 +6,11 @@ SIREN ZERO is an original 3D zombie-survival project set in the fictional coasta
 
 ## First Web playtest scope
 
+**Visual status:** The current browser build is a playable vertical slice with a procedural blockout and selected sourced materials/props. It is not yet the approved realistic final art pass. The next quality gate is one complete Kijani Ward hero street with believable architecture, a rigged human character, cinematic lighting and selective neon-retro signage.
+
 - Godot 4.8 / GDScript / Compatibility renderer.
 - One connected starter district: Kijani Ward / Old Port.
-- Procedural low-poly 3D environment with a restrained coastal palette.
+- Procedural 3D blockout with a restrained coastal palette; final realistic PBR art direction is in production.
 - Third-person movement/camera, melee, sprint/crouch, survival meters and supplies.
 - Basic infected roaming, noise response, pursuit and attack.
 - Interactable terminals, pickups, shelter, NPC dialogue and player choices.
@@ -29,7 +31,7 @@ The game scales rendering cost while preserving the same art direction and missi
 
 | Profile | FPS cap | 3D resolution scale | Shadows | View distance |
 |---|---:|---:|---|---:|
-| Low | 30 | 0.72 | Off | 56 m |
+| Low | 30 | 0.60 | Off | 56 m |
 | Balanced | 45 | 0.86 | On | 74 m |
 | High | 60 | 1.00 | On | 90 m |
 
