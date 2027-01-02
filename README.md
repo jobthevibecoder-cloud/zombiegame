@@ -2,7 +2,7 @@
 
 SIREN ZERO is an original 3D zombie-survival project set in the fictional coastal city of Mawimbi. The first player-facing delivery is an HTML5 browser build on itch.io. Low-end PCs and mobile browsers are explicit design targets; standalone Windows and native mobile builds are later options.
 
-> **Current status:** A Godot 4.8 single-threaded Web build has been exported, browser-tested in CI, and deployed to [GitHub Pages](https://jobthevibecoder-cloud.github.io/zombiegame/). The latest pushed commit is `b77cd7ddbd9d0705063027db4a3b89e60cc38c19`; its validation and Web build workflows completed successfully. Real low-end PC and physical-mobile performance, visual approval, and itch.io publication remain outstanding.
+> **Current status:** The public [GitHub Pages build](https://jobthevibecoder-cloud.github.io/zombiegame/) remains on `main`. Hero-street upgrades and the rigged Job character pilot are being developed on the isolated branch `feature/hero-street-visuals-2027-01-02`; its feature-branch Web QA artifact is separate from the live Pages deployment. Real low-end PC and physical-mobile performance, visual approval, and itch.io publication remain outstanding.
 
 ## First Web playtest scope
 
@@ -61,7 +61,13 @@ Left virtual stick moves; JUMP jumps; right-side dragging looks around; HIT, ACT
 
 ## Build and run locally
 
-Install Godot **4.8 stable Standard (not .NET)** and the matching Web export templates from the [official download page](https://godotengine.org/download/). Open `project.godot` in Godot Project Manager and press F5 for a local editor run.
+Install Godot **4.8 stable Standard (not .NET)** and the matching Web export templates from the [official download page](https://godotengine.org/download/). On a fresh checkout, fetch the CC BY 4.0 rigged player pilot before importing the project:
+
+```sh
+python tools/fetch_character_pilot.py
+```
+
+The downloader validates the GLB header, rig, four required clips and triangle budget, and writes a SHA-256 audit report. The binary is not committed; the Web workflow fetches it automatically. Open `project.godot` in Godot Project Manager and press F5 for a local editor run.
 
 For release Web export:
 
@@ -145,4 +151,6 @@ The user is the visual reviewer, not the technical QA operator. When a named rev
 
 ## Licenses and original content
 
-The story, characters, dialogue, procedural geometry and game-specific code are original to SIREN ZERO. No *Train to Busan* characters, scenes, script, logos, music or extracted game assets are included. Third-party assets may be added only after checking and recording their license in `docs/ASSET_REGISTER.md`.
+The story, dialogue, world and game-specific code are original to SIREN ZERO. No *Train to Busan* characters, scenes, script, logos, music or extracted game assets are included. Third-party assets and their required credits are recorded in `docs/ASSET_REGISTER.md`.
+
+The current player character pilot is “Short Man” from **Base Bodies by vinish.dev**, licensed CC BY 4.0. Credit: “Base Bodies” by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. It is a temporary visual pilot with a plain base-layer outfit, not the final Job design.
