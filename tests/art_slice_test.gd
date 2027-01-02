@@ -14,6 +14,10 @@ func _ready() -> void:
 		failures.append("Missing drainage audio")
 	elif not (water.stream as AudioStreamOggVorbis).loop:
 		failures.append("Drainage audio should loop")
+	if world._hero_facade_detail_count < 10:
+		failures.append("Expected layered upper-floor façade windows across the hero block")
+	if not world._visual_batches.is_empty():
+		failures.append("Hero façade details should be flushed through the sector batching path")
 	var shelf := Node3D.new()
 	shelf.set_script(preload("res://scripts/market_shelf.gd"))
 	shelf.category = "food"
