@@ -2,7 +2,7 @@
 
 SIREN ZERO is an original 3D zombie-survival project set in the fictional coastal city of Mawimbi. The first player-facing delivery is an HTML5 browser build on itch.io. Low-end PCs and mobile browsers are explicit design targets; standalone Windows and native mobile builds are later options.
 
-> **Current status:** The public [GitHub Pages build](https://jobthevibecoder-cloud.github.io/zombiegame/) remains on `main`. Hero-street upgrades and the rigged Job character pilot are being developed on the isolated branch `feature/hero-street-visuals-2027-01-02`; its feature-branch Web QA artifact is separate from the live Pages deployment. Real low-end PC and physical-mobile performance, visual approval, and itch.io publication remain outstanding.
+> **Current status:** The hero-street production slice and rigged Job character pilot have been merged into `main` at `c8364d27bf62ee188da67b388f5e1565c4b7ae95` and deployed to [GitHub Pages](https://jobthevibecoder-cloud.github.io/zombiegame/). The merged build passed Godot 4.8 validation, gameplay regression tests, Web export, Chromium desktop/mobile gameplay QA, release browser startup and the Pages deployment workflow. Physical-device performance, final character outfitting, visual review and itch.io publication remain outstanding.
 
 ## First Web playtest scope
 

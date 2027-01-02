@@ -421,3 +421,32 @@ The latest known pushed gameplay commit is `b77cd7ddbd9d0705063027db4a3b89e60cc3
 - No local Godot run or user's hardware inspection has been performed. GitHub-hosted Godot and Chromium results do not certify FPS on the user's laptop or physical mobile devices.
 - The CC BY 4.0 pilot is currently for Job only; don't replicate it across NPCs until art direction, cloth fit, triangle/skinning cost and on-device performance are reviewed.
 - Keep the main Pages deployment as the only public URL; don't describe the feature branch artifact as already live.
+
+
+## 2027-01-02 — Main merge, production browser QA and Pages deployment
+
+### Merge and deployment
+- Pull request [#1](https://github.com/jobthevibecoder-cloud/zombiegame/pull/1) was merged on 2027-01-02 at 03:55:50 UTC using a merge commit.
+- Main merge commit: `c8364d27bf62ee188da67b388f5e1565c4b7ae95`.
+- The public Pages deployment completed successfully from main through [Web workflow run 53244917191](https://github.com/jobthevibecoder-cloud/zombiegame/actions/runs/53244917191).
+- Public browser build: https://jobthevibecoder-cloud.github.io/zombiegame/
+
+### Post-merge checks — main
+- [Validation run 53244917335](https://github.com/jobthevibecoder-cloud/zombiegame/actions/runs/53244917335) — **SUCCESS**: static/Python contracts and Godot 4.8 headless import.
+- [Web/Pages run 53244917191](https://github.com/jobthevibecoder-cloud/zombiegame/actions/runs/53244917191) — **SUCCESS**: licensed pilot fetch/audit, Godot import/startup, mission progression, restart, navigation, supermarket, footsteps, hero art and spatial audio, jumping/furnished homes, release/debug exports, itch.io packaging, Chromium desktop/mobile gameplay QA, release browser startup, Pages artifact upload and Pages deployment.
+- The Chromium gameplay test on the merged main build passed. This is automated browser gameplay evidence, not a claim that every browser, phone or physical device has been tested.
+
+### Live interactive browser session
+- A separate user-visible live browser interaction against the deployed Pages URL was requested.
+- It could not be started because the connected TinyFish browser-automation wallet returned a negative balance of USD -0.136. Do not claim that a separate interactive remote browser session ran. The GitHub-hosted Chromium gameplay and release-startup tests did pass.
+- After the wallet is topped up, run a live pass against the public Pages URL: load/menu, start a new game, move and look, inspect HUD, interact with a game object, pause/resume and save/reload; repeat a representative touch-control pass on a mobile viewport. Record the actual screenshots and observations.
+
+### Remaining production work
+1. User visual review of the deployed build (street architecture, player model scale/orientation, HUD legibility, camera, clipping, lighting and repetition).
+2. Create the final survival outfit for Job; the current imported model is a rigged base-layer pilot. Mara, Kito and crowd characters remain procedural.
+3. Continue the hero street toward the approved realistic 3D direction with authored modular façade/material assets and restrained practical lighting. Current environment work is an expanded procedural slice, not a finished full-city art pass.
+4. Profile actual low-end PC and physical mobile devices. GitHub-hosted CI does not certify FPS, memory use or thermal behavior on the user's hardware.
+5. Publish on itch.io only after visual review, physical-device checks and the release acceptance gates.
+
+### Production branch state
+- The feature branch `feature/hero-street-visuals-2027-01-02` remains in the repository as a record of the reviewed work. Its merged changes are now on `main`; GitHub Pages serves `main`.
